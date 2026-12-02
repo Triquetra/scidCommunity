@@ -1462,6 +1462,7 @@ windows/present.tcl
 move.tcl
 main.tcl
 tools/uci_format.tcl
+tools/pv_text.tcl
 tools/stored_eval.tcl
 tools/lichess_eval.tcl
 tools/lichess_puzzles.tcl
