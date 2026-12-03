@@ -4547,6 +4547,16 @@ set helpText(Options) {<h1>Options and preferences</h1>
   <b>%APPDATA%\scidCommunity</b> on Windows; the options file is
   <b>config/options.dat</b> inside it.
   </p>
+  <p>
+  The options file is plain Tcl, so settings can also be edited by hand while
+  scidCommunity is not running. A hand-added setting persists across a save
+  only if its key is listed in <b>::autosave_opt</b>, the list of settings
+  that <b>Save Options</b> writes out. A bare
+  <b>set namespace::key value</b> line for a key that is not in
+  <b>::autosave_opt</b> is read back at startup but is dropped the next time
+  the options are saved. To keep a hand-edited setting in the file, add its
+  key to the <b>set ::autosave_opt {...}</b> line of the same file as well.
+  </p>
   
   <h3><name MyPlayerNames>Setting your player names</name></h3>
   <p>
