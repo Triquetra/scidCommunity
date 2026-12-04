@@ -333,7 +333,17 @@ if {[winfo exists $treeWin]} {
 check "closing the tree window takes it off the open list" \
     [expr {[lsearch -exact [::treesources::Open] $setMain] < 0}]
 
-foreach b [list $A $B] { catch { sc_base close $b } }
+# And the set going takes its tree with it: the last database closing closes the
+# set, and the window that was showing it has nothing left to show.
+set treeWin [::treesources::Make $setMain]
+check "the tree reopens for the same set" \
+    [expr {$treeWin ne "" && [winfo exists $treeWin]}]
+foreach b [list $A $B] { catch { ::file::Close $b } }
+update
+check "the last database closing closed the set" \
+    [expr {[::searchsets::Get $setMain] eq ""}]
+check "the closed set took its tree with it" [expr {![winfo exists $treeWin]}]
+
 foreach f [glob -nocomplain "${stem}*"] { catch { file delete -force $f } }
 
 puts "\n$checks checks, $fails failures"

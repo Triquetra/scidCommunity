@@ -170,6 +170,10 @@ proc ::win::saveWinGeometry {w} {
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
 proc ::win::restoreWinGeometry {w} {
+	# This runs from an "after" script (see manageWindow), which can outlive
+	# the window: one opened and closed again before the script fires has no
+	# geometry left to restore.
+	if {![winfo exists $w]} { return 0 }
 	if {[info exists ::winGeometry($w)]} {
 		if {$::winGeometry($w) == "zoomed"} {
 			if { $::windowsOS || $::macOS } {
