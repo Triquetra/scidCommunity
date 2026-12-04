@@ -90,6 +90,18 @@ array set maintFlags {
 
 set maintWin 0
 
+# ::maint::Title
+#   The window's title. It names the database, because this window can be
+#   showing one database while another is current: a title bar reading
+#   "Maintenance - Mega.si5" over a game from another database is the one thing
+#   that removes the doubt about what its buttons will change.
+proc ::maint::Title {} {
+  set name ""
+  catch { set name [file tail [sc_base filename $::maint::base]] }
+  if {$name eq ""} { return "scidCommunity: [tr FileMaint]" }
+  return "scidCommunity: [tr FileMaint] - $name"
+}
+
 # ::maint::OpenClose ?base?
 #
 #   Creates the database maintenance window, for `base` or for the current
@@ -122,7 +134,7 @@ proc ::maint::OpenClose {{base ""}} {
   set font font_Small
   set bold font_SmallBold
   win::createDialog $w
-  wm title $w "scidCommunity: [tr FileMaint]"
+  wm title $w [::maint::Title]
   wm resizable $w 0 0
   bind $w <F1> {helpWindow Maintenance}
   bind $w <Escape> "destroy $w; break"
@@ -296,6 +308,9 @@ proc ::maint::Refresh {} {
   set ratings [sc_base stats $base ratings]
   $w.title.vicon configure -image dbt0
   $w.title.vname configure -text [file tail [sc_base filename $base]]
+  # The title names the database too: the window is re-pointed at another one by
+  # a tile's Maintenance, and the title bar has to follow it.
+  catch { wm title $w [::maint::Title] }
   $w.stats.vgames configure -text [::utils::thousands $ng]
   $w.dm.delete.vdelete configure -text "[tr NumDeletedGames]: [::utils::percentFormat $deleted $ng]"
   $w.stats.vmark configure -text [::utils::percentFormat $marked $ng]

@@ -41,6 +41,11 @@ array set ::tr {
     NumDeletedGames {Deleted games}
     CompactDatabase {Compact database}
 }
+# maint.tcl asks for a label with tr, which language.tcl provides in the app.
+proc tr {tag args} {
+    if {[info exists ::tr($tag)]} { return $::tr($tag) }
+    return $tag
+}
 set ::curr_db 1
 set ::game 7
 set ::calls {}
@@ -108,6 +113,13 @@ set ::game 0
 set ::calls {}
 ::maint::SetGameFlags del current 0
 checkEq "no game on the board is not game 0" $::calls {}
+
+puts "\nthe title names the database"
+
+set ::tr(FileMaint) {Maintenance}
+set ::maint::base 2
+checkEq "the window's title names the database it is for" \
+    [::maint::Title] {scidCommunity: Maintenance - 2.si4}
 
 puts "\nthe window opens for a database, and re-points rather than toggling"
 
