@@ -245,11 +245,13 @@ menuText h ToolsExpFilterHTML "फ़िल्टर को HTML फ़ाइल
 menuText h ToolsExpFilterHTMLJS "HTML और JavaScript फ़ाइल में फ़िल्टर निर्यात करें..." 17 {सभी फ़िल्टर किए गए गेम को HTML और जावास्क्रिप्ट फ़ाइल में लिखें}
 menuText h ToolsExpFilterRTF "आरटीएफ फ़ाइल में फ़िल्टर निर्यात करें..." 17 \
   {टिप्पणी स्वरूपण को संरक्षित करते हुए सभी फ़िल्टर किए गए गेम को आरटीएफ फ़ाइल में लिखें}
+menuText h ToolsExpFilterCB "चेसबेस पर फ़िल्टर निर्यात करें..." 17 \
+  {सभी फ़िल्टर किए गए गेम को एक नए ChessBase डेटाबेस में लिखें}
 menuText h ToolsImportOne "एक पीजीएन गेम आयात करें..." 0 \
   {पीजीएन टेक्स्ट से गेम आयात करें}
 menuText h ToolsImportFile "पीजीएन फ़ाइलों से गेम आयात करें..." 7 {पीजीएन फ़ाइल(फ़ाइलों) से गेम आयात करें}
-menuText h ToolsConvertFolder "किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें..." 0 \
-  {एक फ़ोल्डर में प्रत्येक पीजीएन और चेसबेस फ़ाइल से एक स्किड डेटाबेस बनाएं}
+menuText h ToolsImportExportFolder "डेटाबेस का एक फ़ोल्डर आयात/निर्यात करें..." 0 \
+  {प्रत्येक PGN और ChessBase फ़ाइल को एक फ़ोल्डर में एक Scid डेटाबेस में बदलें, या प्रत्येक Scid डेटाबेस को एक ChessBase में बदलें}
 menuText h FileImportRTF "आरटीएफ गेम आयात करें..." 0 \
   {Import a game from an RTF file created by scidCommunity}
 menuText h ToolsStartEngine1 "इंजन प्रारंभ करें 1" 13  {इंजन प्रारंभ करें 1}
@@ -2487,7 +2489,12 @@ translate h ImportingFiles {पीजीएन फ़ाइलें आया�
 translate h ImportingFrom {से आयात किया जा रहा है}
 translate h ImportingIn {गेम आयात करें}
 translate h ChessBaseDatabases {चेसबेस डेटाबेस}
-translate h ConvertFolderTitle {किसी फ़ोल्डर को स्किड डेटाबेस में कनवर्ट करें}
+translate h ExportToChessBase {चेसबेस पर निर्यात करें}
+translate h ChessBaseExportNote {2CBH प्रारूप में एक ChessBase डेटाबेस बनाता है, जो ChessBase 17 (2022) और बाद में खुलता है।}
+translate h ExportingTo {को निर्यात किया जा रहा है}
+translate h Exported {निर्यात किए गए}
+translate h ExportLeftOut {छोड़े जाने पर, ChessBase उन्हें संग्रहीत नहीं कर सकता: %d टैग, %d अतिरिक्त NAG, %d वर्ग या तीर जो हरे, पीले या लाल नहीं हैं।}
+translate h ImportExportFolderTitle {डेटाबेस आयात या निर्यात करें}
 translate h SourceFolder {सोर्स फोल्डर:}
 translate h DestinationFolder {गंतव्य फ़ोल्डर:}
 translate h KeepFolderStructure {फ़ोल्डर संरचना रखें}
@@ -2495,6 +2502,9 @@ translate h KeepFolderStructureHelp {स्रोत के प्रत्य�
 translate h AllInOneFolder {सभी एक फ़ोल्डर में}
 translate h AllInOneFolderHelp {प्रत्येक डेटाबेस सीधे गंतव्य फ़ोल्डर में चला जाता है; बार-बार नाम रखने पर _2, _3 मिलते हैं...}
 translate h ConvertFolderNote {प्रत्येक .pgn, .2cbh और .cbh फ़ाइल, सबफ़ोल्डर शामिल, एक नया Scid डेटाबेस (.si5) बन जाता है। गंतव्य में पहले से मौजूद डेटाबेस अछूते रह गए हैं।}
+translate h FolderImport {आयात: पीजीएन और चेसबेस फ़ाइलें स्किड डेटाबेस बन जाती हैं}
+translate h FolderExport {निर्यात: स्किड डेटाबेस चेसबेस डेटाबेस बन जाते हैं (2CBH)}
+translate h ExportFolderNote {प्रत्येक स्किड डेटाबेस (.si5), जिसमें सबफ़ोल्डर शामिल हैं, एक नया ChessBase डेटाबेस (.2cbh) बन जाता है। गंतव्य में पहले से मौजूद डेटाबेस अछूते रह गए हैं।}
 translate h Convert {बदलना}
 translate h ChooseBothFolders {एक मौजूदा स्रोत फ़ोल्डर और एक मौजूदा गंतव्य फ़ोल्डर चुनें।}
 translate h AlreadyExistsSkipped {छोड़ दिया गया, पहले से मौजूद है}

@@ -269,12 +269,14 @@ menuText N ToolsExpFilterHTML "Filter in HTML-formaat exporteren..." 10 \
 menuText N ToolsExpFilterHTMLJS "Exporteer Filter naar HTML en JavaScript Bestand..." 17 {Schrijf alle gefilterde partijen naar een HTML en JavaScript bestand}  
 menuText N ToolsExpFilterRTF "Filter exporteren naar RTF-bestand..." 17 \
   {Schrijf alle gefilterde games naar een RTF-bestand met behoud van de commentaaropmaak}
+menuText N ToolsExpFilterCB "Filter exporteren naar ChessBase..." 17 \
+  {Schrijf alle gefilterde partijen naar een nieuwe ChessBase-database}
 menuText N ToolsImportOne "Een PGN partij importeren..." 4 \
   {Importeer PGN partij}
 menuText N ToolsImportFile "PGN database importeren..." 4 \
   {Importeer PGN bestand}
-menuText N ToolsConvertFolder "Converteer een map naar Scid-databases..." 0 \
-  {Creëer een Scid-database van elk PGN- en ChessBase-bestand in een map}
+menuText N ToolsImportExportFolder "Een map met databases importeren/exporteren..." 0 \
+  {Verander elk PGN- en ChessBase-bestand in een map in een Scid-database, of elke Scid-database in een ChessBase-database}
 menuText N FileImportRTF "RTF-game importeren..." 0 \
   {Importeer een game vanuit een RTF-bestand gemaakt door scidCommunity}
 menuText N ToolsStartEngine1 "Start engine 1" 0  {Start engine 1}
@@ -2534,7 +2536,12 @@ translate N ImportingFiles {PGN-bestanden importeren in}
 translate N ImportingFrom {Importeren van}
 translate N ImportingIn {Games importeren}
 translate N ChessBaseDatabases {ChessBase-databases}
-translate N ConvertFolderTitle {Converteer een map naar Scid-databases}
+translate N ExportToChessBase {Exporteren naar ChessBase}
+translate N ChessBaseExportNote {Creëert een ChessBase-database in het 2CBH-formaat, die wordt geopend in ChessBase 17 (2022) en later.}
+translate N ExportingTo {Exporteren naar}
+translate N Exported {Geëxporteerd}
+translate N ExportLeftOut {Als we dit buiten beschouwing laten, kan ChessBase ze niet opslaan: %d tags, %d extra NAGs, %d vierkanten of pijlen die niet groen, geel of rood zijn.}
+translate N ImportExportFolderTitle {Databases importeren of exporteren}
 translate N SourceFolder {Bronmap:}
 translate N DestinationFolder {Bestemmingsmap:}
 translate N KeepFolderStructure {Behoud de mappenstructuur}
@@ -2542,6 +2549,9 @@ translate N KeepFolderStructureHelp {Elke submap van de bron krijgt dezelfde sub
 translate N AllInOneFolder {Alles in één map}
 translate N AllInOneFolderHelp {Elke database gaat rechtstreeks naar de doelmap; herhaalde namen krijgen _2, _3...}
 translate N ConvertFolderNote {Elk .pgn-, .2cbh- en .cbh-bestand, inclusief submappen, wordt een nieuwe Scid-database (.si5). Databases die zich al op de bestemming bevinden, blijven onaangeroerd.}
+translate N FolderImport {Importeren: PGN- en ChessBase-bestanden worden Scid-databases}
+translate N FolderExport {Exporteren: Scid-databases worden ChessBase-databases (2CBH)}
+translate N ExportFolderNote {Elke Scid-database (.si5), inclusief submappen, wordt een nieuwe ChessBase-database (.2cbh). Databases die zich al op de bestemming bevinden, blijven onaangeroerd.}
 translate N Convert {Overzetten}
 translate N ChooseBothFolders {Kies een bestaande bronmap en een bestaande doelmap.}
 translate N AlreadyExistsSkipped {overgeslagen, bestaat al}

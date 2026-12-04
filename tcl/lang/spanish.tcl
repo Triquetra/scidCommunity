@@ -267,12 +267,14 @@ menuText S ToolsExpFilterHTMLJS "Exportar filtro a un archivo HTML y JavaScript.
   {Escribe todas las partidas filtradas a ficheros HTML y JavaScript}  
 menuText S ToolsExpFilterRTF "Exportar filtro a archivo RTF..." 17 \
   {Escriba todos los juegos filtrados en un archivo RTF conservando el formato de los comentarios.}
+menuText S ToolsExpFilterCB "Exportar filtro a ChessBase..." 17 \
+  {Escribe todas las partidas filtradas en una nueva base de datos de ChessBase.}
 menuText S ToolsImportOne "Importar una partida PGN..." 0 \
   {Importa una partida de un texto PGN}
 menuText S ToolsImportFile "Importar un archivo de partidas PGN..." 2 \
   {Importa partidas de un archivo PGN}
-menuText S ToolsConvertFolder "Convertir una carpeta a bases de datos Scid..." 0 \
-  {Cree una base de datos Scid a partir de cada archivo PGN y ChessBase en una carpeta}
+menuText S ToolsImportExportFolder "Importar/Exportar una Carpeta de Bases de Datos..." 0 \
+  {Convierta cada archivo PGN y ChessBase de una carpeta en una base de datos Scid, o cada base de datos Scid en una base de ChessBase}
 menuText S FileImportRTF "Importar juego RTF..." 0 \
   {Importar un juego desde un archivo RTF creado por scidCommunity}
 menuText S ToolsStartEngine1 "Empezar motor 1" 0  {Empieza el motor 1}
@@ -2562,7 +2564,12 @@ translate S ImportingFiles {Importar archivos PGN en}
 translate S ImportingFrom {Importando desde}
 translate S ImportingIn {Importar juegos en}
 translate S ChessBaseDatabases {Bases de datos de ChessBase}
-translate S ConvertFolderTitle {Convertir una carpeta a bases de datos Scid}
+translate S ExportToChessBase {Exportar a ChessBase}
+translate S ChessBaseExportNote {Crea una base de datos de ChessBase en formato 2CBH, que se abre en ChessBase 17 (2022) y versiones posteriores.}
+translate S ExportingTo {Exportando a}
+translate S Exported {Exportado}
+translate S ExportLeftOut {Si se excluyen, ChessBase no puede almacenarlos: %d etiquetas, %d NAG adicionales, %d cuadrados o flechas que no sean verdes, amarillas o rojas.}
+translate S ImportExportFolderTitle {Importar o exportar bases de datos}
 translate S SourceFolder {Carpeta de origen:}
 translate S DestinationFolder {Carpeta de destino:}
 translate S KeepFolderStructure {Mantenga la estructura de carpetas}
@@ -2570,6 +2577,9 @@ translate S KeepFolderStructureHelp {Cada subcarpeta del origen obtiene la misma
 translate S AllInOneFolder {Todo en una carpeta}
 translate S AllInOneFolderHelp {Cada base de datos va directamente a la carpeta de destino; los nombres repetidos obtienen _2, _3...}
 translate S ConvertFolderNote {Cada archivo .pgn, .2cbh y .cbh, incluidas las subcarpetas, se convierte en una nueva base de datos Scid (.si5). Las bases de datos que ya se encuentran en el destino no se modifican.}
+translate S FolderImport {Importar: los archivos PGN y ChessBase se convierten en bases de datos Scid}
+translate S FolderExport {Exportar: las bases de datos Scid se convierten en bases de datos ChessBase (2CBH)}
+translate S ExportFolderNote {Cada base de datos Scid (.si5), incluidas las subcarpetas, se convierte en una nueva base de datos ChessBase (.2cbh). Las bases de datos que ya se encuentran en el destino no se modifican.}
 translate S Convert {Convertir}
 translate S ChooseBothFolders {Elija una carpeta de origen existente y una carpeta de destino existente.}
 translate S AlreadyExistsSkipped {omitido, ya existe}
