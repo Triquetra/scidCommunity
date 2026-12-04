@@ -189,10 +189,12 @@ menuText d ToolsExpFilterPGN "Eksporter som PGN..." 14 {Gem partierne i filteret
 menuText d ToolsExpFilterHTML "Eksporter som HTML..." 0 {Gem partierne i filteret som en HTML-fil}
 menuText d ToolsExpFilterHTMLJS "Eksporter som HTML med JavaScript..." 23 {Gem partierne i filteret som en interaktiv HTML-fil med JavaScript}
 menuText d ToolsExpFilterRTF "Eksporter som RTF..." 10 {Gem partierne i filteret i RTF-format med formaterede kommentarer}
+menuText d ToolsExpFilterCB "Eksporter filter til ChessBase..." 17 \
+  {Skriv alle filtrerede spil til en ny ChessBase-database}
 menuText d ToolsImportOne {Importer ét PGN-parti...} 0 {Importer et parti fra PGN-tekst}
 menuText d ToolsImportFile "Importer partier fra PGN-filer..." 0 {Vælg en database til partierne fra en eller flere PGN-filer}
-menuText d ToolsConvertFolder "Konverter en mappe til Scid-databaser..." 0 \
-  {Opret en Scid-database fra hver PGN- og ChessBase-fil i en mappe}
+menuText d ToolsImportExportFolder "Importer/eksporter en mappe med databaser..." 0 \
+  {Gør hver PGN- og ChessBase-fil i en mappe til en Scid-database, eller hver Scid-database til en ChessBase-fil}
 menuText d FileImportRTF "Importer RTF-parti..." 9 {Importer et parti fra en RTF-fil oprettet med Scid}
 menuText d ToolsStartEngine1 "Start motor 1" 12 {Start den første skakmotor}
 menuText d ToolsStartEngine2 "Start motor 2" 12 {Start den anden skakmotor}
@@ -2367,7 +2369,12 @@ translate d ImportingFiles {Importerer PGN-filer til}
 translate d ImportingFrom {Importerer fra}
 translate d ImportingIn {Importer partier til}
 translate d ChessBaseDatabases {ChessBase databaser}
-translate d ConvertFolderTitle {Konverter en mappe til Scid-databaser}
+translate d ExportToChessBase {Eksporter til ChessBase}
+translate d ChessBaseExportNote {Opretter en ChessBase-database i 2CBH-formatet, som åbner i ChessBase 17 (2022) og senere.}
+translate d ExportingTo {Eksporterer til}
+translate d Exported {Eksporteret}
+translate d ExportLeftOut {Udeladt kan ChessBase ikke gemme dem: %d tags, %d ekstra NAGs, %d firkanter eller pile, der ikke er grønne, gule eller røde.}
+translate d ImportExportFolderTitle {Importer eller eksporter databaser}
 translate d SourceFolder {Kilde mappe:}
 translate d DestinationFolder {Destinationsmappe:}
 translate d KeepFolderStructure {Behold mappestrukturen}
@@ -2375,6 +2382,9 @@ translate d KeepFolderStructureHelp {Hver undermappe af kilden får den samme un
 translate d AllInOneFolder {Alt sammen i én mappe}
 translate d AllInOneFolderHelp {Hver database går direkte ind i destinationsmappen; gentagne navne får _2, _3...}
 translate d ConvertFolderNote {Hver .pgn-, .2cbh- og .cbh-fil, inklusive undermapper, bliver en ny Scid-database (.si5). Databaser, der allerede er på destinationen, efterlades uberørte.}
+translate d FolderImport {Import: PGN- og ChessBase-filer bliver Scid-databaser}
+translate d FolderExport {Eksport: Scid-databaser bliver til ChessBase-databaser (2CBH)}
+translate d ExportFolderNote {Hver Scid-database (.si5), inkluderet undermapper, bliver en ny ChessBase-database (.2cbh). Databaser, der allerede er på destinationen, efterlades uberørte.}
 translate d Convert {Konvertere}
 translate d ChooseBothFolders {Vælg en eksisterende kildemappe og en eksisterende destinationsmappe.}
 translate d AlreadyExistsSkipped {sprunget over, eksisterer allerede}
