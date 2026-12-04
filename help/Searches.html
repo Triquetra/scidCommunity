@@ -157,6 +157,28 @@ half-moves, for example, or do a material/pattern search first to find
 games where a white bishop moves to h7.
 </p>
 
+<h3><a name="Stack">The stack of a merged list</a></h3>
+<p>
+A search over several databases, or a refinement of one, opens a merged list
+whose searches are drawn as a one-line <b>stack</b> above the games: each search
+with the operator it was added with, brackets around a group, and <b>&not;</b>
+inside a chip when that search's own match is inverted. After a separator come
+the steps applied to the whole chain: <b>&not; Invert</b> (the complement of the
+result) and <b>&sub; N games removed</b> (a selection edit).
+</p>
+<p>
+A chain longer than the line shows the last steps that fit, preceded by a
+<b>&hellip; N earlier</b> count; clicking the count, or <b>Edit stack&hellip;</b>
+at the right, opens the <b>Edit stack</b> dialog. There the chain can be
+reordered by dragging, grouped and ungrouped, and each step given an AND/OR
+operator and its own <b>&not;</b>. The expression on the right shows how the
+stack will be evaluated. Removing the last step is free; changing or removing
+any other step, flipping an operator, grouping or ungrouping re-runs the steps
+from the one that changed, with the usual progress bar and Stop button. The two
+whole-chain steps cannot be dragged or grouped, only removed; the list's
+right-click menu adds them (<b>Negate</b> and <b>Remove from filter</b>).
+</p>
+
 <h3><a name="Settings">Saving search settings</a></h3>
 <p>
 The Material/Pattern and Header search windows provide a

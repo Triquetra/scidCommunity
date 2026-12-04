@@ -1699,6 +1699,68 @@ translate Q MergedChainGone {The searches that made this set are no longer avail
 # ====== TODO To be translated ======
 translate Q MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
+translate Q StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate Q StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate Q StackChain {Chain}
+# ====== TODO To be translated ======
+translate Q StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate Q StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate Q StackStep {Step}
+# ====== TODO To be translated ======
+translate Q StackOperator {Operator}
+# ====== TODO To be translated ======
+translate Q StackGroup {Group}
+# ====== TODO To be translated ======
+translate Q StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate Q StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+# ====== TODO To be translated ======
+translate Q StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate Q StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate Q StackInvert {Invert}
+# ====== TODO To be translated ======
+translate Q StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate Q StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate Q StackRemove {Remove}
+# ====== TODO To be translated ======
+translate Q StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate Q StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate Q StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate Q StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate Q StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate Q StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate Q StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate Q StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate Q StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate Q StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate Q StackHeader {Header search}
+# ====== TODO To be translated ======
+translate Q StackPosition {Position}
+# ====== TODO To be translated ======
+translate Q StackCQL {CQL}
+# ====== TODO To be translated ======
+translate Q StackTags {Tags}
+# ====== TODO To be translated ======
+translate Q MergedRemoveFromFilter {Remove from filter}
+# ====== TODO To be translated ======
 translate Q MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
 # ====== TODO To be translated ======
 translate Q MergedFlagFailed {%s of %s games could not be changed: %s}

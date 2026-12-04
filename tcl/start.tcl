@@ -1425,8 +1425,10 @@ windows/tourney.tcl
 windows/switcher.tcl
 windows/pgnviewer.tcl
 windows/merged.tcl
+windows/stackedit.tcl
 dbselect.tcl
 searchsets.tcl
+search/stack.tcl
 mergedlist.tcl
 search/search.tcl
 search/board.tcl

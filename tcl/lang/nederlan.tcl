@@ -1735,6 +1735,68 @@ translate N MergedChainGone {The searches that made this set are no longer avail
 # ====== TODO To be translated ======
 translate N MergedReplay {Applying the searches to %s}
 # ====== TODO To be translated ======
+translate N StackTitle {Edit stack}
+# ====== TODO To be translated ======
+translate N StackEdit {Edit stack}
+# ====== TODO To be translated ======
+translate N StackChain {Chain}
+# ====== TODO To be translated ======
+translate N StackWholeChain {Applied to the whole chain}
+# ====== TODO To be translated ======
+translate N StackEvaluates {Evaluates as}
+# ====== TODO To be translated ======
+translate N StackStep {Step}
+# ====== TODO To be translated ======
+translate N StackOperator {Operator}
+# ====== TODO To be translated ======
+translate N StackGroup {Group}
+# ====== TODO To be translated ======
+translate N StackUngroup {Ungroup}
+# ====== TODO To be translated ======
+translate N StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+# ====== TODO To be translated ======
+translate N StackMatchInverted {Match inverted}
+# ====== TODO To be translated ======
+translate N StackApply {Apply and re-run}
+# ====== TODO To be translated ======
+translate N StackInvert {Invert}
+# ====== TODO To be translated ======
+translate N StackInvertHint {complement of the result above}
+# ====== TODO To be translated ======
+translate N StackRemoved {%s games removed}
+# ====== TODO To be translated ======
+translate N StackRemove {Remove}
+# ====== TODO To be translated ======
+translate N StackNone {Nothing is applied to the whole chain.}
+# ====== TODO To be translated ======
+translate N StackNothing {Nothing to re-run.}
+# ====== TODO To be translated ======
+translate N StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+# ====== TODO To be translated ======
+translate N StackRerun {Re-runs %s of %s steps in %s databases.}
+# ====== TODO To be translated ======
+translate N StackReplaying {Re-applying the stack}
+# ====== TODO To be translated ======
+translate N StackReplayingBase {Re-applying the stack to %s}
+# ====== TODO To be translated ======
+translate N StackReapplying {Re-applying step %s of %s: %s}
+# ====== TODO To be translated ======
+translate N StackEarlier {… %s earlier}
+# ====== TODO To be translated ======
+translate N StackInvertLine {invert that whole result}
+# ====== TODO To be translated ======
+translate N StackRemoveLine {then remove %s games}
+# ====== TODO To be translated ======
+translate N StackHeader {Header search}
+# ====== TODO To be translated ======
+translate N StackPosition {Position}
+# ====== TODO To be translated ======
+translate N StackCQL {CQL}
+# ====== TODO To be translated ======
+translate N StackTags {Tags}
+# ====== TODO To be translated ======
+translate N MergedRemoveFromFilter {Remove from filter}
+# ====== TODO To be translated ======
 translate N MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
 # ====== TODO To be translated ======
 translate N MergedFlagFailed {%s of %s games could not be changed: %s}
