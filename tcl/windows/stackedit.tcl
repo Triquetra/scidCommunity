@@ -384,17 +384,28 @@ proc ::merged::EditStack {win} {
 #   chain the reader asked for and the databases it managed to bring to it.
 proc ::stackedit::Apply {d} {
     set id $::stackedit::set_($d)
+    # A Stop leaves the set with the chain and as many databases brought to it
+    # as managed to run; Apply again replays the whole chain, because the steps
+    # before the failure may be the ones that are missing.
+    set force [expr {[info exists ::stackedit::force_($d)]}]
     set code [catch {
-        ::stack::ApplyEdits $id $::stackedit::stack_($d) $::stackedit::tail_($d)
-    } msg opts]
-    if {$code == 3} { return }
-    if {$code != 0} {
-        if {[dict get $opts -errorcode] ne $::ERROR::UserCancel} {
-            tk_messageBox -parent $d -icon error -type ok -title scidCommunity \
-                -message $msg
+        if {$force} {
+            ::stack::ApplyEdits $id $::stackedit::stack_($d) $::stackedit::tail_($d) 1
+        } else {
+            ::stack::ApplyEdits $id $::stackedit::stack_($d) $::stackedit::tail_($d)
         }
+    } msg opts]
+    if {$code != 0} {
+        set ::stackedit::force_($d) 1
+        if {[dict exists $opts -errorcode] &&
+            [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            return
+        }
+        tk_messageBox -parent $d -icon error -type ok -title scidCommunity \
+            -message $msg
         return
     }
+    unset -nocomplain ::stackedit::force_($d)
     destroy $d
     return
 }
