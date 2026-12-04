@@ -1692,7 +1692,6 @@ translate k DBSelectSet {세트}
 translate k DBSelectSetUse {이 세트 검색}
 # ====== TODO To be translated ======
 translate k DBSelectSetClose {세트 닫기}
-translate k DBSelectManyNewFilter {여러 데이터베이스에 대한 검색은 하나의 게임 목록을 채울 수 없습니다. 새 목록에 대해 하나의 데이터베이스를 선택하거나 각 데이터베이스의 자체 필터를 검색하세요.}
 # ====== TODO To be translated ======
 translate k MergedListTitle {병합된 게임 목록}
 # ====== TODO To be translated ======

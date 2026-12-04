@@ -1704,7 +1704,6 @@ translate D DBSelectSet {Satz}
 translate D DBSelectSetUse {Durchsuchen Sie dieses Set}
 # ====== TODO To be translated ======
 translate D DBSelectSetClose {Enges Set}
-translate D DBSelectManyNewFilter {Eine Suche in mehreren Datenbanken kann nicht eine Spieleliste füllen: Wählen Sie eine Datenbank für eine neue Liste aus oder durchsuchen Sie den eigenen Filter jeder Datenbank.}
 # ====== TODO To be translated ======
 translate D MergedListTitle {Zusammengeführte Spieleliste}
 # ====== TODO To be translated ======

@@ -1717,7 +1717,6 @@ translate S DBSelectSet {Colocar}
 translate S DBSelectSetUse {Buscar este conjunto}
 # ====== TODO To be translated ======
 translate S DBSelectSetClose {Cerrar conjunto}
-translate S DBSelectManyNewFilter {Una búsqueda en varias bases de datos no puede llenar una lista de juegos: elija una base de datos para una nueva lista o busque en el filtro propio de cada base de datos.}
 # ====== TODO To be translated ======
 translate S MergedListTitle {Lista de juegos fusionada}
 # ====== TODO To be translated ======

@@ -1697,7 +1697,6 @@ translate P DBSelectSet {Ustawić}
 translate P DBSelectSetUse {Wyszukaj ten zestaw}
 # ====== TODO To be translated ======
 translate P DBSelectSetClose {Zamknij zestaw}
-translate P DBSelectManyNewFilter {Przeszukiwanie kilku baz danych nie może wypełnić jednej listy gier: wybierz jedną bazę danych dla nowej listy lub przeszukaj własny filtr każdej bazy danych.}
 # ====== TODO To be translated ======
 translate P MergedListTitle {Połączona lista gier}
 # ====== TODO To be translated ======

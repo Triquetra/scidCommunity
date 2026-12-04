@@ -1688,7 +1688,6 @@ translate N DBSelectSet {Set}
 translate N DBSelectSetUse {Zoek deze set}
 # ====== TODO To be translated ======
 translate N DBSelectSetClose {Sluit set}
-translate N DBSelectManyNewFilter {Een zoekopdracht in meerdere databases kan niet één spellijst vullen: kies één database voor een nieuwe lijst, of zoek in het eigen filter van elke database.}
 # ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
 # ====== TODO To be translated ======
