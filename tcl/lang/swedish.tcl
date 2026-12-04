@@ -2639,6 +2639,23 @@ translate W ReviewProgressEngineWindow {Motorfönster %s}
 translate W ReviewProgressRapid {Snabbkommentar}
 translate W FinishGameGameChanged {spelet ändrades medan Finish Game kördes; ingenting skrevs}
 translate W FinishGameAtEnd {Avsluta Spelet börjar från slutet av huvudlinjen; gå till slutet av spelet först}
+# ====== TODO To be translated ======
+translate W TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate W TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate W TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate W TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate W TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate W TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate W TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate W TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate W CQLQuery {CQL-fråga}
 translate W CQLQueryHint {CQL-fråga, t.ex. cql() mate eller cql(:gamenumber 1 10) K. Ctrl+Enter söker.}

@@ -2655,6 +2655,23 @@ translate K ReviewProgressEngineWindow {Finestres del motor %s}
 translate K ReviewProgressRapid {Anotació ràpida}
 translate K FinishGameGameChanged {el joc va canviar mentre s'executava Finalitzar el joc; no s'havia escrit res}
 translate K FinishGameAtEnd {Finalitzar el joc comença des del final de la línia principal; anar primer al final del joc}
+# ====== TODO To be translated ======
+translate K TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate K TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate K TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate K TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate K TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate K TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate K TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate K TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate K CQLQuery {Consulta CQL}
 translate K CQLQueryHint {Consulta CQL, p. ex. cql() mate o cql(:gamenumber 1 10) K. Ctrl+Retorn cerca.}

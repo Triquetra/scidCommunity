@@ -2652,6 +2652,23 @@ translate A ReviewProgressEngineWindow {エンジンの窓 %s}
 translate A ReviewProgressRapid {迅速な注釈付け}
 translate A FinishGameGameChanged {終了ゲームの実行中にゲームが変更されました。何も書かれていなかった}
 translate A FinishGameAtEnd {フィニッシュゲームはメインラインの最後尾から始まります。まずはゲームの最後まで行く}
+# ====== TODO To be translated ======
+translate A TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate A TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate A TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate A TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate A TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate A TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate A TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate A TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate A CQLQuery {CQL クエリ}
 translate A CQLQueryHint {CQL クエリ（例: cql() mate、cql(:gamenumber 1 10) K）。Ctrl+Enter で検索します。}

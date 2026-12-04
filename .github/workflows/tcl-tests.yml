@@ -603,6 +603,12 @@ jobs:
       - name: Merged list (window)
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/merged_window.tcl
 
+      # The tree over a set: the aggregate of the per-database trees, a
+      # refinement and a change in place, games whose start position differs,
+      # and the window that draws it from the view.
+      - name: Tree over a set's sources
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/tree_sources.tcl
+
       # The board screenshot again, against the binary's own game commands: the
       # marks must come out of a real comment and the badges out of the real
       # NAGs, which a plain PGN gives as $18 rather than +-. The wish harness

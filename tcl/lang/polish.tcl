@@ -2665,6 +2665,23 @@ translate P ReviewProgressEngineWindow {Okno silnika %s}
 translate P ReviewProgressRapid {Szybka adnotacja}
 translate P FinishGameGameChanged {partia zmieniła się podczas działania funkcji „Zakończ partię”; nic nie zostało zapisane}
 translate P FinishGameAtEnd {Funkcja „Zakończ partię” rozpoczyna działanie od końca głównej linii. Najpierw przejdź na koniec partii}
+# ====== TODO To be translated ======
+translate P TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate P TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate P TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate P TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate P TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate P TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate P TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate P TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate P CQLQuery {Zapytanie CQL}
 translate P CQLQueryHint {Zapytanie CQL, np. cql() mate lub cql(:gamenumber 1 10) K. Ctrl+Enter rozpoczyna wyszukiwanie.}

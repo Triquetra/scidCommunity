@@ -2658,6 +2658,23 @@ translate N ReviewProgressEngineWindow {Motorruiten %s}
 translate N ReviewProgressRapid {Snel annoteren}
 translate N FinishGameGameChanged {het spel veranderde terwijl Finish Game actief was; er werd niets geschreven}
 translate N FinishGameAtEnd {Finish Game begint vanaf het einde van de hoofdlijn; ga eerst naar het einde van het spel}
+# ====== TODO To be translated ======
+translate N TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate N TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate N TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate N TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate N TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate N TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate N TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate N TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate N CQLQuery {CQL-query}
 translate N CQLQueryHint {CQL-query, bijv. cql() mate of cql(:gamenumber 1 10) K. Ctrl+Enter zoekt.}

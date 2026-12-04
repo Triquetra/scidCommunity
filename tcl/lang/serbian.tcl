@@ -3465,6 +3465,23 @@ translate Y ReviewProgressGameOf {game %s of %s}
 translate Y ReviewProgressEngineWindow {Engine window %s}
 translate Y ReviewProgressAnalysisPane {Analysis pane %s}
 translate Y ReviewProgressRapid {Rapid annotate}
+# ====== TODO To be translated ======
+translate Y TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate Y TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate Y TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate Y TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate Y TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate Y TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate Y TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate Y TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate Y CQLQuery {CQL upit}
 translate Y CQLQueryHint {CQL upit, npr. cql() mate ili cql(:gamenumber 1 10) K. Ctrl+Enter pokreće pretragu.}

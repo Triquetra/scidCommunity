@@ -1973,6 +1973,50 @@ int sc_filter_stats(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
   return TCL_OK;
 }
 
+/// The ECO of the position reached by @e moves played from @e start, or
+/// ECO_None when there is no book, no move, or no match.
+ecoT eco_after_code(const Position &start, const std::vector<FullMove> &moves) {
+  if (!ecoBook || moves.empty())
+    return ECO_None;
+  Position pos = start;
+  for (auto const &move : moves) {
+    if (!move)
+      break;
+    simpleMoveT sm;
+    if (move.isCastle()) {
+      auto side = move.getTo() > move.getFrom() ? KING : QUEEN;
+      pos.makeMove(move.getFrom(), move.getFrom(), side, sm);
+    } else {
+      auto promo = move.isPromo() ? move.getPromo() : INVALID_PIECE;
+      pos.makeMove(move.getFrom(), move.getTo(), promo, sm);
+    }
+    pos.DoSimpleMove(sm);
+  }
+  return ecoBook->findECO(&pos);
+}
+
+/// The extended ECO code ("B00j1") of the position reached by @e moves, or ""
+/// without a book or a match.
+std::string eco_after(const Position &start,
+                      const std::vector<FullMove> &moves) {
+  ecoStringT ecoStr;
+  eco_ToExtendedString(eco_after_code(start, moves), ecoStr);
+  return ecoStr;
+}
+
+/// A tree node's moves as the tree window prints them: "e4 e5", or "[end]".
+std::string move_seq_text(const std::vector<FullMove> &moves) {
+  std::string out;
+  for (auto const &move : moves) {
+    if (!out.empty())
+      out += ' ';
+    out += move ? move.getSAN() : std::string("[end]");
+  }
+  if (out.empty())
+    out = "[end]";
+  return out;
+}
+
 } // namespace
 
 //~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2157,14 +2201,23 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
         "<header|moves|board|cql|material|comments> [args]");
 
   case FILTER_TREESTATS: {
-    const auto stats = dbase->getTreeStat(filter);
+    // sc_filter treestats baseId filterName ?moveDepth?
+    // The rows sc_tree stats prints, as numbers: a tree shown over several
+    // databases is the sum of these, and percentages cannot be summed. Fields,
+    // in order: the move sequence ("e4 e5", or "[end]"), the games total, the
+    // white, draw and black results, the average Elo, the performance rating,
+    // the Elo count, the colour to move, the ECO, and the sums the displayed
+    // averages are made from (year, game length, both Elos).
+    int moveDepth = (argc > 4) ? strGetInteger(argv[4]) : 1;
+    const auto stats = dbase->getTreeStat(filter, moveDepth);
+    Position startPos;
+    if (db->game)
+      startPos = *db->game->GetCurrentPos();
     UI_List res(stats.size());
-    UI_List ginfo(9);
+    UI_List ginfo(16);
     for (auto const &node : stats) {
       ginfo.clear();
-      ginfo.push_back(!node.moves.empty() && node.moves[0]
-                          ? node.moves[0].getSAN()
-                          : "[end]");
+      ginfo.push_back(move_seq_text(node.moves));
       ginfo.push_back(node.freq[0]);
       ginfo.push_back(node.freq[RESULT_White]);
       ginfo.push_back(node.freq[RESULT_Draw]);
@@ -2175,6 +2228,15 @@ int sc_filter_old(ClientData cd, Tcl_Interp *ti, int argc, const char **argv) {
       ginfo.push_back(!node.moves.empty() && node.moves[0]
                           ? (node.moves[0].getColor() == WHITE ? "W" : "B")
                           : "?");
+      ginfo.push_back(eco_after(startPos, node.moves));
+      // Wide on purpose: these sums grow with the database (a filtered set can
+      // reach 6M games), and the int-sized overload would truncate them.
+      ginfo.push_back(static_cast<long long>(node.yearSum));
+      ginfo.push_back(node.yearCount);
+      ginfo.push_back(static_cast<long long>(node.lengthSum));
+      ginfo.push_back(node.lengthCount);
+      ginfo.push_back(static_cast<long long>(node.eloWhiteSum));
+      ginfo.push_back(static_cast<long long>(node.eloBlackSum));
       res.push_back(ginfo);
     }
     return UI_Result(ti, OK, res);
@@ -8566,25 +8628,7 @@ int sc_tree_stats(ClientData, Tcl_Interp *ti, int argc, const char **argv) {
 
   // Calculate ECO for a move sequence (use ECO after all moves applied)
   auto calc_eco = [&](auto const &moves) {
-    ecoT eco = ECO_None;
-    if (ecoBook && !moves.empty()) {
-      Position tempPos = searchPos;
-      for (auto const &move : moves) {
-        if (!move)
-          break;
-        simpleMoveT sm;
-        if (move.isCastle()) {
-          auto side = move.getTo() > move.getFrom() ? KING : QUEEN;
-          tempPos.makeMove(move.getFrom(), move.getFrom(), side, sm);
-        } else {
-          auto promo = move.isPromo() ? move.getPromo() : INVALID_PIECE;
-          tempPos.makeMove(move.getFrom(), move.getTo(), promo, sm);
-        }
-        tempPos.DoSimpleMove(sm);
-      }
-      eco = ecoBook->findECO(&tempPos);
-    }
-    return eco;
+    return eco_after_code(searchPos, moves);
   };
 
   char tempTrans[256]; // Increased size for move sequences

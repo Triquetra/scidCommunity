@@ -2633,6 +2633,23 @@ translate C ReviewProgressEngineWindow {Okna motoru %s}
 translate C ReviewProgressRapid {Rychlá poznámka}
 translate C FinishGameGameChanged {během běhu Finish Game se hra změnila; nic nebylo napsáno}
 translate C FinishGameAtEnd {Finish Game začíná od konce hlavní řady; jděte nejprve na konec hry}
+# ====== TODO To be translated ======
+translate C TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate C TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate C TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate C TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate C TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate C TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate C TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate C TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate C CQLQuery {Dotaz CQL}
 translate C CQLQueryHint {Dotaz CQL, např. cql() mate nebo cql(:gamenumber 1 10) K. Ctrl+Enter spustí hledání.}

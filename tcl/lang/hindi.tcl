@@ -2611,6 +2611,23 @@ translate h ReviewProgressEngineWindow {इंजन खिड़कियाँ
 translate h ReviewProgressRapid {त्वरित व्याख्या}
 translate h FinishGameGameChanged {फ़िनिश गेम चलने के दौरान गेम बदल गया; कुछ भी नहीं लिखा गया}
 translate h FinishGameAtEnd {फ़िनिश गेम मुख्य पंक्ति के अंत से शुरू होता है; सबसे पहले खेल के अंत तक जाएँ}
+# ====== TODO To be translated ======
+translate h TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate h TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate h TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate h TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate h TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate h TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate h TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate h TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate h CQLQuery {CQL क्वेरी}
 translate h CQLQueryHint {CQL क्वेरी, जैसे cql() mate या cql(:gamenumber 1 10) K। Ctrl+Enter खोजता है।}

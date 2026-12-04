@@ -2660,6 +2660,23 @@ translate G ReviewProgressEngineWindow {Παράθυρα κινητήρα %s}
 translate G ReviewProgressRapid {Γρήγορος σχολιασμός}
 translate G FinishGameGameChanged {το παιχνίδι άλλαξε όσο εκτελούσε το Finish Game. δεν γράφτηκε τίποτα}
 translate G FinishGameAtEnd {Το Finish Game ξεκινά από το τέλος της κύριας γραμμής. πηγαίνετε πρώτα στο τέλος του παιχνιδιού}
+# ====== TODO To be translated ======
+translate G TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate G TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate G TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate G TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate G TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate G TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate G TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate G TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate G CQLQuery {Ερώτημα CQL}
 translate G CQLQueryHint {Ερώτημα CQL, π.χ. cql() mate ή cql(:gamenumber 1 10) K. Το Ctrl+Enter εκτελεί την αναζήτηση.}

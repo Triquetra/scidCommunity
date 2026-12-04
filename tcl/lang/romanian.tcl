@@ -2652,6 +2652,23 @@ translate L ReviewProgressEngineWindow {Geamuri motor %s}
 translate L ReviewProgressRapid {Adnotare rapidă}
 translate L FinishGameGameChanged {jocul s-a schimbat în timp ce rula Finish Game; nu s-a scris nimic}
 translate L FinishGameAtEnd {Finish Game începe de la sfârșitul liniei principale; mergi mai întâi la sfârșitul jocului}
+# ====== TODO To be translated ======
+translate L TreeSourcesOpen {Tree over the set}
+# ====== TODO To be translated ======
+translate L TreeSourcesTitle {Tree over the set}
+# ====== TODO To be translated ======
+translate L TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate L TreeSourcesReached {%s of %s games in the set reached this position}
+# ====== TODO To be translated ======
+translate L TreeSourcesNone {No game in the set reached this position}
+# ====== TODO To be translated ======
+translate L TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate L TreeSourcesNoGame {No game in the set played this move}
+# ====== TODO To be translated ======
+translate L TreeSourcesBusy {Reading the set's databases...}
+
 # CQL search:
 translate L CQLQuery {Interogare CQL}
 translate L CQLQueryHint {Interogare CQL, de ex. cql() mate sau cql(:gamenumber 1 10) K. Ctrl+Enter caută.}
