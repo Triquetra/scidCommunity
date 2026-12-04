@@ -276,6 +276,12 @@ jobs:
       - name: Search sets tab
         run: xvfb-run -a wish tests/tcl/searchsets_tk.tcl
 
+      # The stack strip and the Edit stack dialog: a chain longer than the line
+      # keeps its tail and counts the rest behind "… N earlier", which opens the
+      # dialog, and grouping two rows there changes the expression before Apply.
+      - name: Stack strip and Edit stack dialog
+        run: xvfb-run -a wish tests/tcl/search_stack_tk.tcl
+
       # My Player Names: a fixed 440-high window cut off the OK row as soon as a
       # larger UI font or a HiDPI display wrapped the description onto another
       # line. The harness opens it at the default size and at 200% scaling and
@@ -583,6 +589,13 @@ jobs:
       # set - not a single-database search of that database's own filter.
       - name: Refining a set that resolved to one database
         run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_sets_app.tcl
+
+      # The stack a set's view draws: what an edit to it re-runs. Removing the
+      # tip is free, a middle step replays the tail from itself, grouping is a
+      # bracket whose meaning differs from the flattened chain, and the tail
+      # (the complement and the removed games) is applied to the whole chain.
+      - name: The search stack (app)
+        run: xvfb-run -a "$PWD/AppDir/usr/bin/scidCommunity" tests/tcl/search_stack.tcl
 
       # The database selector's model: the bases folder listing with the
       # descriptions and game counts of databases that are not open, one row
