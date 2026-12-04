@@ -3,7 +3,8 @@
 #
 namespace eval ::batch_annotate {
     variable base ""
-    variable games {}
+    # The run's games as {base number} pairs, and the queue built from them.
+    variable pairs_ {}
     
     variable engine_name
     variable instances
@@ -46,12 +47,31 @@ namespace eval ::batch_annotate {
 ::options.store ::batch_annotate::instances 2
 ::options.store ::batch_annotate::engine_name ""
 
+# ::batch_annotate::config db games_list
+#   The single-database entry: a base and its selection ("12_0 13_0").
 proc ::batch_annotate::config {db games_list} {
-    variable base
-    variable games
+    set pairs [list]
+    foreach s $games_list {
+        set g [lindex [split [string trim $s] "_"] 0]
+        if {$g ne "" && [string is integer -strict $g] && $g > 0} {
+            lappend pairs [list $db $g]
+        }
+    }
+    ::batch_annotate::ConfigPairs $pairs
+}
 
-    set base $db
-    set games $games_list
+# ::batch_annotate::ConfigPairs pairs
+#   The batch as a list of {base gamenum}: one database in the ordinary case,
+#   several when the games were picked across databases in a merged list. Every
+#   game keeps its own database from here on - it is loaded, written and saved
+#   there, so a row can never be annotated in whichever database happens to be
+#   current.
+proc ::batch_annotate::ConfigPairs {pairs} {
+    variable base
+    variable pairs_
+
+    set pairs_ $pairs
+    set base [expr {[llength $pairs] ? [lindex $pairs 0 0] : $::curr_db}]
 
     set w .batchAnnotateConfig
     if {[winfo exists $w]} {
@@ -98,33 +118,15 @@ proc ::batch_annotate::config {db games_list} {
 
 proc ::batch_annotate::start {w} {
     variable instances
-    variable games
+    variable pairs_
 
     destroy $w
 
     set ::batch_annotate::cancelled 0
     incr ::batch_annotate::run_id
-    set ::batch_annotate::game_queue {}
-    foreach s $games {
-        lassign [split [string trim $s] "_"] idx ply
-        if {$idx ne "" && [string is integer -strict $idx] && $idx > 0} {
-            lappend ::batch_annotate::game_queue $idx
-        }
-    }
-    # A stale selection or a game number past the base cannot be a game of this
-    # run; dropping it here keeps both the total and the header's numbering
-    # honest instead of shifting every game after it.
-    set max_games 0
-    catch { set max_games [sc_base numGames $::batch_annotate::base] }
-    # Always filter, including an unavailable/zero count: a selection that
-    # cannot be a game now must not start engines and then find nothing.
-    set valid {}
-    foreach g $::batch_annotate::game_queue {
-        if {[string is integer -strict $g] && $g > 0 && $g <= $max_games} {
-            lappend valid $g
-        }
-    }
-    set ::batch_annotate::game_queue $valid
+    # A game is addressed as "<base>:<number>", because the run may span several
+    # databases and a bare game number would be ambiguous the moment it did.
+    set ::batch_annotate::game_queue [::batch_annotate::Queue $pairs_]
     set num_games [llength $::batch_annotate::game_queue]
     set ::batch_annotate::total_games $num_games
     set ::batch_annotate::games_completed 0
@@ -281,9 +283,33 @@ proc ::batch_annotate::cancel {} {
     tk_messageBox -message $::tr(BatchCancelled)
 }
 
+# ::batch_annotate::Queue pairs
+#   The run's queue: the ids "<base>:<number>" of the games that exist in their
+#   own database, in the order given, with the pair each came from kept in
+#   ::batch_annotate::where so a game can be loaded from its own base later. A
+#   stale selection, or a game number past the end of its base, is dropped here:
+#   that keeps both the total and the header's numbering honest instead of
+#   shifting every game after it. A game picked twice is one game.
+proc ::batch_annotate::Queue {pairs} {
+    set queue {}
+    set where [dict create]
+    foreach pair $pairs {
+        lassign $pair db g
+        if {![string is integer -strict $g] || $g <= 0} { continue }
+        set max_games 0
+        catch { set max_games [sc_base numGames $db] }
+        if {$g > $max_games} { continue }
+        set id "$db:$g"
+        if {[dict exists $where $id]} { continue }
+        lappend queue $id
+        dict set where $id $pair
+    }
+    set ::batch_annotate::where $where
+    return $queue
+}
+
 proc ::batch_annotate::assign_game {pipe} {
     variable game_queue
-    variable base
     variable pipe_game
     variable pipe_moves
     variable pipe_evals
@@ -304,17 +330,21 @@ proc ::batch_annotate::assign_game {pipe} {
         set game_id [lindex $::batch_annotate::game_queue 0]
         set ::batch_annotate::game_queue [lrange $::batch_annotate::game_queue 1 end]
 
-        if {$game_id eq "" || ![string is integer -strict $game_id] || $game_id <= 0} {
+        if {$game_id eq "" || ![dict exists $::batch_annotate::where $game_id]} {
             continue
         }
-        if {[catch {sc_base numGames $::batch_annotate::base} max_games]} {
+        lassign [dict get $::batch_annotate::where $game_id] db gnum
+        # The base may have shrunk since the run started, and the game numbers of
+        # the others were not read then: every one is checked against its own.
+        if {[catch {sc_base numGames $db} max_games]} {
             continue
         }
-        if {$game_id > $max_games} { continue }
+        if {$gnum > $max_games} { continue }
         break
     }
 
     set pipe_game($pipe) $game_id
+    set ::batch_annotate::pipe_base($pipe) $db
     # The game's place in the run, fixed for the life of the game. Counting the
     # games actually assigned rather than the queue's position keeps a skipped
     # selection from shifting every later number; a game requeued after an
@@ -336,15 +366,15 @@ proc ::batch_annotate::assign_game {pipe} {
     }
 
     set prev_base [sc_base current]
-    if {$prev_base != $::batch_annotate::base} {
-        if {[catch {sc_base switch $::batch_annotate::base}]} {
+    if {$prev_base != $db} {
+        if {[catch {sc_base switch $db}]} {
             set ::batch_annotate::engine_state($pipe) "done"
             ::batch_annotate::check_completion
             return
         }
     }
     sc_game push copy
-    sc_game load $game_id
+    sc_game load $gnum
 
     # The same snapshot a Game Review pass takes: the main line, where the book
     # ends, every move for the writer, and the positions it has to search.
@@ -558,7 +588,6 @@ proc ::batch_annotate::finalize_game {pipe} {
     variable pipe_map
     variable pipe_plan
     variable pipe_book
-    variable base
     variable games_completed
     variable unscored_plies
 
@@ -587,9 +616,13 @@ proc ::batch_annotate::finalize_game {pipe} {
     # pipes are already on the next game by the time it answers.
     set engineCfg ""
     catch { set engineCfg $::batch_annotate::engine_cfg }
+    # The game's own database, which is what the write needs; the run's first
+    # base is only the fallback for a pipe that was never assigned one.
+    set gameBase $::batch_annotate::base
+    catch { set gameBase $::batch_annotate::pipe_base($pipe) }
     set p [dict create map $map plan $plan plies [dict get $map plies] \
         bookEnd $bookEnd mpv $::batch_annotate::mpv \
-        engine $engineCfg base $::batch_annotate::base \
+        engine $engineCfg base $gameBase \
         runId $::batch_annotate::run_id \
         verifier [::batch_annotate::verifierEngine] \
         limits [dict create depth $::batch_annotate::depth \
@@ -635,15 +668,18 @@ proc ::batch_annotate::writeGame {pipe game_id map plan bookEnd p results correc
     set runBase ""
     catch { set runBase [dict get $p base] }
     if {$runBase eq ""} { set runBase $base }
+    # The game's number inside its own database: the id that travelled here is
+    # "<base>:<number>" and both halves matter.
+    set gnum [lindex [split $game_id ":"] end]
     set prev_base [sc_base current]
     if {$prev_base != $runBase} { sc_base switch $runBase }
 
     sc_game push copy
-    sc_game load $game_id
+    sc_game load $gnum
 
     catch { ::reviewdriver::writeResults $p $results }
 
-    sc_game save $game_id
+    sc_game save $gnum
     sc_game pop
     ::notify::DatabaseModified $runBase
     ::batch_annotate::check_completion

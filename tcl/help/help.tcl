@@ -1106,8 +1106,11 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   opening a game list for each of them. That is the default; turning off
   <b>Windows &gt; One list by default</b> gets a game list per database again.
   Right-clicking a row offers loading it, copying the selected games as PGN to
-  the clipboard, exporting them to a file, and deleting or undeleting them - each
-  in the database that row came from, never in whichever database is current.
+  the clipboard, exporting them to a file, deleting or undeleting them, and
+  running a <a BatchAnnotate>batch annotation</a> over the selection - each in the
+  database that row came from, never in whichever database is current. A batch
+  over rows from several databases is one run, one set of engines, and every game
+  is written back into its own database.
   </p>
 
   <h3><name AllDatabases>Choosing the databases to search</name></h3>

@@ -351,8 +351,24 @@ proc ::merged::Popup {win absX absY} {
         $m add separator
         $m add command -label [::tr DeleteGame] -command [list ::merged::SetFlags $win set]
         $m add command -label [::tr UndeleteGame] -command [list ::merged::SetFlags $win unset]
+        $m add separator
+        $m add command -label [::tr BatchAnnotate] -command [list ::merged::BatchAnnotate $win]
     }
     tk_popup $m $absX $absY
+}
+
+# ::merged::BatchAnnotate win
+#   The selection as a batch, each game in the database its row came from. One
+#   job, one set of engines: the batch addresses every game as <base>:<number>,
+#   so a run over rows from three databases writes each back into its own.
+proc ::merged::BatchAnnotate {win} {
+    set pairs [list]
+    foreach id [::merged::Selection $win] {
+        lassign [::merged::Parts $id] base gnum ply
+        lappend pairs [list $base $gnum]
+    }
+    if {![llength $pairs]} { return }
+    ::batch_annotate::ConfigPairs $pairs
 }
 
 # ::merged::Bases ?win?

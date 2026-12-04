@@ -275,9 +275,26 @@ checkEq "out of the games this run was asked for" [dict get $job total] 4
 close $pipe
 file delete [file join $root tests tcl .batch-pipe-stub]
 
-# The write phase is the shared review writer, not a batch-only copy: the marks
-# Review Settings owns (opening errors, tactical exercises) must land the same
-# way they do in a single Game Review.
+puts "\nthe batch addresses every game in its own database"
+
+# A selection can be made across databases in a merged list, so a bare game
+# number stops meaning anything: the queue has to carry the base with it, drop
+# what no longer exists, and not count the same game twice.
+proc sc_base {sub args} {
+    switch -- $sub {
+        numGames { return [dict get {3 100 0 50} [lindex $args 0]] }
+        current  { return 0 }
+    }
+    return ""
+}
+set queue [::batch_annotate::Queue {{3 12} {0 47} {3 500} {3 12} {0 5} {9 abc}}]
+checkEq "each game keeps its own database, in the order given" \
+    $queue {3:12 0:47 0:5}
+checkEq "a game past the end of its own base is dropped" \
+    [expr {[lsearch -exact $queue 3:500] < 0}] 1
+checkEq "the pair a game came from is kept for the load" \
+    [dict get $::batch_annotate::where 0:47] {0 47}
+
 puts "\nthe batch writes through the shared review writer"
 
 proc sc_base {sub args} {

@@ -178,6 +178,30 @@ check "the same page is drawn again" [lrange [$list children {}] 0 3] $page
 check "and the row the reader had selected is still selected" \
     [expr {[lsearch -exact [$list selection] $keep] >= 0}] 1
 
+
+# A batch over a merged selection has to reach every row's own database.
+puts "\n== a batch takes each row's database =="
+set rows [$list children {}]
+set seen {}
+set picked {}
+foreach row $rows {
+    lassign [::merged::Parts $row] b g p
+    if {[dict exists $seen $b]} { continue }
+    dict set seen $b 1
+    lappend picked $row
+}
+set saved ::batch_annotate::ConfigPairs
+proc ::batch_annotate::ConfigPairs {pairs} { set ::batch_pairs $pairs }
+$list selection set $picked
+::merged::BatchAnnotate $win
+check "one game per database the selection came from" \
+    [lsort [lmap pr $::batch_pairs {lindex $pr 0}]] \
+    [lsort [lmap r $picked {lindex [::merged::Parts $r] 0}]]
+check "and the game numbers are the rows'" \
+    [lmap pr $::batch_pairs {lindex $pr 1}] \
+    [lmap r $picked {lindex [::merged::Parts $r] 1}]
+set ::batch_annotate::ConfigPairs $saved
+
 # A search over several databases shows one merged list, or one list each.
 puts "\n== a multi-database search decides what to show =="
 set ::merged::openOnMultiSearch 1

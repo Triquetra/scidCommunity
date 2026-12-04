@@ -472,6 +472,7 @@ set ::batch_annotate::pipe_map(pipe0) $map
 set ::batch_annotate::pipe_plan(pipe0) {1 2 3 4}
 set ::batch_annotate::pipe_book(pipe0) 0
 set ::batch_annotate::base 0
+set ::batch_annotate::pipe_base(pipe0) 0
 set ::batch_annotate::games_completed 0
 set ::batch_annotate::unscored_plies 0
 ::batch_annotate::finalize_game pipe0
