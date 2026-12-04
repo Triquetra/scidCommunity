@@ -2544,6 +2544,7 @@ translate S BatchProcessed {procesado}
 translate S BatchUnscoredPlies {medias jugadas sin veredicto: %s}
 translate S BatchNotAnnotated {Not annotated: %s}
 translate S BatchCouldNotOpen {could not be opened}
+translate S BatchCouldNotWrite {could not be written}
 translate S TablebaseWindow {Ventana de base de tabla}
 translate S TBWinMoves {--- Movimientos ganadores ---}
 translate S TBDrawMoves {--- Movimientos de dibujo ---}

@@ -2510,6 +2510,7 @@ translate A BatchProcessed {処理された}
 translate A BatchUnscoredPlies {判定なしの半手: %s}
 translate A BatchNotAnnotated {Not annotated: %s}
 translate A BatchCouldNotOpen {could not be opened}
+translate A BatchCouldNotWrite {could not be written}
 translate A TablebaseWindow {テーブルベースウィンドウ}
 translate A TBWinMoves {--- 必勝技 ---}
 translate A TBDrawMoves {--- 描画動作 ---}

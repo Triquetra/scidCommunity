@@ -2469,6 +2469,7 @@ translate b BatchProcessed {প্রক্রিয়া করা}
 translate b BatchUnscoredPlies {রায় ছাড়া অর্ধচাল: %s}
 translate b BatchNotAnnotated {Not annotated: %s}
 translate b BatchCouldNotOpen {could not be opened}
+translate b BatchCouldNotWrite {could not be written}
 translate b TablebaseWindow {টেবিলবেস উইন্ডো}
 translate b TBWinMoves {--- উইনিং মুভ ---}
 translate b TBDrawMoves {--- অঙ্কন চালনা ---}

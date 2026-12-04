@@ -2510,6 +2510,7 @@ translate J BatchProcessed {обрађене}
 translate J BatchUnscoredPlies {полупотеза без оцене: %s}
 translate J BatchNotAnnotated {Not annotated: %s}
 translate J BatchCouldNotOpen {could not be opened}
+translate J BatchCouldNotWrite {could not be written}
 translate J TablebaseWindow {Таблебасе Виндов}
 translate J TBWinMoves {--- Победнички потези ---}
 translate J TBDrawMoves {--- Покрети цртања ---}

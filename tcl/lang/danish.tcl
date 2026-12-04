@@ -2411,6 +2411,7 @@ translate d BatchProcessed {behandlet}
 translate d BatchUnscoredPlies {halvtræk uden vurdering: %s}
 translate d BatchNotAnnotated {Not annotated: %s}
 translate d BatchCouldNotOpen {could not be opened}
+translate d BatchCouldNotWrite {could not be written}
 translate d TablebaseWindow {Slutspilsdatabase}
 translate d TBWinMoves {--- Gevinsttræk ---}
 translate d TBDrawMoves {--- Remistræk ---}

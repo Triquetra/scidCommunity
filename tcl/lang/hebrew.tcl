@@ -2470,6 +2470,7 @@ translate V BatchProcessed {מְעוּבָּד}
 translate V BatchUnscoredPlies {חצאי מהלכים ללא הכרעה: %s}
 translate V BatchNotAnnotated {Not annotated: %s}
 translate V BatchCouldNotOpen {could not be opened}
+translate V BatchCouldNotWrite {could not be written}
 translate V TablebaseWindow {חלון בסיס שולחן}
 translate V TBWinMoves {--- מהלכים מנצחים ---}
 translate V TBDrawMoves {--- ציור מהלכים ---}

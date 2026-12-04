@@ -2447,6 +2447,7 @@ translate M BatchProcessed {加工过的}
 translate M BatchUnscoredPlies {无评定的半步: %s}
 translate M BatchNotAnnotated {Not annotated: %s}
 translate M BatchCouldNotOpen {could not be opened}
+translate M BatchCouldNotWrite {could not be written}
 translate M TablebaseWindow {表库窗口}
 translate M TBWinMoves {--- 制胜之举 ---}
 translate M TBDrawMoves {--- 绘图动作 ---}

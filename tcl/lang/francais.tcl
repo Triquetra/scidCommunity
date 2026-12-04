@@ -2471,6 +2471,7 @@ translate F BatchProcessed {traité}
 translate F BatchUnscoredPlies {demi-coups sans verdict: %s}
 translate F BatchNotAnnotated {Not annotated: %s}
 translate F BatchCouldNotOpen {could not be opened}
+translate F BatchCouldNotWrite {could not be written}
 translate F TablebaseWindow {Fenêtre de table de finales}
 translate F TBWinMoves {--- Coups gagnants ---}
 translate F TBDrawMoves {--- Coups nuls --- }

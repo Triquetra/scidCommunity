@@ -2510,6 +2510,7 @@ translate g BatchProcessed {обработени}
 translate g BatchUnscoredPlies {полуходове без присъда: %s}
 translate g BatchNotAnnotated {Not annotated: %s}
 translate g BatchCouldNotOpen {could not be opened}
+translate g BatchCouldNotWrite {could not be written}
 translate g TablebaseWindow {Прозорец на таблична база}
 translate g TBWinMoves {--- Печеливши движения ---}
 translate g TBDrawMoves {--- Движения за рисуване ---}

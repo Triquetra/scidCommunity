@@ -2493,6 +2493,7 @@ translate R BatchProcessed {обработано}
 translate R BatchUnscoredPlies {полуходы без оценки: %s}
 translate R BatchNotAnnotated {Not annotated: %s}
 translate R BatchCouldNotOpen {could not be opened}
+translate R BatchCouldNotWrite {could not be written}
 translate R TablebaseWindow {Окно таблицы}
 translate R TBWinMoves {--- Выигрышные ходы ---}
 translate R TBDrawMoves {--- Рисование движений ---}

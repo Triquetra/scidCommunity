@@ -353,7 +353,7 @@ foreach path [lsort [glob -nocomplain -directory [file join $root tcl lang] *.tc
     fconfigure $fh -encoding utf-8
     set text [read $fh]
     close $fh
-    foreach key {BatchNotAnnotated BatchCouldNotOpen} {
+    foreach key {BatchNotAnnotated BatchCouldNotOpen BatchCouldNotWrite} {
         if {[string first $key $text] < 0} { lappend missing "$name:$key" }
     }
 }

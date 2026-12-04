@@ -316,16 +316,17 @@ proc ::batch_annotate::startPass {from} {
     return 0
 }
 
-# ::batch_annotate::skipBase base
-#   A database the run could not reach after all - it was closed, or its file
-#   went away while the run was going. Its games are not annotated, and the
-#   closing message says which database it was.
-proc ::batch_annotate::skipBase {base} {
+# ::batch_annotate::skipBase base ?why?
+#   A database the run could not finish: it was closed, or its file went away
+#   while the run was going, or a game could not be written back. Its games are
+#   not annotated, and the closing message says which database it was and why.
+proc ::batch_annotate::skipBase {base {why ""}} {
     foreach s $::batch_annotate::skipped {
         if {[lindex $s 0] eq $base} { return }
     }
+    if {$why eq ""} { set why $::tr(BatchCouldNotOpen) }
     lappend ::batch_annotate::skipped \
-        [list $base [::batch_annotate::BaseName $base] $::tr(BatchCouldNotOpen)]
+        [list $base [::batch_annotate::BaseName $base] $why]
 }
 
 # ::batch_annotate::nextPass
@@ -903,7 +904,7 @@ proc ::batch_annotate::writeGame {pipe game_id map plan bookEnd p results correc
     # working in: a write of an earlier pass's game must not leave the reader -
     # or the next assign_game - on the wrong database.
     if {$switched} { catch { sc_base switch $prev_base } }
-    if {!$saved} { ::batch_annotate::skipBase $runBase }
+    if {!$saved} { ::batch_annotate::skipBase $runBase $::tr(BatchCouldNotWrite) }
     ::notify::DatabaseModified $runBase
     ::batch_annotate::check_completion
 }

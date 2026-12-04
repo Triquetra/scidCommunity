@@ -2523,6 +2523,7 @@ translate E BatchProcessed {processed}
 translate E BatchUnscoredPlies {plies with no verdict: %s}
 translate E BatchNotAnnotated {Not annotated: %s}
 translate E BatchCouldNotOpen {could not be opened}
+translate E BatchCouldNotWrite {could not be written}
 translate E TablebaseWindow {Tablebase Window}
 translate E TBWinMoves {--- Winning Moves ---}
 translate E TBDrawMoves {--- Drawing Moves ---}

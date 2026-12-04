@@ -2518,6 +2518,7 @@ translate G BatchProcessed {επεξεργασμένα}
 translate G BatchUnscoredPlies {ημικινήσεις χωρίς ετυμηγορία: %s}
 translate G BatchNotAnnotated {Not annotated: %s}
 translate G BatchCouldNotOpen {could not be opened}
+translate G BatchCouldNotWrite {could not be written}
 translate G TablebaseWindow {Παράθυρο βάσης πίνακα}
 translate G TBWinMoves {--- Κινήσεις που κερδίζουν ---}
 translate G TBDrawMoves {--- Κινήσεις σχεδίασης ---}

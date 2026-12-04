@@ -2470,6 +2470,7 @@ translate Q BatchProcessed {оброблені}
 translate Q BatchUnscoredPlies {півходи без оцінки: %s}
 translate Q BatchNotAnnotated {Not annotated: %s}
 translate Q BatchCouldNotOpen {could not be opened}
+translate Q BatchCouldNotWrite {could not be written}
 translate Q TablebaseWindow {Вікно бази даних}
 translate Q TBWinMoves {--- Переможні ходи ---}
 translate Q TBDrawMoves {--- Малювання рухів ---}

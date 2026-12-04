@@ -2510,6 +2510,7 @@ translate L BatchProcessed {prelucrate}
 translate L BatchUnscoredPlies {semimutări fără verdict: %s}
 translate L BatchNotAnnotated {Not annotated: %s}
 translate L BatchCouldNotOpen {could not be opened}
+translate L BatchCouldNotWrite {could not be written}
 translate L TablebaseWindow {Fereastra Tablebase}
 translate L TBWinMoves {--- Mișcări câștigătoare ---}
 translate L TBDrawMoves {--- Mișcări de desen ---}

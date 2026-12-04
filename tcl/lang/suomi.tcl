@@ -2522,6 +2522,7 @@ translate U BatchProcessed {käsitelty}
 translate U BatchUnscoredPlies {puolisiirrot ilman arviota: %s}
 translate U BatchNotAnnotated {Not annotated: %s}
 translate U BatchCouldNotOpen {could not be opened}
+translate U BatchCouldNotWrite {could not be written}
 translate U TablebaseWindow {Taulukkopohja-ikkuna}
 translate U TBWinMoves {--- Voittoliikkeet ---}
 translate U TBDrawMoves {--- Piirustusliikkeet ---}

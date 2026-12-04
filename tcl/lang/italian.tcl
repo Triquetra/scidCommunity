@@ -2493,6 +2493,7 @@ translate I BatchProcessed {elaborato}
 translate I BatchUnscoredPlies {semimosse senza verdetto: %s}
 translate I BatchNotAnnotated {Not annotated: %s}
 translate I BatchCouldNotOpen {could not be opened}
+translate I BatchCouldNotWrite {could not be written}
 translate I TablebaseWindow {Finestra della base tabella}
 translate I TBWinMoves {--- Mosse vincenti ---}
 translate I TBDrawMoves {--- Mosse di disegno ---}

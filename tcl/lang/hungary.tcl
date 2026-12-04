@@ -2492,6 +2492,7 @@ translate H BatchProcessed {feldolgozott}
 translate H BatchUnscoredPlies {félmozdulások ítélet nélkül: %s}
 translate H BatchNotAnnotated {Not annotated: %s}
 translate H BatchCouldNotOpen {could not be opened}
+translate H BatchCouldNotWrite {could not be written}
 translate H TablebaseWindow {Táblázatbázis ablak}
 translate H TBWinMoves {--- Nyerő lépések ---}
 translate H TBDrawMoves {--- Rajzmozgások ---}

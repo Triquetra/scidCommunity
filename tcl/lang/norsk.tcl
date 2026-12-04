@@ -2491,6 +2491,7 @@ translate O BatchProcessed {behandlet}
 translate O BatchUnscoredPlies {halvtrekk uten dom: %s}
 translate O BatchNotAnnotated {Not annotated: %s}
 translate O BatchCouldNotOpen {could not be opened}
+translate O BatchCouldNotWrite {could not be written}
 translate O TablebaseWindow {Tablebase-vindu}
 translate O TBWinMoves {--- Vinnende trekk ---}
 translate O TBDrawMoves {--- Tegning Moves ---}

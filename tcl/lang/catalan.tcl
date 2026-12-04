@@ -2513,6 +2513,7 @@ translate K BatchProcessed {processats}
 translate K BatchUnscoredPlies {migs moviments sense veredicte: %s}
 translate K BatchNotAnnotated {Not annotated: %s}
 translate K BatchCouldNotOpen {could not be opened}
+translate K BatchCouldNotWrite {could not be written}
 translate K TablebaseWindow {Finestra Tablebase}
 translate K TBWinMoves {--- Moviments guanyadors ---}
 translate K TBDrawMoves {--- Dibuix moviments ---}
