@@ -286,11 +286,13 @@ menuText A ToolsExpFilterHTML "フィルタを HTML ファイルにエクスポ�
 menuText A ToolsExpFilterHTMLJS "フィルターを HTML および JavaScript ファイルにエクスポート..." 17 {フィルタリングされたすべてのゲームを HTML および JavaScript ファイルに書き込みます}
 menuText A ToolsExpFilterRTF "フィルターを RTF ファイルにエクスポート..." 17 \
   {コメントの書式を維持したまま、フィルタリングされたすべてのゲームを RTF ファイルに書き込みます}
+menuText A ToolsExpFilterCB "フィルターを ChessBase にエクスポート..." 17 \
+  {フィルタリングされたすべてのゲームを新しい ChessBase データベースに書き込みます}
 menuText A ToolsImportOne "1 つの PGN ゲームをインポート..." 0 \
   {PGN テキストからゲームをインポートする}
 menuText A ToolsImportFile "PGN ファイルからゲームをインポート..." 7 {PGN ファイルからゲームをインポートする}
-menuText A ToolsConvertFolder "フォルダーを Scid データベースに変換..." 0 \
-  {フォルダー内の各 PGN および ChessBase ファイルから Scid データベースを作成します}
+menuText A ToolsImportExportFolder "データベースのフォルダーをインポート/エクスポート..." 0 \
+  {フォルダー内の各 PGN および ChessBase ファイルを Scid データベースに変換するか、各 Scid データベースを ChessBase データベースに変換します}
 menuText A FileImportRTF "RTF ゲームをインポート..." 0 \
   {scidCommunity によって作成された RTF ファイルからゲームをインポートする}
 menuText A ToolsStartEngine1 "エンジン1を開始" 13  {エンジン1を始動します}
@@ -2466,7 +2468,12 @@ translate A ImportingFiles {PGN ファイルをインポートする}
 translate A ImportingFrom {からのインポート}
 translate A ImportingIn {ゲームをインポートする}
 translate A ChessBaseDatabases {ChessBase データベース}
-translate A ConvertFolderTitle {フォルダーを Scid データベースに変換する}
+translate A ExportToChessBase {ChessBase へのエクスポート}
+translate A ChessBaseExportNote {ChessBase データベースを 2CBH 形式で作成します。これは ChessBase 17 (2022) 以降で開きます。}
+translate A ExportingTo {輸出先}
+translate A Exported {輸出済み}
+translate A ExportLeftOut {省略すると、ChessBase はそれらを保存できません: %d タグ、%d の追加 NAG、緑、黄色、赤以外の %d の四角形または矢印。}
+translate A ImportExportFolderTitle {データベースのインポートまたはエクスポート}
 translate A SourceFolder {ソースフォルダー:}
 translate A DestinationFolder {保存先フォルダー:}
 translate A KeepFolderStructure {フォルダー構造を維持する}
@@ -2474,6 +2481,9 @@ translate A KeepFolderStructureHelp {ソースの各サブフォルダーは、�
 translate A AllInOneFolder {すべてを 1 つのフォルダーにまとめました}
 translate A AllInOneFolderHelp {すべてのデータベースは宛先フォルダーに直接保存されます。名前が繰り返されると、_2、_3... が返されます。}
 translate A ConvertFolderNote {サブフォルダーを含むすべての .pgn、.2cbh、および .cbh ファイルは、新しい Scid データベース (.si5) になります。すでに宛先にあるデータベースはそのまま残されます。}
+translate A FolderImport {インポート: PGN および ChessBase ファイルが Scid データベースになります}
+translate A FolderExport {エクスポート: Scid データベースが ChessBase データベースになります (2CBH)}
+translate A ExportFolderNote {サブフォルダーを含むすべての Scid データベース (.si5) が、新しい ChessBase データベース (.2cbh) になります。すでに宛先にあるデータベースはそのまま残ります。}
 translate A Convert {変換する}
 translate A ChooseBothFolders {既存のソース フォルダーと既存の宛先フォルダーを選択します。}
 translate A AlreadyExistsSkipped {スキップされました、すでに存在します}
