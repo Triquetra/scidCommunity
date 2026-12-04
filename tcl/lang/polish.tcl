@@ -1712,6 +1712,44 @@ translate P Number {Numer}
 translate P MergedCopyPgn {Kopiuj gry jako PGN}
 # ====== TODO To be translated ======
 translate P MergedOneList {Domyślnie jedna lista}
+# ====== TODO To be translated ======
+translate P MergedDatabases {Databases (%s)}
+# ====== TODO To be translated ======
+translate P MergedPagerAuto {Auto (%s rows)}
+# ====== TODO To be translated ======
+translate P MergedPagerAll {All games}
+# ====== TODO To be translated ======
+translate P MergedPagerCustom {Custom… %s}
+# ====== TODO To be translated ======
+translate P MergedPagerCustomAsk {Custom…}
+# ====== TODO To be translated ======
+translate P MergedPagerRows {Games per page:}
+# ====== TODO To be translated ======
+translate P MergedPagerPage {Page %s of %s}
+# ====== TODO To be translated ======
+translate P MergedMembersTitle {Databases in this set}
+# ====== TODO To be translated ======
+translate P MergedMembersAdd {Add database…}
+# ====== TODO To be translated ======
+translate P MergedMembersRemove {Remove}
+# ====== TODO To be translated ======
+translate P MergedMembersNone {Every open database is already in this set.}
+# ====== TODO To be translated ======
+translate P MergedMembersPick {Add which database?}
+# ====== TODO To be translated ======
+translate P MergedMemberGames {%s games}
+# ====== TODO To be translated ======
+translate P MergedNoSet {This list is not the result of a search, so it has no databases to edit.}
+# ====== TODO To be translated ======
+translate P MergedChainGone {The searches that made this set are no longer available, so a database cannot be brought to the same result.}
+# ====== TODO To be translated ======
+translate P MergedReplay {Applying the searches to %s}
+# ====== TODO To be translated ======
+translate P MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
+# ====== TODO To be translated ======
+translate P MergedFlagFailed {%s of %s games could not be changed: %s}
+# ====== TODO To be translated ======
+translate P SearchSetName {%s · set %s}
 translate P DBPresetReplace {Preset o tej nazwie istnieje — Zapisz go zastępuje.}
 translate P DBPresetHint {Wstępnie wypełnione z wybranych baz danych; zmień nazwę, aby zapisać drugie ustawienie wstępne w tym samym zestawie.}
 translate P DBPresetDelete {Usuń ustawienie wstępne”%s„?}
