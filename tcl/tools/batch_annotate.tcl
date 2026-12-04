@@ -2,8 +2,25 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 namespace eval ::batch_annotate {
+    # The database the pass in flight works on, and the games of that pass. Both
+    # are rewritten when the run moves to its next database: the pipes, the eval
+    # maps, the writer and the retry numbering are all built around a single
+    # base, and a selection that spans databases is a pass per database rather
+    # than one base per game.
     variable base ""
-    variable games {}
+    # What the dialog is for: a list of {base games} pairs, in the order the run
+    # will take them.
+    variable selection {}
+    # The passes this run will make, the one in flight, the databases it gave up
+    # on, and where to put the reader back when it is over.
+    variable runs {}
+    variable pass 0
+    variable skipped {}
+    variable return_base ""
+    # Games handed to the writer but not written yet: the verifier is a second
+    # engine and may answer long after its pipe moved on, and the next pass may
+    # not switch the database out from under a write.
+    variable write_pending 0
     
     variable engine_name
     variable instances
@@ -46,12 +63,33 @@ namespace eval ::batch_annotate {
 ::options.store ::batch_annotate::instances 2
 ::options.store ::batch_annotate::engine_name ""
 
+# ::batch_annotate::config db games_list
+#   The dialog for a selection taken in one database: what the Game List's own
+#   menu entry asks for.
 proc ::batch_annotate::config {db games_list} {
-    variable base
-    variable games
+    ::batch_annotate::configOver [list [list $db $games_list]]
+}
 
-    set base $db
-    set games $games_list
+# ::batch_annotate::configMerged selection
+#   The dialog for a selection that spans databases, as a merged list holds one:
+#   `selection` is a dict of base -> that database's selected {game_ply} entries.
+#   One dialog for the whole selection; the run then makes one pass per database
+#   (see ::batch_annotate::Plan), because the writer, the eval maps and the retry
+#   numbering are coherent only while a single base is current.
+proc ::batch_annotate::configMerged {selection} {
+    set pairs {}
+    dict for {db games} $selection { lappend pairs [list $db $games] }
+    if {![llength $pairs]} { return }
+    ::batch_annotate::configOver $pairs
+}
+
+# ::batch_annotate::configOver pairs
+#   One dialog over one or more databases. `pairs` is a list of {base games}, in
+#   the order the passes will take them.
+proc ::batch_annotate::configOver {pairs} {
+    variable selection
+
+    set selection $pairs
 
     set w .batchAnnotateConfig
     if {[winfo exists $w]} {
@@ -96,41 +134,97 @@ proc ::batch_annotate::config {db games_list} {
     pack $w.buttons.cancel $w.buttons.ok -side right -padx 5
 }
 
+# ::batch_annotate::BaseName base
+#   How a database is named in the closing message. A base whose file cannot be
+#   read is still named: the message exists to say which database was left out.
+proc ::batch_annotate::BaseName {base} {
+    if {[catch {sc_base filename $base} f] || $f eq ""} { return "#$base" }
+    return [file tail $f]
+}
+
+# ::batch_annotate::Plan pairs
+#   What a run over `pairs` will do, decided before an engine starts:
+#
+#     runs     - {{base {game ...}} ...}, one pass per database, in order
+#     skipped  - {{base name why} ...}, the databases left out and why
+#     total    - every game the passes will annotate
+#
+#   A database that is read-only, or that cannot be read at all, is left out
+#   here rather than half-way through the run: the closing message names it and
+#   the run goes on with the databases it can write. A selection entry that is
+#   not a game of its database cannot be one of this run's games and is dropped,
+#   so the total and the header's numbering stay honest instead of shifting
+#   every game after a stale one.
+proc ::batch_annotate::Plan {pairs} {
+    set runs {}
+    set skipped {}
+    set total 0
+    foreach pair $pairs {
+        lassign $pair db games
+        set name [::batch_annotate::BaseName $db]
+        set ro 0
+        if {[catch {sc_base isReadOnly $db} ro]} {
+            lappend skipped [list $db $name $::tr(BatchCouldNotOpen)]
+            continue
+        }
+        if {$ro} {
+            lappend skipped [list $db $name $::tr(readonly)]
+            continue
+        }
+        if {[catch {sc_base numGames $db} max_games]} {
+            lappend skipped [list $db $name $::tr(BatchCouldNotOpen)]
+            continue
+        }
+        set valid {}
+        foreach s $games {
+            lassign [split [string trim $s] "_"] idx ply
+            if {$idx ne "" && [string is integer -strict $idx] && $idx > 0
+                    && $idx <= $max_games} {
+                lappend valid $idx
+            }
+        }
+        # Nothing of this database's selection survives: it is not a database the
+        # run gave up on, it simply has no games of this run.
+        if {![llength $valid]} { continue }
+        lappend runs [list $db $valid]
+        incr total [llength $valid]
+    }
+    return [dict create runs $runs skipped $skipped total $total]
+}
+
 proc ::batch_annotate::start {w} {
     variable instances
-    variable games
+    variable selection
 
     destroy $w
 
     set ::batch_annotate::cancelled 0
     incr ::batch_annotate::run_id
     set ::batch_annotate::game_queue {}
-    foreach s $games {
-        lassign [split [string trim $s] "_"] idx ply
-        if {$idx ne "" && [string is integer -strict $idx] && $idx > 0} {
-            lappend ::batch_annotate::game_queue $idx
-        }
-    }
-    # A stale selection or a game number past the base cannot be a game of this
-    # run; dropping it here keeps both the total and the header's numbering
-    # honest instead of shifting every game after it.
-    set max_games 0
-    catch { set max_games [sc_base numGames $::batch_annotate::base] }
-    # Always filter, including an unavailable/zero count: a selection that
-    # cannot be a game now must not start engines and then find nothing.
-    set valid {}
-    foreach g $::batch_annotate::game_queue {
-        if {[string is integer -strict $g] && $g > 0 && $g <= $max_games} {
-            lappend valid $g
-        }
-    }
-    set ::batch_annotate::game_queue $valid
-    set num_games [llength $::batch_annotate::game_queue]
-    set ::batch_annotate::total_games $num_games
+    set plan [::batch_annotate::Plan $selection]
+    set ::batch_annotate::runs [dict get $plan runs]
+    set ::batch_annotate::skipped [dict get $plan skipped]
+    set ::batch_annotate::pass 0
+    # Where the reader was before the run borrowed a database: a selection over
+    # several databases would otherwise leave the reader on the last one.
+    catch { set ::batch_annotate::return_base [sc_base current] }
+    set ::batch_annotate::total_games [dict get $plan total]
     set ::batch_annotate::games_completed 0
     set ::batch_annotate::assigned 0
     set ::batch_annotate::seq_of [dict create]
     set ::batch_annotate::unscored_plies 0
+    set ::batch_annotate::write_pending 0
+
+    # The pane's "game n of total" counts the whole selection, not the share the
+    # database in flight holds: one run, one total.
+    set num_games $::batch_annotate::total_games
+    # Nothing to annotate - every database was left out, or the selection is not
+    # a game of any of them. The dialog still names the databases that were left
+    # out, because that is the only place the user learns why nothing ran.
+    if {$num_games == 0} {
+        tk_messageBox -message [::batch_annotate::completionMessage]
+        return
+    }
 
     set num_engines $instances
     if {$num_engines > $num_games} { set num_engines $num_games }
@@ -162,14 +256,104 @@ proc ::batch_annotate::start {w} {
         return
     }
 
-    foreach pipe $::batch_annotate::pipes {
-        ::batch_annotate::assign_game $pipe
+    # The first database of the selection that can still be reached. One that
+    # cannot is named, and the run starts on the next.
+    if {[::batch_annotate::startPass 0]} {
+        foreach pipe $::batch_annotate::pipes {
+            ::batch_annotate::assign_game $pipe
+        }
+    } else {
+        # Every database of the selection went away between the dialog and now.
+        # The pipes are still open and idle, and check_completion's "all done"
+        # is what closes them: nothing would ever assign them a game.
+        foreach p $::batch_annotate::pipes {
+            set ::batch_annotate::engine_state($p) "done"
+        }
     }
-    # A selection that turns out to have no games (the base emptied after the
-    # dialog, stale numbers) leaves every pipe done with no finalize_game to
-    # run the completion check. End the batch here; a busy pipe makes this a
-    # no-op.
+    # A selection that turns out to have no runnable database (the bases closed
+    # after the dialog) leaves every pipe done with no finalize_game to run the
+    # completion check. End the batch here; a busy pipe makes this a no-op.
     ::batch_annotate::check_completion
+}
+
+# ::batch_annotate::beginPass index
+#   Points the run at one database: its games become the queue and the pipes go
+#   idle. Returns 0 when that database can no longer be opened, in which case it
+#   is named and the caller moves on.
+proc ::batch_annotate::beginPass {index} {
+    variable runs
+    variable base
+
+    lassign [lindex $runs $index] base games
+    if {[sc_base current] != $base && [catch {sc_base switch $base}]} {
+        ::batch_annotate::skipBase $base
+        return 0
+    }
+    set ::batch_annotate::pass $index
+    set ::batch_annotate::base $base
+    set ::batch_annotate::game_queue $games
+    foreach p $::batch_annotate::pipes {
+        # A pipe whose engine died stays dead: its channel is closed and the next
+        # pass must not hand it a game.
+        if {$::batch_annotate::engine_state($p) eq "dead"} { continue }
+        set ::batch_annotate::engine_state($p) idle
+    }
+    return 1
+}
+
+# ::batch_annotate::startPass from
+#   The first pass at or after `from` that can run. A database that cannot be
+#   opened now is named in the closing message rather than aborting the run.
+proc ::batch_annotate::startPass {from} {
+    variable runs
+
+    set i $from
+    while {$i < [llength $runs]} {
+        if {[::batch_annotate::beginPass $i]} { return 1 }
+        incr i
+    }
+    set ::batch_annotate::pass $i
+    return 0
+}
+
+# ::batch_annotate::skipBase base
+#   A database the run could not reach after all - it was closed, or its file
+#   went away while the run was going. Its games are not annotated, and the
+#   closing message says which database it was.
+proc ::batch_annotate::skipBase {base} {
+    foreach s $::batch_annotate::skipped {
+        if {[lindex $s 0] eq $base} { return }
+    }
+    lappend ::batch_annotate::skipped \
+        [list $base [::batch_annotate::BaseName $base] $::tr(BatchCouldNotOpen)]
+}
+
+# ::batch_annotate::nextPass
+#   Moves the run on to the next database's pass. Returns 1 when it did: the
+#   batch is between databases, not over.
+proc ::batch_annotate::nextPass {} {
+    if {![::batch_annotate::startPass [expr {$::batch_annotate::pass + 1}]]} {
+        return 0
+    }
+    set live 0
+    foreach p $::batch_annotate::pipes {
+        if {[::batch_annotate::pipeLive $p]} {
+            incr live
+            ::batch_annotate::assign_game $p
+        }
+    }
+    # No pipe outlived the previous database: there is nothing left to run the
+    # rest of the selection with, and the closing message says how far it got.
+    return [expr {$live > 0}]
+}
+
+# ::batch_annotate::pipeLive pipe
+#   Whether a pipe can still be handed a game: an engine that died keeps its
+#   state, but its channel is closed and writing to it would raise.
+proc ::batch_annotate::pipeLive {pipe} {
+    if {![info exists ::batch_annotate::engine_state($pipe)]} { return 0 }
+    if {$::batch_annotate::engine_state($pipe) eq "dead"} { return 0 }
+    return [expr {![catch {fconfigure $pipe} chan]}]
 }
 
 proc ::batch_annotate::start_engines {num_instances} {
@@ -275,10 +459,27 @@ proc ::batch_annotate::cancel {} {
     }
     set pipes {}
     ::batch_annotate::endProgress
+    ::batch_annotate::releaseBase
     if {[winfo exists .batchAnnotateProgress]} {
         destroy .batchAnnotateProgress
     }
     tk_messageBox -message $::tr(BatchCancelled)
+}
+
+# ::batch_annotate::releaseBase
+#   The run borrowed each of its databases in turn. Put the reader back where the
+#   selection was taken from, so annotating a merged selection does not leave the
+#   board and the game list on the last database it happened to reach.
+proc ::batch_annotate::releaseBase {} {
+    set back ""
+    catch { set back $::batch_annotate::return_base }
+    if {$back eq ""} { return }
+    set now ""
+    catch { set now [sc_base current] }
+    if {$now ne "" && $now ne $back} {
+        catch { sc_base switch $back }
+        catch { ::notify::GameChanged }
+    }
 }
 
 proc ::batch_annotate::assign_game {pipe} {
@@ -290,6 +491,10 @@ proc ::batch_annotate::assign_game {pipe} {
     variable pipe_map
     variable pipe_plan
     variable pipe_book
+    # pipe_seq is the header's game number. Without this the array was a
+    # procedure-local one, written and thrown away, and the pane never learned
+    # which game of the run it was showing.
+    variable pipe_seq
 
     set game_id ""
     while {1} {
@@ -318,15 +523,18 @@ proc ::batch_annotate::assign_game {pipe} {
     # The game's place in the run, fixed for the life of the game. Counting the
     # games actually assigned rather than the queue's position keeps a skipped
     # selection from shifting every later number; a game requeued after an
-    # engine died keeps the number it already had.
+    # engine died keeps the number it already had. The database is part of the
+    # key: game 4 of one database and game 4 of the next are two different games
+    # of the same run, and the numbering runs across the whole selection.
     if {![info exists ::batch_annotate::seq_of]} {
         set ::batch_annotate::seq_of [dict create]
     }
-    if {[dict exists $::batch_annotate::seq_of $game_id]} {
-        set pipe_seq($pipe) [dict get $::batch_annotate::seq_of $game_id]
+    set key "$::batch_annotate::base:$game_id"
+    if {[dict exists $::batch_annotate::seq_of $key]} {
+        set pipe_seq($pipe) [dict get $::batch_annotate::seq_of $key]
     } else {
         incr ::batch_annotate::assigned
-        dict set ::batch_annotate::seq_of $game_id $::batch_annotate::assigned
+        dict set ::batch_annotate::seq_of $key $::batch_annotate::assigned
         set pipe_seq($pipe) $::batch_annotate::assigned
     }
     set pipe_evals($pipe) {}
@@ -338,6 +546,11 @@ proc ::batch_annotate::assign_game {pipe} {
     set prev_base [sc_base current]
     if {$prev_base != $::batch_annotate::base} {
         if {[catch {sc_base switch $::batch_annotate::base}]} {
+            # The database went away under the run. Nothing more of it can be
+            # annotated, so the pass ends here, the database is named in the
+            # closing message, and the run goes on with the ones still there.
+            set ::batch_annotate::game_queue {}
+            ::batch_annotate::skipBase $::batch_annotate::base
             set ::batch_annotate::engine_state($pipe) "done"
             ::batch_annotate::check_completion
             return
@@ -376,38 +589,57 @@ proc ::batch_annotate::assign_game {pipe} {
 
 proc ::batch_annotate::check_completion {} {
     variable pipes
-    variable total_games
-    variable games_completed
     # Cancel already closed the run and showed its own message. A verifier that
     # answers afterwards must not turn the empty pipe list into "Batch complete".
     if {[info exists ::batch_annotate::cancelled] && $::batch_annotate::cancelled} {
         return
     }
-    
+
     set all_done 1
     foreach p $pipes {
-        if {$::batch_annotate::engine_state($p) ne "done"} { set all_done 0; break }
+        set state $::batch_annotate::engine_state($p)
+        if {$state ne "done" && $state ne "dead"} { set all_done 0; break }
     }
-    if {$all_done} {
-        foreach p $pipes { catch { puts $p "quit"; close $p } }
-        set pipes {}
-        ::batch_annotate::endProgress
-        if {[winfo exists .batchAnnotateProgress]} { destroy .batchAnnotateProgress }
-        tk_messageBox -message [::batch_annotate::completionMessage]
-    }
+    if {!$all_done} { return }
+    # A game still being written is not done with its database: the verifier is
+    # a second engine and may answer long after its pipe moved on, and the next
+    # pass would switch the database out from under the write.
+    if {$::batch_annotate::write_pending > 0} { return }
+    # The next database of the selection, when there is one: the run is between
+    # databases, not finished with them.
+    if {[::batch_annotate::nextPass]} { return }
+
+    foreach p $pipes { catch { puts $p "quit"; close $p } }
+    set pipes {}
+    ::batch_annotate::endProgress
+    if {[winfo exists .batchAnnotateProgress]} { destroy .batchAnnotateProgress }
+    # The run borrowed each database in turn; the reader goes back where the
+    # selection was taken from rather than staying on the last one.
+    ::batch_annotate::releaseBase
+    tk_messageBox -message [::batch_annotate::completionMessage]
 }
 
-# What the completion dialog says: the games it finished, and how many plies in
-# them ended with no verdict. The two are different questions - a game counts as
-# done as soon as its write lands - and under a time cap an empty search result is
-# the likeliest way for a move to go unjudged, so the count is the only place a
-# user learns the batch fell short of judging every move.
+# What the completion dialog says: the games it finished, how many plies in them
+# ended with no verdict, and which databases the run had to leave out. The first
+# two are different questions - a game counts as done as soon as its write lands -
+# and under a time cap an empty search result is the likeliest way for a move to
+# go unjudged, so the count is the only place a user learns the batch fell short
+# of judging every move. The third is what keeps a run over several databases
+# from reporting a clean total while one of them was never touched.
 proc ::batch_annotate::completionMessage {} {
     variable games_completed
     variable unscored_plies
     set games "$games_completed $::tr(BatchGames) $::tr(BatchProcessed)"
     set unjudged [format $::tr(BatchUnscoredPlies) $unscored_plies]
-    return "$::tr(BatchComplete) $games, $unjudged."
+    set msg "$::tr(BatchComplete) $games, $unjudged."
+    set named {}
+    foreach s $::batch_annotate::skipped {
+        lappend named "[lindex $s 1] ([lindex $s 2])"
+    }
+    if {[llength $named]} {
+        append msg "\n\n" [format $::tr(BatchNotAnnotated) [join $named ", "]]
+    }
+    return $msg
 }
 
 proc ::batch_annotate::feed_move {pipe} {
@@ -502,7 +734,9 @@ proc ::batch_annotate::read_engine {pipe} {
                     lappend game_queue $pipe_game($pipe)
                 }
             }
-            set ::batch_annotate::engine_state($pipe) "done"
+            # Dead, not merely done: the channel is closed, so a later pass must
+            # not try to hand this pipe a game.
+            set ::batch_annotate::engine_state($pipe) "dead"
             catch {close $pipe}
             ::batch_annotate::check_completion
         }
@@ -594,6 +828,10 @@ proc ::batch_annotate::finalize_game {pipe} {
         verifier [::batch_annotate::verifierEngine] \
         limits [dict create depth $::batch_annotate::depth \
             movetime $::batch_annotate::movetime]]
+    # The write is not over when this returns - the verifier answers when it
+    # answers - so the game is counted as in flight until its write lands, and
+    # the run may not move to the next database while one is.
+    incr ::batch_annotate::write_pending
     ::reviewdriver::verifyWrite $p $evals \
         [list ::batch_annotate::writeGame $pipe $game_id $map $plan $bookEnd $p]
 }
@@ -622,6 +860,10 @@ proc ::batch_annotate::writeGame {pipe game_id map plan bookEnd p results correc
     set runId ""
     catch { set runId [dict get $p runId] }
     if {$runId ne "" && $runId ne $::batch_annotate::run_id} { return }
+    # This answer closes the game's write: taken off the count before anything
+    # can return early, or a cancelled or unopenable write would hold the run at
+    # its database for ever.
+    if {$::batch_annotate::write_pending > 0} { incr ::batch_annotate::write_pending -1 }
     if {[info exists ::batch_annotate::cancelled] && $::batch_annotate::cancelled} {
         return
     }
@@ -630,21 +872,38 @@ proc ::batch_annotate::writeGame {pipe game_id map plan bookEnd p results correc
     set results [::reviewdriver::verified $results $corrections]
     if {[dict size $corrections]} { dict set p corrections $corrections }
 
-    # The base is the run's, not whatever ::batch_annotate::base names now: a new
-    # dialog can overwrite the namespace while this answer is still in flight.
+    # The base is the game's own, not whatever ::batch_annotate::base names now:
+    # the run has moved to another database's pass by the time a verifier
+    # answers, and the game still belongs to the database it was read from.
     set runBase ""
     catch { set runBase [dict get $p base] }
     if {$runBase eq ""} { set runBase $base }
     set prev_base [sc_base current]
-    if {$prev_base != $runBase} { sc_base switch $runBase }
+    set switched 0
+    if {$prev_base != $runBase} {
+        if {[catch {sc_base switch $runBase}]} {
+            # The database is gone: the game cannot be written, and the closing
+            # message names the database rather than reporting it as annotated.
+            ::batch_annotate::skipBase $runBase
+            ::batch_annotate::check_completion
+            return
+        }
+        set switched 1
+    }
 
     sc_game push copy
     sc_game load $game_id
 
     catch { ::reviewdriver::writeResults $p $results }
 
-    sc_game save $game_id
+    set saved 1
+    if {[catch {sc_game save $game_id}]} { set saved 0 }
     sc_game pop
+    # The database the run is on goes back to being the one the pipes are
+    # working in: a write of an earlier pass's game must not leave the reader -
+    # or the next assign_game - on the wrong database.
+    if {$switched} { catch { sc_base switch $prev_base } }
+    if {!$saved} { ::batch_annotate::skipBase $runBase }
     ::notify::DatabaseModified $runBase
     ::batch_annotate::check_completion
 }

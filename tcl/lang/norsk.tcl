@@ -2489,6 +2489,8 @@ translate O BatchCompleted {fullført}
 translate O BatchGames {spill}
 translate O BatchProcessed {behandlet}
 translate O BatchUnscoredPlies {halvtrekk uten dom: %s}
+translate O BatchNotAnnotated {Not annotated: %s}
+translate O BatchCouldNotOpen {could not be opened}
 translate O TablebaseWindow {Tablebase-vindu}
 translate O TBWinMoves {--- Vinnende trekk ---}
 translate O TBDrawMoves {--- Tegning Moves ---}

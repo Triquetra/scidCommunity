@@ -24,7 +24,7 @@ set helpText(Contents) {<h1>scidCommunity Help Contents</h1>
   <li><a Book><b>Book</b> window</a></li>
   <li><a Comment><b>Comment editor</b> window</a></li>
   <li><a Crosstable><b>Crosstable</b> window</a></li>
-  <li><a Switcher><b>Database Switcher</b> window</a></li>
+  <li><a Switcher><b>Databases</b> window</a></li>
   <li><a Finder><b>File Finder</b> window</a></li>
   <li><a GameList><b>Game List</b> window</a></li>
   <li><a Import><b>Import game</b> window</a></li>
@@ -116,7 +116,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Maintenance>Database maintenance</a></li>
   <li><a Menus Database>Database menu</a></li>
   <li><a Sorting>Database sorting</a></li>
-  <li><a Switcher>Database switcher</a> window</li>
+  <li><a Switcher>Databases</a> window</li>
   <li><a Maintenance Twins>Deleting twin games</a></li>
   <li><a HardwareConfig>DGT Electronic Chess Board</a></li>
   <li><a InputEngine>DGT usage</a></li>
@@ -254,7 +254,7 @@ set helpText(Index) {<h1>scidCommunity Help Topic Index</h1>
   <li><a Searches>Searches</a></li>
   <li><a Sorting>Sorting a database</a></li>
   <li><a Maintenance Spellcheck>Spellchecking names</a></li>
-  <li><a Switcher>Switcher</a> window</li>
+  <li><a Switcher>Databases</a> window</li>
   </ul>
   
   <h3>T</h3>
@@ -414,7 +414,7 @@ set helpText(Hints) {<h1>scidCommunity Hints</h1>
   
   <h4>How do I copy games from one database to another?</h4>
   <p>
-  Use the <a Switcher>database switcher window</a>: drag from the source
+  Use the <a Switcher>Databases window</a>: drag from the source
   database to the target database to copy all games in the source database
   <a Searches Filter>filter</a>.
   </p>
@@ -439,7 +439,7 @@ set helpText(Hints) {<h1>scidCommunity Hints</h1>
   <p>
   Use the <a Clipbase>clipbase</a>. Set your database filter to contain the
   games you want to use the tree on, then copy them to the clipbase using the
-  <a Switcher>database switcher</a>. Then, just open the tree window in the
+  <a Switcher>Databases window</a>. Then, just open the tree window in the
   clipbase.
   </p>
   
@@ -471,8 +471,8 @@ set helpText(Hints) {<h1>scidCommunity Hints</h1>
   database?</h4>
   <p>
   Just open the <a Tree>Tree</a> window for the reference database and
-  switch back to the game to compare by means of the database
-  switcher. Alternatively, a base can directly be opened as tree via
+  switch back to the game to compare by means of the
+  <a Switcher>Databases</a> window. Alternatively, a base can directly be opened as tree via
   the <term>File</term> menu.
   </p>
   
@@ -747,9 +747,10 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <br>
   <li><menu>Game List window</menu>: Opens/closes the
   <a GameList>Game List window</a>.</li>
-  <li><menu>Database Switcher</menu>: Opens/closes the
-  <a Switcher>Database Switcher</a> window, which lets you switch to
-  another database or copy games between databases easily.</li>
+  <li><menu>Databases</menu>: Opens/closes the
+  <a Switcher>Databases</a> window, which lets you switch to another
+  database, copy games between databases, and reach the operations that
+  belong to a whole database.</li>
   <li><menu>Crosstable</menu>: Constructs a tournament
   <a Crosstable>crosstable</a> for the current game.</li>
   <li><menu>ECO Browser</menu>: Opens/closes the
@@ -1073,7 +1074,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   </p>
   <p>
   You can also copy all games in the filter of one database to another,
-  using the <a Switcher>database switcher</a> window.
+  using the <a Switcher>Databases</a> window.
   </p>
   <p>
   With exact position, <a Tree>tree</a> or material/pattern searches, the
@@ -1190,7 +1191,7 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <h3><name DatabaseMemory>Memory used by open databases</name></h3>
   <p>
   There is no limit on how many databases can be open, so the
-  <a Switcher>Switcher</a> window (<b>Ctrl+D</b>) shows what each one costs, and
+  <a Switcher>Databases</a> window (<b>Ctrl+D</b>) shows what each one costs, and
   the selector shows the same figure beside every open database. An open
   database keeps its whole index in memory - about 56 bytes per game, so three
   million games are roughly 170 MB before names and filters - and every filter
@@ -1407,14 +1408,14 @@ set helpText(Clipbase) {<h1>The Clipbase database</h1>
   a database so the <a Searches Filter>filter</a> contains only games where
   the opponent played White.
   You can copy these games to the clipbase (by dragging from their database
-  to the clipbase in the <a Switcher>database switcher</a> window),
+  to the clipbase in the <a Switcher>Databases</a> window),
   switch to the clipbase database, and then open
   the <a Tree>Tree window</a> to examine that players repertoire.
   </p>
   <p>
   Note that you can copy games in the filter of one database directly to another
   opened database (without needing the clipbase as an intermediary
-  location) using the <a Switcher>database switcher</a> window.
+  location) using the <a Switcher>Databases</a> window.
   </p>
   <p>
   Note that the clipbase <i>cannot</i> be closed; selecting the
@@ -1765,16 +1766,16 @@ set helpText(Crosstable) {<h1>The Crosstable window</h1>
 
 
 ####################
-### Database switcher help:
+### Databases window help:
 
-set helpTitle(Switcher) "Database Switcher"
-set helpText(Switcher) {<h1>The Database Switcher window</h1>
+set helpTitle(Switcher) "Databases"
+set helpText(Switcher) {<h1>The Databases window</h1>
   <p>
-  The Database Switcher window provides a view which makes it easy to
-  switch between databases or copy games between databases.
-  The name, <a Searches Filter>filter</a> state and graphic type icon
-  of each database is displayed, and the active database is highlighted
-  with a yellow background.
+  The Databases window shows every database you can reach and carries what can
+  be done to one as a whole: switching to it, copying games to it, opening it,
+  maintaining it, compacting it. It is the command centre for databases, and the
+  operations in it belong to a database rather than to one of its games - a game
+  list's row menu only carries what a row can do.
   </p>
   <p>
   The window has a tile for every database you can reach: the open ones,
@@ -1789,8 +1790,8 @@ set helpText(Switcher) {<h1>The Database Switcher window</h1>
   repeated as a folder tile.
   </p>
   <p>
-  You can open the database switcher window from the <menu>Windows</menu> menu,
-  or by its shortcut key: <b>Control+D</b>.
+  You can open the Databases window from the <menu>Windows</menu> menu, or by
+  its shortcut key: <b>Control+D</b>.
   </p>
   <p>
   To copy all the filtered games in one database to another, drag with the
@@ -1801,16 +1802,22 @@ set helpText(Switcher) {<h1>The Database Switcher window</h1>
   open).
   </p>
   <p>
-  Pressing right mouse button over a database produces a popup menu applying
-  to that database, from which you can change the database type icon or
-  reset its <a Searches Filter>filter</a>. You can also use this menu to
-  change the orientation of the window (to arrange the database slots
-  vertically or horizontally) which is useful for smaller screens.
+  Pressing the right mouse button over a database produces a popup menu for
+  that database. It offers a game list window, opening and importing,
+  <b>Maintenance</b> and <b>Compact database</b> - the two operations that are
+  about the database as a whole - and, further down, closing it, loading it at
+  startup, reading about it, and changing the icon it is drawn with. Both
+  operations act on the database the tile names, not on whichever database
+  happens to be current: <b>Maintenance</b> opens, or re-points, the
+  <a Maintenance>Maintenance window</a> on this database, and
+  <b>Compact database</b> compacts this one.
+  </p>
+  <p>
   On a tile of a database that is not open the menu offers to open it, as a
   database or directly as a <a Tree>tree window</a>.
   </p>
   
-  <p><footer>(Updated: scidCommunity, April 2026)</footer></p>
+  <p><footer>(Updated: scidCommunity, December 2026)</footer></p>
 }
 
 
@@ -2975,6 +2982,18 @@ set helpText(BatchAnnotate) {<h1>Annotating games in batch</h1>
   right-click, or the Menu key - and choose <b>Batch Annotate</b>.
   </p>
   <p>
+  The same command is on the merged list's row menu, and there the selection can
+  span databases. It is still one dialog and one run:
+  one engine, one progress board, one total. Behind it the run makes a pass per
+  database, because the writer, the eval maps and the retry numbers are built
+  around one current database - so the games of each database are annotated in
+  turn rather than in parallel with another database's. A database that cannot
+  take a write is left out of the run rather than stopping it: a read-only
+  database, or one that was closed while the batch was running, is named in the
+  closing message. When the run is over, the database you were working in is
+  current again.
+  </p>
+  <p>
   The dialog asks for two things. The <b>engine</b> searches every move of every
   game. The <b>number of instances</b> is how many copies of it run at once: each
   instance takes one game at a time, so two instances annotate two games in
@@ -3505,6 +3524,14 @@ set helpText(Maintenance) {<h1>Database maintenance</h1>
   Most scidCommunity database maintenance can be done from the Maintenance
   window, which can be opened from the <menu>Database: Maintenance</menu>
   or <menu>Windows</menu> menus or the shortcut key <b>Ctrl+M</b>.
+  </p>
+  <p>
+  The window belongs to the database it was opened for, and says which one that
+  is in its title. Opening it from the <a Switcher>Databases</a> window's tile
+  menu opens - or re-points - it on that tile's database while another database
+  stays current, so a database can be maintained without leaving the game you
+  are working on. The buttons that act on "the current game" are grayed out in
+  that state: the reader's game is another database's.
   </p>
   <p>
   You can use this window to maintain <a Flags>game flags</a>,
@@ -5187,8 +5214,8 @@ set helpText(OpeningTrainer) {<h1>Opening Trainer</h1>
   That is, if openings for white are to be trained, the database has
   to be of type <term>Openings for White</term> (similar for Black and
   both colors). The type can be set via the <a Maintenance>Maintenance
-  window</a> by selecting the icon or via the database switchers
-  context menu.
+  window</a> by selecting the icon, or from the <a Switcher>Databases</a> window's
+  tile menu.
   </p>
   <p>
   <h2>Creating a repertoire base</h2>

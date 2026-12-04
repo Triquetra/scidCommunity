@@ -2521,6 +2521,8 @@ translate P BatchCompleted {zakończono}
 translate P BatchGames {partii}
 translate P BatchProcessed {przetworzono}
 translate P BatchUnscoredPlies {półposunięcia bez oceny: %s}
+translate P BatchNotAnnotated {Not annotated: %s}
+translate P BatchCouldNotOpen {could not be opened}
 translate P TablebaseWindow {Okno baz końcówek}
 translate P TBWinMoves {--- Posunięcia wygrywające ---}
 translate P TBDrawMoves {--- Posunięcia remisujące ---}

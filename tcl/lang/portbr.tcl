@@ -2497,6 +2497,8 @@ translate B BatchCompleted {concluído}
 translate B BatchGames {jogos}
 translate B BatchProcessed {processado}
 translate B BatchUnscoredPlies {meios-lances sem veredito: %s}
+translate B BatchNotAnnotated {Not annotated: %s}
+translate B BatchCouldNotOpen {could not be opened}
 translate B TablebaseWindow {Janela Base de Tabela}
 translate B TBWinMoves {--- Movimentos vencedores ---}
 translate B TBDrawMoves {--- Movimentos de desenho ---}

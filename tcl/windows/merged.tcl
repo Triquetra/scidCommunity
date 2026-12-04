@@ -400,6 +400,30 @@ proc ::merged::Export {win} {
     if {$err && $::errorCode ne $::ERROR::UserCancel} { ERROR::MessageBox }
 }
 
+# ::merged::SelectionByBase win
+#   The selected rows grouped by the database each row names, as
+#   ::batch_annotate::configMerged takes them: base -> the {game_ply} entries
+#   selected in it, in selection order.
+proc ::merged::SelectionByBase {win} {
+    set byBase [dict create]
+    foreach id [::merged::Selection $win] {
+        lassign [::merged::Parts $id] base gnum ply
+        dict lappend byBase $base "${gnum}_$ply"
+    }
+    return $byBase
+}
+
+# ::merged::BatchAnnotate win
+#   One batch over the selection, whatever databases it spans. The dialog is one
+#   dialog; the run behind it is a pass per database, because the writer and the
+#   eval maps are coherent only while one base is current (see
+#   ::batch_annotate::Plan).
+proc ::merged::BatchAnnotate {win} {
+    set byBase [::merged::SelectionByBase $win]
+    if {![dict size $byBase]} { return }
+    ::batch_annotate::configMerged $byBase
+}
+
 # ::merged::Popup win absX absY
 proc ::merged::Popup {win absX absY} {
     if {![llength [$win.body.list selection]]} { return }
@@ -410,6 +434,7 @@ proc ::merged::Popup {win absX absY} {
         $m add separator
         $m add command -label [::tr MergedCopyPgn] -command [list ::merged::Copy $win]
         $m add command -label [::tr GlistExportSelected] -command [list ::merged::Export $win]
+        $m add command -label [::tr BatchAnnotate] -command [list ::merged::BatchAnnotate $win]
         $m add separator
         $m add command -label [::tr DeleteGame] -command [list ::merged::SetFlags $win set]
         $m add command -label [::tr UndeleteGame] -command [list ::merged::SetFlags $win unset]

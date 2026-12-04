@@ -28,7 +28,28 @@ proc checkEq {label got want} {
 }
 
 # --------------------------------------------------------------- environment --
-proc tr {tag args} { return $tag }
+# The labels are the catalogue's own, not a stub: one of the checks below is that
+# the window's title is the name English gives it, and a tag-echoing tr would
+# make that check pass whatever the title was.
+proc menuText {args} {
+    lassign $args lang key label rest
+    set ::tr($key) $label
+}
+proc translate {args} {
+    lassign $args lang key value
+    set ::tr($key) $value
+}
+proc helpMsg {args} {}
+# The catalogue interpolates the options file's path into one tooltip; the
+# harness has no options file, and the tooltip is not what it reads.
+set ::optionsFile ""
+source [file join [pwd] tcl lang english.tcl]
+# The catalogue is a proc, not a script: calling it is what fills the table.
+setLanguage_E
+proc tr {tag args} {
+    if {[info exists ::tr($tag)]} { return $::tr($tag) }
+    return $tag
+}
 set ::MB3 3
 set ::clipbase_db 9
 set ::curr_db 1
@@ -41,7 +62,8 @@ proc autoscrollBars {axis border canvas args} {
     pack $canvas -in $border -fill both -expand 1
 }
 namespace eval ::win {}
-proc ::win::createWindow {w title {geom ""}} { frame $w; return 1 }
+set ::winTitle ""
+proc ::win::createWindow {w title {geom ""}} { set ::winTitle $title; frame $w; return 1 }
 proc ::win::closeWindow {w} { destroy $w }
 proc menuUpdateBases {} {}
 namespace eval ::notify {}
@@ -58,7 +80,14 @@ proc ::windows::gamelist::Open {args} {}
 proc ::windows::gamelist::CopyGames {args} {}
 proc ::windows::gamelist::ClearClipbase {} {}
 proc ::windows::gamelist::filterText {args} { return "all / 100" }
-proc compactDB {args} {}
+# The database-wide operations the tile menu carries, recorded rather than run:
+# the check is which database the tile hands over, not what compacting does.
+set ::maintBase ""
+set ::compactBase ""
+proc compactDB {base} { set ::compactBase $base }
+namespace eval ::maint {}
+proc ::maint::OpenClose {{base ""}} { set ::maintBase $base }
+proc exportChessBase {args} {}
 proc importPgnFile {args} {}
 proc changeBaseType {args} {}
 proc helpWindow {args} {}
@@ -256,6 +285,71 @@ puts "\n== a saturated colour is lightened without overflowing =="
 set shaded [::windows::switcher::Shade "#c00000" 1.35]
 checkEq "every channel stays inside 16 bits" [string length $shaded] 13
 check "and Tk takes it as a colour" [expr {![catch {winfo rgb . $shaded}]}] 1
+
+puts "\n== the window is the Databases window =="
+# The window's name is the catalogue's, not a string of its own: the Windows
+# menu entry that opens it and the title it draws come from one key, so they
+# cannot drift apart. The English value is read here rather than copied.
+proc englishMenuText {key} {
+    set fh [open [file join [pwd] tcl lang english.tcl] r]
+    fconfigure $fh -encoding utf-8
+    set text [read $fh]
+    close $fh
+    if {![regexp -line "menuText E $key \"(.*?)\"" $text -> label]} { return "" }
+    return $label
+}
+checkEq "the window opens as Databases" $::winTitle [englishMenuText WindowsSwitcher]
+checkEq "and Databases is what the catalogue calls it" [englishMenuText WindowsSwitcher] Databases
+
+puts "\n== the tile menu carries the database-wide operations =="
+# Maintenance and Compact belong to a whole database, so they belong here and
+# not in a game list's row menu. Both must act on the tile's own database: the
+# reader is looking at another one, which is the case they exist for.
+proc menuLabels {m} {
+    set out {}
+    for {set i 0} {$i <= [$m index end]} {incr i} {
+        if {[$m type $i] ne "separator"} { lappend out [$m entrycget $i -label] }
+    }
+    return $out
+}
+proc menuIndex {m text} {
+    for {set i 0} {$i <= [$m index end]} {incr i} {
+        if {[$m type $i] eq "command" && [$m entrycget $i -label] eq $text} { return $i }
+    }
+    return -1
+}
+set tile2 [::windows::switcher::Tile 2]
+set m $w.c.f2.menu
+catch { ::windows::switcher::popupmenu 2 $w.c.f2 10 10 }
+set labels [menuLabels $m]
+set maintLabel "[tr FileMaint]..."
+check "the menu offers Maintenance" [expr {[lsearch -exact $labels $maintLabel] >= 0}] 1
+check "and Compact database" \
+    [expr {[lsearch -exact $labels [tr CompactDatabase]] >= 0}] 1
+
+# The reader is in database 1; the tile is database 2's.
+set ::curr_db 1
+set ::maintBase ""
+set ::compactBase ""
+set i [menuIndex $m $maintLabel]
+check "Maintenance is an entry that can be clicked" [expr {$i >= 0}] 1
+if {$i >= 0} { $m invoke $i }
+checkEq "Maintenance opens on the tile's database, not the current one" \
+    $::maintBase [dict get $tile2 base]
+set i [menuIndex $m [tr CompactDatabase]]
+if {$i >= 0} { $m invoke $i }
+checkEq "Compact compacts the tile's database, not the current one" \
+    $::compactBase [dict get $tile2 base]
+checkEq "and the current database was left where it was" $::curr_db 1
+
+# The clipbase has no file to compact and none of its own to maintain.
+set clipMenu $w.c.f9.menu
+catch { ::windows::switcher::popupmenu 9 $w.c.f9 10 10 }
+set clipLabels [menuLabels $clipMenu]
+check "the clipbase offers no Maintenance" \
+    [expr {[lsearch -exact $clipLabels $maintLabel] < 0}] 1
+check "and no Compact" \
+    [expr {[lsearch -exact $clipLabels [tr CompactDatabase]] < 0}] 1
 
 puts "\n== the clipbase keeps its tile =="
 set ids [lmap t $tiles {dict get $t id}]

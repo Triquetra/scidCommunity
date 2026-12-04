@@ -2495,6 +2495,8 @@ translate W BatchCompleted {avslutad}
 translate W BatchGames {spel}
 translate W BatchProcessed {bearbetas}
 translate W BatchUnscoredPlies {halvdrag utan omdöme: %s}
+translate W BatchNotAnnotated {Not annotated: %s}
+translate W BatchCouldNotOpen {could not be opened}
 translate W TablebaseWindow {Tabellbasfönster}
 translate W TBWinMoves {--- Vinnande drag ---}
 translate W TBDrawMoves {--- Rita rörelser ---}

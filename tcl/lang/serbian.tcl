@@ -3300,6 +3300,8 @@ translate Y BatchGames {games}
 # ====== TODO To be translated ======
 translate Y BatchProcessed {processed}
 translate Y BatchUnscoredPlies {polupotezi bez ocene: %s}
+translate Y BatchNotAnnotated {Not annotated: %s}
+translate Y BatchCouldNotOpen {could not be opened}
 # ====== TODO To be translated ======
 translate Y TablebaseWindow {Tablebase Window}
 # ====== TODO To be translated ======

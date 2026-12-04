@@ -2,7 +2,15 @@
 # Part of Scid.
 # Copyright (C) 2000-2004 Shane Hudson.
 
-namespace eval ::maint {}
+namespace eval ::maint {
+    # The database the maintenance window is for. It is chosen when the window
+    # opens - the current database from the menu, one tile's own database from
+    # the Databases window's tile menu - and it does not follow ::curr_db after
+    # that: every control in the window says which database it will change, and a
+    # window that re-pointed itself at whatever the reader switched to would be
+    # changing a database it does not name.
+    variable base 0
+}
 
 ### TODO: Move procedures and variables into the maint namespace.
 ### TODO: Make sub-namespaces (sort, compact, cleaner, etc)
@@ -22,7 +30,18 @@ proc ::maint::SetGameFlags {flag type value} {
   } else {
     set op "unset"
   }
-  set base [sc_base current]
+  # The window's database, not the reader's: this window was opened for one
+  # database and says so in its title, so a button in it must change that one
+  # even while another database is current.
+  set base $::maint::base
+  if {$type eq "current"} {
+    # "The current game" is the reader's position, which is only this database's
+    # while it is the current one, and only while a game is on the board at all.
+    # Refresh disables these buttons otherwise; this refuses the call as well,
+    # because a stale binding can outlive a Refresh.
+    if {[catch {sc_base current} cur] || $cur != $base} { return }
+    if {![sc_game number]} { return }
+  }
   switch -- $type {
     "current" {
       sc_base gameflag $base [sc_game number] $op $flag
@@ -42,7 +61,7 @@ proc ::maint::SetGameFlags {flag type value} {
     default { return }
   }
   updateBoard
-  ::notify::DatabaseModified [sc_base current]
+  ::notify::DatabaseModified $base
 }
 
 set maintFlag W
@@ -71,18 +90,34 @@ array set maintFlags {
 
 set maintWin 0
 
-# ::maint::OpenClose
+# ::maint::OpenClose ?base?
 #
-#   Creates the database maintenance window.
-#
-proc ::maint::OpenClose {} {
+#   Creates the database maintenance window, for `base` or for the current
+#   database when no base is named. Called with a database while the window is
+#   already open on another one, it re-points the window rather than closing it:
+#   a tile's own Maintenance entry means "this database", and closing the window
+#   the user is reading would be the opposite of that.
+proc ::maint::OpenClose {{base ""}} {
   global maintWin maintFlag maintFlags maintFlaglist
   set w .maintWin
   if {[winfo exists $w]} {
+    if {$base ne ""} {
+      # A tile names its database: raise the window, re-point it when it shows
+      # another one. Closing is what the toggle (Ctrl+M, the Windows menu) means,
+      # and those pass no base.
+      if {$base != $::maint::base} {
+        set ::maint::base $base
+        ::maint::Refresh
+      }
+      raise $w
+      return
+    }
     destroy $w
     set maintWin 0
     return
   }
+  if {$base eq ""} { set base [sc_base current] }
+  set ::maint::base $base
   set maintWin 1
   set font font_Small
   set bold font_SmallBold
@@ -97,7 +132,7 @@ proc ::maint::OpenClose {} {
   ttk::label $w.title.name -text "[tr Database]:"
   ttk::label $w.title.vname -text "0" -font font_Bold
   ttk::label $w.title.icon
-  ttk::button $w.title.vicon -command {changeBaseType [sc_base current]}
+  ttk::button $w.title.vicon -command {changeBaseType $::maint::base}
   grid $w.title.vicon -rowspan 2 -padx "0 10"
   grid $w.title.name -row 0 -column 1 -sticky w
   grid $w.title.vname -row 1 -column 1 -sticky nw
@@ -128,7 +163,7 @@ proc ::maint::OpenClose {} {
     return true
   "
   ttk::button $w.dbdesc.edit -text "[tr Save]" -style Small.TButton -command {
-    if { [catch {sc_base extra $::curr_db description $::maint::dbdesc}] } {
+    if { [catch {sc_base extra $::maint::base description $::maint::dbdesc}] } {
       ERROR::MessageBox
     }
     ::maint::Refresh
@@ -163,7 +198,7 @@ proc ::maint::OpenClose {} {
     .maintWin.autog.edit configure -state normal
   }
   ttk::button $w.autog.edit -text "[tr Save]" -style Small.TButton -command {
-    sc_base extra $::curr_db autoload $::autoloadGame
+    sc_base extra $::maint::base autoload $::autoloadGame
     ::maint::Refresh
   }
   grid $w.autog.lab $w.autog.text $w.autog.current -padx "0 5"
@@ -232,7 +267,7 @@ proc ::maint::validateCustomFlag {w val} {
 proc ::maint::saveCustomFlags {w} {
     for {set i 1} {$i <7} {incr i} {
       set desc [$w.customFlags.text$i get]
-      sc_base extra $::curr_db flag$i $desc
+      sc_base extra $::maint::base flag$i $desc
     }
     ::maint::Refresh
 }
@@ -243,19 +278,30 @@ proc ::maint::Refresh {} {
   
   set w .maintWin
   if {![winfo exists $w]} { return }
-  set ::curr_db [sc_base current]
-  set ng [sc_base numGames $::curr_db]
-  set dates [sc_base stats $::curr_db dates]
-  set deleted [sc_base stats $::curr_db flag D]
-  set marked [sc_base stats $::curr_db flag $maintFlag]
-  set flags [sc_base stats $::curr_db flags]
-  set ratings [sc_base stats $::curr_db ratings]
+  # The database this window was opened for. It used to be read back from
+  # ::curr_db on every refresh, which made "maintenance for this database" - the
+  # Databases window's own tile menu - impossible to offer: the window would show
+  # whichever database the reader switched to next.
+  set base $::maint::base
+  if {[catch {sc_base numGames $base} ng]} {
+    # Its database was closed while the window was open. Every control in it
+    # would act on a database that is not there, so the window goes with it.
+    destroy $w
+    return
+  }
+  set dates [sc_base stats $base dates]
+  set deleted [sc_base stats $base flag D]
+  set marked [sc_base stats $base flag $maintFlag]
+  set flags [sc_base stats $base flags]
+  set ratings [sc_base stats $base ratings]
   $w.title.vicon configure -image dbt0
-  $w.title.vname configure -text [file tail [sc_base filename $::curr_db]]
+  $w.title.vname configure -text [file tail [sc_base filename $base]]
   $w.stats.vgames configure -text [::utils::thousands $ng]
   $w.dm.delete.vdelete configure -text "[tr NumDeletedGames]: [::utils::percentFormat $deleted $ng]"
   $w.stats.vmark configure -text [::utils::percentFormat $marked $ng]
-  $w.stats.vfilter configure -text [::utils::percentFormat [sc_filter count] $ng]
+  set filtered 0
+  catch { set filtered [sc_filter count $base dbfilter] }
+  $w.stats.vfilter configure -text [::utils::percentFormat $filtered $ng]
   $w.stats.vdates configure \
       -text "[lindex $dates 0]-[lindex $dates 1] ([lindex $dates 2])"
   $w.stats.vratings configure \
@@ -270,7 +316,7 @@ proc ::maint::Refresh {} {
   grid remove $w.dbdesc
   grid remove $w.autog
   grid remove $w.customFlags
-  foreach {tagname tagvalue} [sc_base extra $::curr_db] {
+  foreach {tagname tagvalue} [sc_base extra $base] {
     if {$tagname eq "type"} {
       catch { $w.title.vicon configure -image dbt$tagvalue }
     } elseif {$tagname eq "description"} {
@@ -298,7 +344,7 @@ proc ::maint::Refresh {} {
   }
 
   # Set widget's states
-  set state [expr {[sc_base isReadOnly $::curr_db] ? "disabled" : "normal"}]
+  set state [expr {[sc_base isReadOnly $base] ? "disabled" : "normal"}]
   foreach frame {title dbdesc autog customFlags} {
     foreach widget [winfo children $w.$frame] {
 	  if {[winfo class $widget] eq "TLabel"} { continue }
@@ -316,11 +362,22 @@ proc ::maint::Refresh {} {
 	  $widget configure -state $state
 	}
   }
-  if {$state eq "normal" && ![sc_game number]} {
-     $w.dm.delete.onCurrent configure -state disabled
-     $w.dm.delete.offCurrent configure -state disabled
-     $w.dm.mark.onCurrent configure -state disabled
-     $w.dm.mark.offCurrent configure -state disabled
+  # The "current game" buttons name the reader's position, and that is this
+  # database's only while it is the current one: opening this window for a tile
+  # while another database is current must not offer to flag a game of the other
+  # database. The Save buttons that follow the reader's game go with them.
+  if {$state eq "normal"} {
+    set current 0
+    catch { set current [expr {[sc_base current] == $base}] }
+    set game 0
+    catch { set game [sc_game number] }
+    if {!$current || !$game} {
+      $w.dm.delete.onCurrent configure -state disabled
+      $w.dm.delete.offCurrent configure -state disabled
+      $w.dm.mark.onCurrent configure -state disabled
+      $w.dm.mark.offCurrent configure -state disabled
+      $w.autog.current configure -state disabled
+    }
   }
 }
 

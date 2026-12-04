@@ -2468,6 +2468,8 @@ translate V BatchCompleted {הושלם}
 translate V BatchGames {משחקים}
 translate V BatchProcessed {מְעוּבָּד}
 translate V BatchUnscoredPlies {חצאי מהלכים ללא הכרעה: %s}
+translate V BatchNotAnnotated {Not annotated: %s}
+translate V BatchCouldNotOpen {could not be opened}
 translate V TablebaseWindow {חלון בסיס שולחן}
 translate V TBWinMoves {--- מהלכים מנצחים ---}
 translate V TBDrawMoves {--- ציור מהלכים ---}

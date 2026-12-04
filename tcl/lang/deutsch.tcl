@@ -2539,6 +2539,8 @@ translate D BatchCompleted {vollendet}
 translate D BatchGames {Spiele}
 translate D BatchProcessed {verarbeitet}
 translate D BatchUnscoredPlies {Halbzüge ohne Urteil: %s}
+translate D BatchNotAnnotated {Not annotated: %s}
+translate D BatchCouldNotOpen {could not be opened}
 translate D TablebaseWindow {Tablebase-Fenster}
 translate D TBWinMoves {--- Gewinnzüge ---}
 translate D TBDrawMoves {--- Zeichenbewegungen ---}

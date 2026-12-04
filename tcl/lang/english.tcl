@@ -179,8 +179,8 @@ menuText E WindowsPGN "PGN Window" 0 \
   {Open/close the PGN (game notation) window}
 menuText E WindowsPList "Player Finder" 2 {Open/close the player finder}
 menuText E WindowsTmt "Tournament Finder" 2 {Open/close the tournament finder}
-menuText E WindowsSwitcher "Database switcher" 0 \
-  {Open/close the Database Switcher window}
+menuText E WindowsSwitcher "Databases" 0 \
+  {Open/close the Databases window: switch between databases, open one, and maintain or compact a whole database}
 menuText E WindowsMaint "Maintenance Window" 0 \
   {Open/close the Maintenance window}
 menuText E WindowsECO "ECO Browser" 0 {Open/close the ECO Browser window}
@@ -2521,6 +2521,8 @@ translate E BatchCompleted {completed}
 translate E BatchGames {games}
 translate E BatchProcessed {processed}
 translate E BatchUnscoredPlies {plies with no verdict: %s}
+translate E BatchNotAnnotated {Not annotated: %s}
+translate E BatchCouldNotOpen {could not be opened}
 translate E TablebaseWindow {Tablebase Window}
 translate E TBWinMoves {--- Winning Moves ---}
 translate E TBDrawMoves {--- Drawing Moves ---}

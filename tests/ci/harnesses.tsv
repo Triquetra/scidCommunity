@@ -35,6 +35,8 @@ tcl-harnesses	tclsh	tests/tcl/review_loop.tcl	Review loop
 tcl-harnesses	tclsh	tests/tcl/epd_analysis.tcl	EPD result record	
 tcl-harnesses	tclsh	tests/tcl/epd_analysis_window.tcl	EPD analysis window	
 tcl-harnesses	tclsh	tests/tcl/batch_annotate.tcl	Batch annotate	
+tcl-harnesses	tclsh	tests/tcl/batch_annotate_bases.tcl	Batch annotate across databases	
+tcl-harnesses	tclsh	tests/tcl/maint_base.tcl	Maintenance window's database	
 tcl-harnesses	tclsh	tests/tcl/rapid_annotate.tcl	Rapid annotate	
 tcl-harnesses	tclsh	tests/tcl/finish_game.tcl	Finish game	
 tcl-harnesses	tclsh	tests/tcl/engine_limits.tcl	Engine preset limits	

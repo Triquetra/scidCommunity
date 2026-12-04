@@ -2514,6 +2514,8 @@ translate N BatchCompleted {voltooid}
 translate N BatchGames {spellen}
 translate N BatchProcessed {verwerkt}
 translate N BatchUnscoredPlies {halfzetten zonder oordeel: %s}
+translate N BatchNotAnnotated {Not annotated: %s}
+translate N BatchCouldNotOpen {could not be opened}
 translate N TablebaseWindow {Tablebase-venster}
 translate N TBWinMoves {--- Winnende zetten ---}
 translate N TBDrawMoves {--- Tekenbewegingen ---}

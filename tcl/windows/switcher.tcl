@@ -663,8 +663,15 @@ proc ::windows::switcher::popupmenu {baseIdx w {abs_x ""} {abs_y ""} } {
   }
   $w.menu add command -label "[tr ExportToChessBase]..." -command [list exportChessBase $baseIdx]
   if { $baseIdx != $::clipbase_db } {
+    # The operations that belong to a whole database rather than to one of its
+    # rows. This window is the command centre for databases, so they live here:
+    # a game list's row menu carries only what a row can do.
+    $w.menu add separator
+    $w.menu add command -label "[tr FileMaint]..." \
+      -command [list ::maint::OpenClose $baseIdx]
+    $w.menu add command -label $::tr(CompactDatabase) -command [list compactDB $baseIdx]
+    $w.menu add separator
     $w.menu add command -label [tr FileClose] -command [list ::file::Close $baseIdx]
-    $w.menu add command -label $::tr(CompactDatabase) -command "compactDB $baseIdx"
     if { [::file::autoLoadBases.find $baseIdx] == "-1" } {
       set ::sw_DummyCheckbutton 0
       $w.menu add checkbutton -label "[tr LoadatStartup]" -variable ::sw_DummyCheckbutton \
@@ -700,6 +707,9 @@ set sw_nBases_ [sc_info limit bases]
 set ::windows::switcher::wins {}
 
 proc ::windows::switcher::Open {{w .baseWin}} {
+  # The window is the command centre for databases - every database you can
+  # reach, and the operations that belong to a whole database - so it is named
+  # for what it manages rather than for what it used to do.
   if {! [::win::createWindow $w [tr WindowsSwitcher]]} {
     return [::win::closeWindow $w]
   }
