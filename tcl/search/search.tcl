@@ -673,7 +673,12 @@ proc ::search::chainOf_ {setId} {
     lappend seen $id
     set rec [::searchsets::Get $id]
     if {$rec eq ""} { return "" }
-    lappend chain [::searchsets::Step $id]
+    # A set made by something other than a search records no step. It is the
+    # starting point of the chain, not a step of it, so it contributes nothing:
+    # a chain counts the searches, and the caller replays them over the
+    # database's own filter.
+    set step [::searchsets::Step $id]
+    if {$step ne ""} { lappend chain $step }
     set id [dict get $rec parent]
   }
   # The walk climbs from the set to its oldest ancestor, so each step was
