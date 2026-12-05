@@ -2646,21 +2646,21 @@ translate I ReviewProgressRapid {Annotazione rapida}
 translate I FinishGameGameChanged {il gioco è cambiato mentre era in esecuzione Finish Game; non è stato scritto nulla}
 translate I FinishGameAtEnd {Fine Il gioco inizia dalla fine della linea principale; vai prima alla fine del gioco}
 # ====== TODO To be translated ======
-translate I TreeSourcesOpen {Tree over the set}
+translate I TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate I TreeSourcesTitle {Tree over the set}
+translate I TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate I TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate I TreeSourcesReached {%s of %s games in the set reached this position}
+translate I TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate I TreeSourcesNone {No game in the set reached this position}
+translate I TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate I TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate I TreeSourcesNoGame {No game in the set played this move}
+translate I TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate I TreeSourcesBusy {Reading the set's databases...}
+translate I TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate I CQLQuery {Query CQL}

@@ -2663,21 +2663,21 @@ translate L ReviewProgressRapid {Adnotare rapidă}
 translate L FinishGameGameChanged {jocul s-a schimbat în timp ce rula Finish Game; nu s-a scris nimic}
 translate L FinishGameAtEnd {Finish Game începe de la sfârșitul liniei principale; mergi mai întâi la sfârșitul jocului}
 # ====== TODO To be translated ======
-translate L TreeSourcesOpen {Tree over the set}
+translate L TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate L TreeSourcesTitle {Tree over the set}
+translate L TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate L TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate L TreeSourcesReached {%s of %s games in the set reached this position}
+translate L TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate L TreeSourcesNone {No game in the set reached this position}
+translate L TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate L TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate L TreeSourcesNoGame {No game in the set played this move}
+translate L TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate L TreeSourcesBusy {Reading the set's databases...}
+translate L TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate L CQLQuery {Interogare CQL}

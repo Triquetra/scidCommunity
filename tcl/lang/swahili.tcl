@@ -2622,21 +2622,21 @@ translate Z ReviewProgressRapid {Maelezo ya haraka}
 translate Z FinishGameGameChanged {mchezo ulibadilika wakati Finish Game ikiendelea; hakuna kilichoandikwa}
 translate Z FinishGameAtEnd {Kumaliza Mchezo huanza kutoka mwisho wa mstari kuu; kwenda mwisho wa mchezo kwanza}
 # ====== TODO To be translated ======
-translate Z TreeSourcesOpen {Tree over the set}
+translate Z TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate Z TreeSourcesTitle {Tree over the set}
+translate Z TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate Z TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate Z TreeSourcesReached {%s of %s games in the set reached this position}
+translate Z TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate Z TreeSourcesNone {No game in the set reached this position}
+translate Z TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate Z TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate Z TreeSourcesNoGame {No game in the set played this move}
+translate Z TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate Z TreeSourcesBusy {Reading the set's databases...}
+translate Z TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate Z CQLQuery {Hoja ya CQL}

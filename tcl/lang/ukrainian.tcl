@@ -2623,21 +2623,21 @@ translate Q ReviewProgressRapid {Швидке анотування}
 translate Q FinishGameGameChanged {гра змінилася під час роботи Finish Game; нічого не писали}
 translate Q FinishGameAtEnd {Фініш Гра починається з кінця основної лінії; йти до кінця гри першим}
 # ====== TODO To be translated ======
-translate Q TreeSourcesOpen {Tree over the set}
+translate Q TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate Q TreeSourcesTitle {Tree over the set}
+translate Q TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate Q TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate Q TreeSourcesReached {%s of %s games in the set reached this position}
+translate Q TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate Q TreeSourcesNone {No game in the set reached this position}
+translate Q TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate Q TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate Q TreeSourcesNoGame {No game in the set played this move}
+translate Q TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate Q TreeSourcesBusy {Reading the set's databases...}
+translate Q TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate Q CQLQuery {Запит CQL}

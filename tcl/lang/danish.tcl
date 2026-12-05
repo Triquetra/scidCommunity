@@ -2564,21 +2564,21 @@ translate d ReviewProgressRapid {Hurtig kommentering}
 translate d FinishGameGameChanged {partiet blev ændret under færdigspilningen. Der blev ikke gemt noget}
 translate d FinishGameAtEnd {Gå først til hovedvariantens sidste træk for at spille partiet færdigt}
 # ====== TODO To be translated ======
-translate d TreeSourcesOpen {Tree over the set}
+translate d TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate d TreeSourcesTitle {Tree over the set}
+translate d TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate d TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate d TreeSourcesReached {%s of %s games in the set reached this position}
+translate d TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate d TreeSourcesNone {No game in the set reached this position}
+translate d TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate d TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate d TreeSourcesNoGame {No game in the set played this move}
+translate d TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate d TreeSourcesBusy {Reading the set's databases...}
+translate d TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate d CQLQuery {CQL-forespørgsel}

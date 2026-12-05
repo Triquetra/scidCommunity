@@ -2663,21 +2663,21 @@ translate J ReviewProgressRapid {Рапид аннотате}
 translate J FinishGameGameChanged {игра се променила док је Финисх Гаме била покренута; ништа није написано}
 translate J FinishGameAtEnd {Финисх Гаме почиње са краја главне линије; прво идите до краја игре}
 # ====== TODO To be translated ======
-translate J TreeSourcesOpen {Tree over the set}
+translate J TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate J TreeSourcesTitle {Tree over the set}
+translate J TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate J TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate J TreeSourcesReached {%s of %s games in the set reached this position}
+translate J TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate J TreeSourcesNone {No game in the set reached this position}
+translate J TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate J TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate J TreeSourcesNoGame {No game in the set played this move}
+translate J TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate J TreeSourcesBusy {Reading the set's databases...}
+translate J TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate J CQLQuery {CQL упит}

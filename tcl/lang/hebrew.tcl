@@ -2623,21 +2623,21 @@ translate V ReviewProgressRapid {הערה מהירה}
 translate V FinishGameGameChanged {המשחק השתנה בזמן שמשחק סיום רץ; שום דבר לא נכתב}
 translate V FinishGameAtEnd {משחק סיום מתחיל מסוף הקו הראשי; ללכת קודם לסוף המשחק}
 # ====== TODO To be translated ======
-translate V TreeSourcesOpen {Tree over the set}
+translate V TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate V TreeSourcesTitle {Tree over the set}
+translate V TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate V TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate V TreeSourcesReached {%s of %s games in the set reached this position}
+translate V TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate V TreeSourcesNone {No game in the set reached this position}
+translate V TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate V TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate V TreeSourcesNoGame {No game in the set played this move}
+translate V TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate V TreeSourcesBusy {Reading the set's databases...}
+translate V TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate V CQLQuery {שאילתת CQL}

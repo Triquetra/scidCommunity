@@ -2646,21 +2646,21 @@ translate R ReviewProgressRapid {Быстрое аннотирование}
 translate R FinishGameGameChanged {игра менялась во время работы «Завершить игру»; ничего не было написано}
 translate R FinishGameAtEnd {Финиш Игра начинается с конца основной линии; сначала зайди в конец игры}
 # ====== TODO To be translated ======
-translate R TreeSourcesOpen {Tree over the set}
+translate R TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate R TreeSourcesTitle {Tree over the set}
+translate R TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate R TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate R TreeSourcesReached {%s of %s games in the set reached this position}
+translate R TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate R TreeSourcesNone {No game in the set reached this position}
+translate R TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate R TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate R TreeSourcesNoGame {No game in the set played this move}
+translate R TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate R TreeSourcesBusy {Reading the set's databases...}
+translate R TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate R CQLQuery {Запрос CQL}

@@ -2622,21 +2622,21 @@ translate b ReviewProgressRapid {দ্রুত টীকা}
 translate b FinishGameGameChanged {ফিনিশ গেম চলাকালীন গেমটি পরিবর্তিত হয়েছে; কিছুই লেখা ছিল না}
 translate b FinishGameAtEnd {ফিনিশ গেমটি মূল লাইনের শেষ থেকে শুরু হয়; প্রথমে খেলার শেষে যান}
 # ====== TODO To be translated ======
-translate b TreeSourcesOpen {Tree over the set}
+translate b TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate b TreeSourcesTitle {Tree over the set}
+translate b TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate b TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate b TreeSourcesReached {%s of %s games in the set reached this position}
+translate b TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate b TreeSourcesNone {No game in the set reached this position}
+translate b TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate b TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate b TreeSourcesNoGame {No game in the set played this move}
+translate b TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate b TreeSourcesBusy {Reading the set's databases...}
+translate b TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate b CQLQuery {CQL কোয়েরি}

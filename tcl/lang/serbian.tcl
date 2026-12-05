@@ -3466,21 +3466,21 @@ translate Y ReviewProgressEngineWindow {Engine window %s}
 translate Y ReviewProgressAnalysisPane {Analysis pane %s}
 translate Y ReviewProgressRapid {Rapid annotate}
 # ====== TODO To be translated ======
-translate Y TreeSourcesOpen {Tree over the set}
+translate Y TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate Y TreeSourcesTitle {Tree over the set}
+translate Y TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate Y TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate Y TreeSourcesReached {%s of %s games in the set reached this position}
+translate Y TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate Y TreeSourcesNone {No game in the set reached this position}
+translate Y TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate Y TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate Y TreeSourcesNoGame {No game in the set played this move}
+translate Y TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate Y TreeSourcesBusy {Reading the set's databases...}
+translate Y TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate Y CQLQuery {CQL upit}

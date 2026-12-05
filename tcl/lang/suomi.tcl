@@ -2675,21 +2675,21 @@ translate U ReviewProgressRapid {Nopea huomautus}
 translate U FinishGameGameChanged {peli muuttui Finish Gamen ollessa käynnissä; mitään ei kirjoitettu}
 translate U FinishGameAtEnd {Finish Peli alkaa päälinjan lopusta; mene ensin pelin loppuun}
 # ====== TODO To be translated ======
-translate U TreeSourcesOpen {Tree over the set}
+translate U TreeSourcesOpen {Tree over the view}
 # ====== TODO To be translated ======
-translate U TreeSourcesTitle {Tree over the set}
+translate U TreeSourcesTitle {Tree over the view}
 # ====== TODO To be translated ======
 translate U TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
 # ====== TODO To be translated ======
-translate U TreeSourcesReached {%s of %s games in the set reached this position}
+translate U TreeSourcesReached {%s of %s games in the view reached this position}
 # ====== TODO To be translated ======
-translate U TreeSourcesNone {No game in the set reached this position}
+translate U TreeSourcesNone {No game in the view reached this position}
 # ====== TODO To be translated ======
 translate U TreeSourcesLoad {Load a game with this move}
 # ====== TODO To be translated ======
-translate U TreeSourcesNoGame {No game in the set played this move}
+translate U TreeSourcesNoGame {No game in the view played this move}
 # ====== TODO To be translated ======
-translate U TreeSourcesBusy {Reading the set's databases...}
+translate U TreeSourcesBusy {Reading the view's databases...}
 
 # CQL search:
 translate U CQLQuery {CQL-kysely}
