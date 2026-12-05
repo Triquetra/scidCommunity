@@ -1655,6 +1655,7 @@ translate h DBSelectSetUse {Search this view}
 translate h DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate h MergedListTitle {मर्ज की गई गेम सूची}
+translate h MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate h MergedPrev {पिछला पृष्ठ}
 # ====== TODO To be translated ======
@@ -1766,7 +1767,7 @@ translate h MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate h MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate h SearchSetName {%s · view %s}
+translate h SearchSetName {View %s · %s}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate h DBPresetDelete {प्रीसेट "%s" हटाएं?}

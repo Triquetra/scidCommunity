@@ -1692,6 +1692,7 @@ translate N DBSelectSetUse {Search this view}
 translate N DBSelectSetClose {Close view}
 # ====== TODO To be translated ======
 translate N MergedListTitle {Samengevoegde spellijst}
+translate N MergedViewTitle {View %s}
 # ====== TODO To be translated ======
 translate N MergedPrev {Vorige pagina}
 # ====== TODO To be translated ======
@@ -1803,7 +1804,7 @@ translate N MergedStaleDatabase {A database in this list was closed. Search agai
 # ====== TODO To be translated ======
 translate N MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
-translate N SearchSetName {%s · view %s}
+translate N SearchSetName {View %s · %s}
 translate N DBPresetReplace {Er bestaat een voorinstelling met deze naam. Opslaan vervangt deze.}
 translate N DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate N DBPresetDelete {De voorinstelling "%s" verwijderen?}
