@@ -543,46 +543,40 @@ checkEq "a passing mention is not a block" \
 
 puts "\nthe performance rating"
 
-# One rating per side, and it replaces the accuracy+ACPL estimate instead of
-# joining it: two ratings for one player is the same mistake as two accuracies.
+# One rating per side, and one figure per side: two ratings for one player is
+# the same mistake as two accuracies. The figure is the accuracy+ACPL curve --
+# the recalibration table is the study's result, not the display, because on a
+# corpus sampled from the seven level bands it cannot separate them at this
+# budget (docs/performance-rating.md).
 check "a rating line for each side" \
     [expr {[regexp -all {performance rating \(from this game\): ≈[0-9]+} $text] == 2}] \
     [regexp -all -inline {performance rating[^\n]*} $text]
-check "the accuracy+ACPL estimate is gone, not beside it" \
+check "the old 'estimated Elo' label is gone, not beside it" \
     [expr {[string first "estimated Elo" $text] < 0}]
-# One figure for one player: the number the header prints is that side's own
-# row of the calibration table, which is what the coach's level band reads. A
-# report that printed the calibration table's number beside a level named from
-# another curve showed "≈2400" and "club player" for the same player in one
-# review.
 set wsum [::reviewreport::sideSummary $moves white]
 set bsum [::reviewreport::sideSummary $moves black]
 set printed [lmap {_ r} [regexp -all -inline {≈([0-9]+)} $text] { string trim $r }]
 checkEq "the header prints the estimate for each side's own figures" \
     $printed [list [dict get $wsum rating] [dict get $bsum rating]]
-checkEq "and that is the table read at that side's own play, not a curve" \
-    [dict get $wsum rating] [::perfrating::estimateFor $moves white]
+checkEq "and that figure is the accuracy+ACPL curve" \
+    [dict get $wsum rating] \
+    [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]
+# The table's floor wording belongs to a table that is not printed: no number
+# in this block may describe itself as a bound the corpus did not measure.
+check "the block prints no clamped-floor wording" \
+    [expr {[string first "below ≈" $text] < 0}]
 check "the block carries no band" [expr {[string first "±" $text] < 0}]
 
-# A game worse than any calibrated game: the floor is printed as a bound, not as
-# a rating. The number is still the one figure `rating` carries -- the header
-# only words it as what it is.
-set awful [lmap m $moves {
-    set side [expr {[dict get $m ply] % 2 ? "white" : "black"}]
-    if {$side eq "white"} {
-        dict merge $m [list eval_before_white 1000 eval_after_white -1000]
-    } else {
-        dict merge $m [list eval_before_white -1000 eval_after_white 1000]
-    }
-}]
-set asum [::reviewreport::sideSummary $awful white]
-check "a side worse than the calibration reports no measured rating" \
-    [expr {[dict get $asum ratingMeasured] == 0}]
-set atext [::reviewreport::headerText $awful]
-check "and its line states the floor as a bound" \
-    [expr {[regexp {performance rating \(from this game\): below ≈[0-9]+} $atext] \
-        && [string first "performance rating (from this game): ≈" $atext] < 0}] \
-    [regexp -all -inline {performance rating[^\n]*} $atext]
+# A side the pass judged no move for has no figure at all -- not a 0% accuracy
+# fed through the curve -- and the header prints no rating line for it.
+set allBook {}
+foreach m $moves {
+    lappend allBook [dict merge $m {classification book eval_before_white "" eval_after_white ""}]
+}
+checkEq "a side with no judged move has no rating" \
+    [dict get [::reviewreport::sideSummary $allBook white] rating] ""
+check "and the header prints no rating line for it" \
+    [expr {[string first "performance rating" [::reviewreport::headerText $allBook]] < 0}]
 
 # Nothing derived from the internal statistic reaches the reader: no loss
 # figure, no kept percentage, no estimate-minus-actual.

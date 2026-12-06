@@ -1241,8 +1241,6 @@ translate G ReviewMoveWait {Αναμονή για το βάθος ελέγχου
 translate G ReviewMovetime {Όριο χρόνου (ms)}
 translate G ReviewCloudEval {Cloud pre-pass}
 translate G ReviewEstimatedRating {αξιολόγηση απόδοσης (από αυτή την παρτίδα)}
-translate G ReviewEstimatedRatingBelow {κάτω από ≈%s}
-translate G ReviewLevelOrWeaker {ή ασθενέστερος}
 translate G ReviewOpeningMoves {Κινήσεις ανοίγματος}
 translate G ReviewFromPreset {%s (από το προφίλ μηχανής)}
 translate G ReviewProgress {Έλεγχος θέσης %s από %s}

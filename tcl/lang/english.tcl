@@ -1249,8 +1249,6 @@ translate E ReviewMoveWait {Wait for the review depth}
 translate E ReviewMovetime {Time cap (ms)}
 translate E ReviewCloudEval {Cloud pre-pass}
 translate E ReviewEstimatedRating {performance rating (from this game)}
-translate E ReviewEstimatedRatingBelow {below ≈%s}
-translate E ReviewLevelOrWeaker {or weaker}
 translate E ReviewOpeningMoves {Opening moves}
 translate E ReviewFromPreset {%s (from engine preset)}
 translate E ReviewProgress {Reviewing position %s of %s}

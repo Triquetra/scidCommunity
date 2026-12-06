@@ -1140,8 +1140,6 @@ translate d ReviewMoveWait {Vent, til analysedybden er nået}
 translate d ReviewMovetime {Tidsgrænse (ms)}
 translate d ReviewCloudEval {Indledende analyse i skyen}
 translate d ReviewEstimatedRating {præstationsrating (i dette parti)}
-translate d ReviewEstimatedRatingBelow {under ≈%s}
-translate d ReviewLevelOrWeaker {eller svagere}
 translate d ReviewOpeningMoves {Åbningstræk}
 translate d ReviewFromPreset {%s (fra motorens forudindstilling)}
 translate d ReviewProgress {Gennemgår stilling %s af %s}

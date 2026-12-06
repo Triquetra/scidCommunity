@@ -1187,8 +1187,6 @@ translate M ReviewMoveWait {等待复盘深度}
 translate M ReviewMovetime {时间上限 (ms)}
 translate M ReviewCloudEval {Cloud pre-pass}
 translate M ReviewEstimatedRating {表现评分（本局）}
-translate M ReviewEstimatedRatingBelow {低于 ≈%s}
-translate M ReviewLevelOrWeaker {或更弱}
 translate M ReviewOpeningMoves {开局动作}
 translate M ReviewFromPreset {%s（来自引擎预设）}
 translate M ReviewProgress {正在复盘第 %s / %s 个局面}

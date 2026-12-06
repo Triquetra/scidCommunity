@@ -6,14 +6,44 @@ part of the application: the app ships the table, not the fit.
 
 They need `python-chess` and `numpy`, a Stockfish binary, a built
 `scidCommunity` (for its `--headless` JSON-RPC API, `src/api_headless.cpp`) and
-a Scid database carrying both players' ratings. The run below is the one the
-document's numbers came from: KingBase2018, 500 games with both ratings in
-2001–2855 (the database has nothing both-rated below 2000 inside this
-selection), at least 40 plies.
+a Scid database carrying both players' ratings. The numbers in the document
+come from the seven-band run below (caissabase_2022_12_24, 360 games, 60 per
+populated band). The older KingBase2018 run that fitted the first table is kept
+as the 100-point-band example.
 
 ```sh
-# 1. corpus: 500 games, both ratings 1200-2900, >= 40 plies, seeded, damped
-#    proportional allocation over the 100-point rating bands
+# 1a. the seven-band study: one stratum per band of the review's ladder
+#     (tcl/tools/review_coach.tcl, ::reviewcoach::levelBand), both players in
+#     band, >= 40 plies, seed fixed before the run
+python3 extract_corpus.py --scid /path/to/scidCommunity --db /path/to/caissabase.si4 \
+    --ladder --per-band 60 --min-plies 40 --seed 20261206 \
+    --out data/corpus-ladder.json
+
+python3 engine_pass.py --engine /path/to/stockfish \
+    --corpus data/corpus-ladder.json --movetime 0.15 --workers 10 --hash 16 \
+    --out data/evals-ladder.jsonl
+
+python3 features.py --evals data/evals-ladder.jsonl --corpus data/corpus-ladder.json \
+    --accuracy-tcl /path/to/scidCommunity/tcl/tools/accuracy.tcl \
+    --out data/features-ladder.json
+
+python3 fit_calibration.py --features data/features-ladder.json \
+    --out data/study-ladder.json --label "150 ms, seven bands"
+
+python3 report.py --study data/study-ladder.json --corpus data/corpus-ladder.json \
+    --out data/REPORT.md
+```
+
+A PGN rating of 0 means "no rating", so the beginner stratum starts at 1:
+caissabase has no game with both players rated below 800, and the report lists
+that band with n = 0 rather than filling it with unrated games that carry no
+ground truth. `fit_calibration.py` prints the per-band medians and the
+pre-registered ship criterion (MAE no worse than `estimateElo`, and adjacent
+band medians at least 100 Elo apart); `report.py` writes the same verdict into
+`REPORT.md`.
+
+```sh
+# 1b. the older 100-point-band sample (KingBase2018, 500 games both 2001-2855)
 python3 extract_corpus.py --scid /path/to/scidCommunity --db /path/to/KingBase2018.si4 \
     --count 500 --seed 20261103 --lo 1200 --hi 2900 --min-plies 40 \
     --out data/corpus.json

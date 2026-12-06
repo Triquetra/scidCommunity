@@ -102,9 +102,10 @@ foreach {lo hi word} {
 }
 checkEq "no rating, no words" [::reviewcoach::levelBand 0] ""
 
-# A side whose play is worse than every calibrated game sits at the report's
-# floor. The band it would fall in is then the strongest level the play is
-# consistent with, so the facts qualify it instead of asserting it.
+# A badly played game is not pinned to a floor: the figure is the curve, which
+# runs all the way down, so the band it names is a level and not a bound. (The
+# calibrated table used to clamp such a game to its bottom row and the facts
+# said "improver or weaker"; the table is no longer the display.)
 set floorMoves {}
 for {set ply 1} {$ply <= 16} {incr ply} {
     set side [expr {$ply % 2 ? "white" : "black"}]
@@ -116,8 +117,9 @@ for {set ply 1} {$ply <= 16} {incr ply} {
 }
 set ff [::reviewcoach::gameFacts $floorMoves \
     [dict create result 1-0 opening "Test Opening"]]
-check "a side below the calibration is named as a bound, not a flat band" \
-    [expr {[string first "or weaker" $ff] >= 0}] $ff
+check "a badly played side is named at a level, not as a bound" \
+    [expr {[regexp {measured level: White (beginner|improver)} $ff] \
+        && [string first "or weaker" $ff] < 0}] $ff
 
 # The turning point is the error that began the collapse, not the later move
 # that crossed a threshold. The shape is a real game: the queen blunder leaves

@@ -43,20 +43,6 @@ if {[llength [info commands ::accuracy::winPercent]] == 0} {
         if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
     }
 }
-# The table the report's rating is read from. Its own harness loads it too; a
-# module that reported the number without it would have to bring back a second
-# estimate, which is the defect the table exists to remove.
-if {[llength [info commands ::perfrating::estimateFor]] == 0} {
-    set _rr_perf {}
-    if {[info exists ::scidTclDir]} {
-        lappend _rr_perf [file join $::scidTclDir tools perf_rating.tcl]
-    }
-    lappend _rr_perf [file join [file dirname [info script]] perf_rating.tcl]
-    foreach f $_rr_perf {
-        if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
-    }
-    unset _rr_perf
-}
 if {[llength [info commands ::chessboard::fromFen]] == 0} {
     foreach f [list [file join $::scidTclDir utils chessboard.tcl] \
                    [file join [file dirname [info script]] .. utils chessboard.tcl]] {
@@ -597,16 +583,24 @@ proc ::reviewreport::sideSummary {moves side} {
     }
     # One figure, under one name: `rating` is what the report prints and what the
     # coach's level band reads (`::reviewcoach::summaryFacts`), so a report cannot
-    # show an estimate beside a level a different estimate named. It is read off
-    # ::perfrating's calibration -- the expected-score loss per move, which the
-    # fit beats the accuracy+ACPL curve on by 152 Elo of held-out MAE on the same
-    # folds (docs/performance-rating.md). `ratingMeasured` says whether the number
-    # is an interpolation between measured rows or the table's floor; the header
-    # prints the second as a bound, never as a rating the corpus did not see.
-    set perf [::perfrating::detailFor $moves $side]
-    return [dict create accuracy $acc acpl $acpl tally $tally \
-        rating [dict get $perf rating] \
-        ratingMeasured [dict get $perf measured]]
+    # show an estimate beside a level a different estimate named.
+    #
+    # It is the accuracy+ACPL curve, not a row of ::perfrating's calibrated table.
+    # The recalibration study (docs/performance-rating.md) fitted that table on a
+    # corpus sampled from each of the seven level bands and measured it on
+    # player-disjoint folds: it cannot separate the bands at a 150 ms budget, so a
+    # club-level game would read off one plateau in the middle of the scale. The
+    # curve is the figure that varies with the play across the whole range, and it
+    # is the figure the level words were drawn on, so the header and the coach
+    # agree by construction. The table stays the study's result, not the app's.
+    # A side the pass judged no move for has no estimate: accuracy over an empty
+    # series would otherwise read as a bad or a brilliant game, and the report
+    # prints nothing rather than a number about nothing.
+    if {![llength $cps]} {
+        return [dict create accuracy $acc acpl $acpl tally $tally rating ""]
+    }
+    set rating [estimateElo $acc $acpl]
+    return [dict create accuracy $acc acpl $acpl tally $tally rating $rating]
 }
 
 proc ::reviewreport::moveNumber {ply} {
@@ -657,19 +651,12 @@ proc ::reviewreport::headerText {moves} {
     # The performance rating: one line per side, from the moves and their
     # evaluations, never from the PGN's own rating tags. A side the pass measured
     # no moves for has no line at all, which is the truth about it -- and the
-    # block is otherwise the same whatever rating the header carries. A side
-    # whose play is worse than any calibrated game prints the table's floor as a
-    # bound: the corpus measured the bottom row, not the game in front of it.
+    # block is otherwise the same whatever rating the header carries.
     set ratingLabel [phrase ReviewEstimatedRating {performance rating (from this game)}]
-    set ratingBelow [phrase ReviewEstimatedRatingBelow {below ≈%s}]
     foreach {name key} [list $white $w $black $b] {
         set rating [dict get $key rating]
         if {$rating eq ""} { continue }
-        if {[dict get $key ratingMeasured]} {
-            append out "\n  $name $ratingLabel: ≈$rating"
-        } else {
-            append out "\n  $name $ratingLabel: [format $ratingBelow $rating]"
-        }
+        append out "\n  $name $ratingLabel: ≈$rating"
     }
     set labelsFmt [phrase ReviewReportLabels {%s labels: %s}]
     foreach {side tally} [list $white $w $black $b] {

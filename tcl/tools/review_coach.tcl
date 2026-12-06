@@ -74,10 +74,11 @@ proc ::reviewcoach::balanceWord {cpWhite} {
 # (::reviewreport::sideSummary's `rating` is exactly that number, and it is the
 # same one the report prints, so the prose and the header cannot disagree.)
 #
-# The bands are the review's vocabulary, not measured strata: they are round
-# numbers on the rating scale, seven of them, and the calibration study samples
-# its corpus by these same bands so that a table fitted on it speaks about the
-# population the words name.
+# The bands are the review's vocabulary, seven round numbers on the rating
+# scale. The calibration study samples its corpus by these same bands, so that
+# the table it fits is asked about the population the words name; on that
+# corpus the table cannot separate them at the review's 150 ms budget, which is
+# why the report's figure is the accuracy+ACPL curve and not the table.
 proc ::reviewcoach::levelBand {elo} {
     if {$elo <= 0} { return "" }
     if {$elo < 800}  { return "beginner" }
@@ -87,15 +88,6 @@ proc ::reviewcoach::levelBand {elo} {
     if {$elo < 2200} { return "expert" }
     if {$elo <= 2400} { return "master" }
     return "grandmaster"
-}
-
-# The band as a phrase. A side reading at the report's floor is a BOUND, not a
-# measurement -- the game gave away more than any calibrated game did -- so the
-# band it would sit in is the strongest level the play is consistent with:
-# "improver or weaker", never a flat "improver".
-proc ::reviewcoach::_bandName {band measured} {
-    if {$measured} { return $band }
-    return "$band [::reviewreport::phrase ReviewLevelOrWeaker {or weaker}]"
 }
 
 # The coaching figures, from the mover's point of view. The model never sees
@@ -296,10 +288,7 @@ proc ::reviewcoach::summaryFacts {moves game} {
     set bw [levelBand [dict get $w rating]]
     set bb [levelBand [dict get $b rating]]
     if {$bw ne "" && $bb ne ""} {
-        set mw 1 ; set mb 1
-        catch { set mw [dict get $w ratingMeasured] }
-        catch { set mb [dict get $b ratingMeasured] }
-        lappend lines "measured level: White [_bandName $bw $mw], Black [_bandName $bb $mb]"
+        lappend lines "measured level: White $bw, Black $bb"
         lappend lines "the weaker side: [expr {[dict get $w rating] >= [dict get $b rating] ? "Black" : "White"}]"
     }
     set res ""

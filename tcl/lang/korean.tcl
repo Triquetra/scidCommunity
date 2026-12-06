@@ -1250,8 +1250,6 @@ translate k ReviewMoveWait {검토 깊이를 기다림}
 translate k ReviewMovetime {시간 한도 (ms)}
 translate k ReviewCloudEval {Cloud pre-pass}
 translate k ReviewEstimatedRating {퍼포먼스 레이팅 (이 대국 기준)}
-translate k ReviewEstimatedRatingBelow {≈%s 미만}
-translate k ReviewLevelOrWeaker {또는 더 약함}
 translate k ReviewOpeningMoves {오프닝 동작}
 translate k ReviewFromPreset {%s (엔진 프리셋에서)}
 translate k ReviewProgress {국면 %s / %s 검토 중}

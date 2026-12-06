@@ -1218,8 +1218,6 @@ translate F ReviewMoveWait {Attendre la profondeur d'analyse}
 translate F ReviewMovetime {Plafond de temps (ms)}
 translate F ReviewCloudEval {Pré-évaluation dans le cloud}
 translate F ReviewEstimatedRating {performance (de cette partie)}
-translate F ReviewEstimatedRatingBelow {en dessous de ≈%s}
-translate F ReviewLevelOrWeaker {ou plus faible}
 translate F ReviewOpeningMoves {Coups de l’ouverture}
 translate F ReviewFromPreset {%s (profil du moteur)}
 translate F ReviewProgress {Analyse de la position %s sur %s}

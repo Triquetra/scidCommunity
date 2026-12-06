@@ -1209,8 +1209,6 @@ translate h ReviewMoveWait {समीक्षा गहराई की प्�
 translate h ReviewMovetime {समय सीमा (ms)}
 translate h ReviewCloudEval {Cloud pre-pass}
 translate h ReviewEstimatedRating {प्रदर्शन रेटिंग (इस खेल से)}
-translate h ReviewEstimatedRatingBelow {≈%s से नीचे}
-translate h ReviewLevelOrWeaker {या कमज़ोर}
 translate h ReviewOpeningMoves {खुलने की चाल}
 translate h ReviewFromPreset {%s (इंजन प्रीसेट से)}
 translate h ReviewProgress {स्थिति %s / %s की समीक्षा हो रही है}

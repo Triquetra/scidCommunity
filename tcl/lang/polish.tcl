@@ -1249,8 +1249,6 @@ translate P ReviewMoveWait {Czekaj na osiągnięcie zadanej głębokości analiz
 translate P ReviewMovetime {Limit czasu (ms)}
 translate P ReviewCloudEval {Wstępna analiza w chmurze}
 translate P ReviewEstimatedRating {szacowany ranking na podstawie tej partii}
-translate P ReviewEstimatedRatingBelow {poniżej ≈%s}
-translate P ReviewLevelOrWeaker {lub słabszy}
 translate P ReviewOpeningMoves {Posunięcia w debiucie}
 translate P ReviewFromPreset {%s (z ustawień silnika)}
 translate P ReviewProgress {Analiza pozycji %s z %s}

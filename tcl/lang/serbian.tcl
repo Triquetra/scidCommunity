@@ -1323,8 +1323,6 @@ translate Y ReviewMoveWait {Čekaj dubinu pregleda}
 translate Y ReviewMovetime {Vremensko ograničenje (ms)}
 translate Y ReviewCloudEval {Cloud pre-pass}
 translate Y ReviewEstimatedRating {procena učinka (iz ove partije)}
-translate Y ReviewEstimatedRatingBelow {ispod ≈%s}
-translate Y ReviewLevelOrWeaker {ili slabije}
 translate Y StopNow {Stop now}
 translate Y StopAfterThisGame {Stop after this game}
 translate Y ReviewFromPreset {%s (iz profila motora)}

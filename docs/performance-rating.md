@@ -1,10 +1,10 @@
 # The performance rating
 
-`tcl/tools/perf_rating.tcl` turns one game's moves into one number:
+`tcl/tools/review_report.tcl` turns one game's moves into one number:
 
 ```
-White performance rating (from this game): ≈2375
-Black performance rating (from this game): ≈2275
+White performance rating (from this game): ≈1650
+Black performance rating (from this game): ≈1500
 ```
 
 It answers exactly that question — *based on the moves of this game, what rating
@@ -16,7 +16,7 @@ only as a row of scale (below).
 **Ratings are not a runtime input.** The estimate is a function of the moves
 alone. The report block is byte-identical whether the PGN carries no ratings,
 one, or both; `tests/tcl/review_report.tcl` asserts it. Ratings enter in two
-places and neither is the running application: this offline calibration, which
+places and neither is the running application: the offline calibration, which
 needed them as ground truth, and the reader's own arithmetic outside the app.
 
 ## The statistic
@@ -28,8 +28,8 @@ d_i  = max(0, E(best at p_i) - E(position after the move played))
 ESL  = sum of d_i over the player's own moves      (expected-score points)
 ```
 
-The fit is on `ESL` per move. It is additive on purpose, and the two alternatives
-it rejects are rejected by arithmetic, not taste:
+The calibration is fitted on `ESL` per move. It is additive on purpose, and the
+two alternatives it rejects are rejected by arithmetic, not taste:
 
 * **Lichess accuracy** pushes the same win%-point gap through
   `103.1668·e^(−0.04354·gap) − 3.1669` and averages the moves with volatility
@@ -48,252 +48,243 @@ it rejects are rejected by arithmetic, not taste:
 
 `::perfrating::keptPercent` — `100·ΣE_after / ΣE_best`, a ratio of sums — is the
 statistic's own quality check and exists for the calibration. The report does
-not print it, and neither does anything else: the block carries the rating and
-the accuracy figure under its own name, and no third number derived from the
-expected-score statistic. (ACPL is printed too, but it is a pre-existing figure
-with its own meaning and is not computed from ESL.)
+not print it, and neither does anything else.
 
 ## Display
 
-**Not shipped yet.** The report prints one rating per side and the coach's level
-band names the level from that same number, so the two cannot contradict each
-other — and that number is the accuracy+ACPL estimate, not a row of this table.
-The table's corpus is 500 games with both players rated 2001–2855: it has no
-measured row below about 2100, so a club-level game reads off its last row and
-printed `≈2475` for a 1887 player, beside "club player" from the curve. Showing
-it needs either a corpus that reaches club level or a tail that says it is
-extrapolating; until then the table is the study's result, not the app's figure.
+**The report prints the accuracy+ACPL curve (`estimateElo`), not the calibrated
+table.** There is one figure per side and one name for it: `sideSummary` returns
+`rating`, the header prints it, and `::reviewcoach::summaryFacts` names the level
+band from the same key, so the number and the words cannot contradict each other.
+The curve is defined over 300–2900, so it has no floor that a beginner's game can
+be pinned to.
 
-When it does ship, the rule is the one this study was built to keep: the rating
-is read off the table, clamped at the table's ends and rounded to its own bin
-width (25), never a raw fit output, never with a band, and never beside a second
-rating.
+The table in `tcl/tools/perf_rating.tcl` was refitted for this card on a corpus
+sampled from each of the review's seven bands. The pre-registered rule was that
+it ships as the display only if, on player-disjoint held-out folds, (a) its MAE
+is no worse than `estimateElo`'s **and** (b) its median prediction rises across
+the seven bands with at least 100 Elo between adjacent band medians. (a) passes
+by 25 Elo; (b) fails: the medians are a plateau of 1860–1952 across the six
+populated bands, with adjacent gaps of +45, +25, −12, −2 and +35 Elo, and the
+beginner band has no rated game at all to separate. A table that reads the same
+number for a club game and an advanced-club game is the defect this card exists
+to remove, so the curve stays the display and the table stays the study's result.
+
+The table remains in the module with the machinery that would make it honest if
+it ever ships: `::perfrating::range` returns the measured range, `measured` says
+whether a loss per move is inside it, and `detailFor` hands a caller the rating,
+the loss and that answer together. Anything that prints the table must print a
+number outside the measured range as a bound, never as a rating the corpus did
+not see. The report reads none of it today.
 
 The statistic is computed the way the calibration computed it: for each move, the
 evaluation before it and an independent evaluation of the position it reaches —
 the pass's own search of the next ply, not the current search's ranked score for
 the move. A pass that runs inside an opening book does not search those plies, so
 they carry no evaluation and are not counted; with a book configured the line is
-therefore read over fewer moves than the fit saw and sits slightly low. Searching
-book plies only to rate them would give away the book.
+therefore read over fewer moves than the fit saw. Searching book plies only to
+rate them would give away the book.
 
 ## The calibration
 
-Everything below was measured in one run on 2026-11-03. The corpus, the eval
-records, the features and the study were each written to disk; the features were
-then rebuilt from the eval records and compared field by field (bit-identical)
-and the study was re-run from the same features (identical to the last digit).
-The study report is `data/REPORT.md` in the run's own workspace; this document
-is its summary.
+Everything below was measured in one run on 2026-12-06. The corpus, the eval
+records, the features and the study were each written to disk. The study report
+is `data/REPORT.md` in the run's own workspace; this document is its summary.
+
+### The bands
+
+The review's words are read off the performance rating, and the study samples
+its corpus by the same seven bands, so the table is asked about the population
+the words name:
+
+| performance rating | words | both-rated games in caissabase (≥40 plies) | drawn | median rating of the drawn games |
+|---|---|---|---|---|
+| below 800 | beginner | **0** (the 652,919 both-0–799 games are unrated) | 0 | — |
+| 800–1199 | improver | 556 | 60 | 1132 |
+| 1200–1599 | club player | 11,519 | 60 | 1439 |
+| 1600–1999 | advanced club player | 110,533 | 60 | 1842 |
+| 2000–2199 | expert | 193,018 | 60 | 2118 |
+| 2200–2400 | master | 458,897 | 60 | 2295 |
+| above 2400 | grandmaster | 716,443 | 60 | 2578 |
+
+A PGN rating of 0 means *no rating*, not a beginner. There is no game in the
+database with both players rated between 1 and 799, so the beginner stratum is
+empty and is reported empty rather than filled with unrated games that carry no
+ground truth. That empty band alone makes condition (b) unsatisfiable, and it is
+the honest answer for the band where the app has least evidence.
+
+Every sampled game's event and date is carried in the features, so a band can be
+checked for what it is: the club and improver strata are team, women's and online
+events (TCh-TUR, Djerba Women Online, Sharjah Women), and the master and
+grandmaster strata are titled Tuesday events, Bundesliga and continental
+championships.
 
 ### Corpus
 
 | | |
 |---|---|
-| Source | `KingBase2018` (Scid database), read through `scidCommunity --headless` |
-| Selection | both players rated 1200–2900, at least 40 plies, result 1-0 / 0-1 / draw |
-| Games | 500 (1000 player-games; 860 distinct players) |
-| Mean rating | 2396, sd 206.7 |
-| Range | 2001–2855. The selection holds **no both-rated game under 2000** (every 100-point band from 1200 to 1999 returns zero matches), so the table cannot be fitted below the corpus |
-| Results | 169 White wins, 116 Black wins, 215 draws |
-| Bands (games taken) | 2000–2099: 45, 2100–2199: 55, 2200–2299: 70, 2300–2399: 82, 2400–2499: 86, 2500–2599: 71, 2600–2699: 48, 2700–2799: 33, 2800–2899: 10 |
-
-Allocation across the bands is damped-proportional (weight `√count`, floor 10),
-so the sample is not just the middle of the database. The draw is random inside
-each band with a fixed seed (20261103), so the corpus is reproducible.
+| Source | `caissabase_2022_12_24` (Scid database), read through `scidCommunity --headless` |
+| Selection | one stratum per review band, both players in the same band, at least 40 plies, result 1-0 / 0-1 / draw |
+| Games | 360 (720 player-games; 667 distinct players) |
+| Allocation | 60 games in each of the six populated bands, seed `20261206` |
+| Mean rating | 1893, sd 507.3; range 920–2785 |
+| Results | decided and drawn only; a `*` game is dropped and the band refilled |
 
 The bands are searched through the headless API, which reports a band's true
-match count but returns at most 10,000 ids for it. A band larger than that can
-only be sampled from the ids the search returns, so the corpus records any such
-band in its `capped` field; inside a capped band the draw is random over those
-ids, not over the whole band.
+match count but returns at most 10,000 ids. Every band but the improver is
+larger than that, so those samples are drawn from the ids the search returns;
+the corpus records each such band in its `capped` field.
 
 ### Engine pass
 
 | | |
 |---|---|
-| Engine | Stockfish 19 (`stockfish-linux-x86-64-universal`) |
+| Engine | Stockfish 19 |
 | Limit | `movetime 150`, no depth cap, MultiPV 1 |
 | Threads / Hash | 1 per worker, 16 MB; 10 workers |
 | Positions | one evaluation per position, shared by both players (median 84 plies a game) |
-| Cost | 500 games in 909 s wall; the depth-18 subsample, 100 games, in 3988 s |
+| Cost | 360 games in about nine minutes wall |
 
-MultiPV 1 is the correct setting for this statistic and not a shortcut: the
-statistic needs the primary evaluation at `p_i` and at the child position, which
-is exactly what the pass measures. Candidates belong to the verdict layer.
+MultiPV 1 is the correct setting for this statistic and not a shortcut: it needs
+the primary evaluation at `p_i` and at the child position, which is exactly what
+the pass measures. Candidates belong to the verdict layer.
 
-The pass checkpoints per game: `data/evals.jsonl` is appended as games finish
-and a re-run skips the ids already present, so a crash resumes instead of
-restarting the hour.
-
-This is a **pilot budget**, deliberately cheap. ESL from 150 ms evaluations is
-noisier than from depth 18. The depth-18 subsample below is the check on that,
-and it comes back negative: the budget is not what limits the estimate.
+This is a **pilot budget**, deliberately cheap — the app's own review budget. The
+earlier study's depth-18 subsample found that five times the budget did not
+improve held-out error; it was not rerun for this corpus, and nothing below
+depends on it.
 
 ### Folds and baselines
 
-Player-disjoint: the 860 players are dealt into 5 folds, a player appears in
-exactly one test fold, and the whole procedure is repeated 10 times with a
-different deal. Every candidate is fitted on the same folds and evaluated on the
-same held-out player-games. Out-of-fold predictions are pooled inside a repeat,
-then averaged over the 10 repeats.
+Player-disjoint: a player appears in exactly one test fold, and the whole
+procedure is repeated 10 times with a different deal. Every candidate is fitted
+on the same folds and evaluated on the same held-out player-games.
 
 | Model | MAE | sd | bias | RMSE |
 |---|---|---|---|---|
-| **ESL per move, isotonic** | **164.3** | 0.49 | −0.0 | 199.5 |
-| ACPL, isotonic | 163.0 | 0.46 | +0.0 | 198.0 |
-| Lichess accuracy, isotonic | 165.1 | 0.56 | −0.6 | 201.2 |
-| `::reviewreport::estimateElo {accuracy acpl}` | 378.2 | 0.00 | −226.8 | 465.3 |
-| hybrid: ESL + decisive-error count, isotonic | 164.4 | 0.44 | +0.2 | 199.6 |
-| *constant: the training fold's mean rating* | *172.3* | *0.36* | *−0.2* | |
+| **ESL per move, isotonic** | **429.2** | 0.98 | +1.7 | 496.1 |
+| ACPL, isotonic | 417.8 | 1.07 | +1.2 | 487.1 |
+| Lichess accuracy, isotonic | 431.4 | 1.46 | −1.1 | 498.4 |
+| `::reviewreport::estimateElo {accuracy acpl}` | 454.2 | 0.00 | −77.8 | 555.3 |
+| hybrid: ESL + decisive-error count, isotonic | 429.1 | 1.25 | +1.9 | 496.2 |
 
 Paired per-repeat differences, ESL minus the other candidate:
 
 | | mean ΔMAE | sd | repeats won |
 |---|---|---|---|
-| ESL − `estimateElo` | −213.9 | 0.49 | 10/10 |
-| ESL − Lichess accuracy | −0.8 | 0.38 | 10/10 |
-| ESL − hybrid | −0.1 | 0.28 | 6/10 |
-| ESL − ACPL | +1.3 | 0.39 | 0/10 |
+| ESL − `estimateElo` | −25.0 | 0.98 | 10/10 |
+| ESL − Lichess accuracy | −2.2 | 1.14 | 10/10 |
+| ESL − hybrid | +0.2 | 0.69 | 3/10 |
+| ESL − ACPL | +11.4 | 1.13 | 0/10 |
 
-**The gate is passed**: the statistic beats the report's own `estimateElo` curve
-by 214 Elo of held-out MAE, on identical folds, in every repeat. Three things
-have to be said in the same breath:
+Two things have to be said in the same breath. On equal strata the fitted table
+beats the shipped curve by 25 Elo of held-out MAE in every repeat — condition (a)
+of the ship rule, and on its own that would be the usual reason to ship a refit.
+But the statistic is **not the best predictor even here**: plain ACPL, the number
+the report already computes, is 11 Elo better, and the hybrid is level with it.
+The Pearson correlation of ESL per move with rating is −0.238 over the whole
+seven-band corpus (r² = 0.057) and −0.098 inside 1200–2200 — most of the
+correlation is the grandmaster band standing apart from the other six.
 
-* Nearly all of that win is the *refit*, not the statistic: the shipped curve is
-  a hand-drawn ACPL ladder whose bias is −227 points against this corpus,
-  because it is calibrated for a different population. Replacing it was worth
-  doing on its own account.
-* Against an ACPL-only isotonic fit — the same statistical treatment applied to
-  a number the report already computes — ESL is **level and fractionally
-  behind** (164.3 against 163.0; ESL wins none of 10 repeats, by about a point).
-  At 150 ms, expected-score loss does not separate from plain centipawn loss.
-* Against a constant predictor (the training fold's mean rating) the whole gain
-  is **7.9 Elo of MAE, 4.6%**. The Pearson correlation of ESL per move with
-  rating is −0.287, `r² = 0.082`.
+### The seven bands, and the verdict
 
-### Stratified by opponent strength
+Medians of the held-out predictions (player-disjoint folds, pooled over repeats),
+one row per band. `actual` is where the corpus put the game; `table` and `curve`
+are what each estimator says about the same play.
 
-The quartiles are the corpus's own `oppElo` quartiles, identical for every
-candidate. The constant column is the reason the table is readable: inside an
-opponent band the player's own rating is not fixed, so the constant is just as
-"biased when you play up or down". The gain in brackets is the candidate's MAE
-advantage over the constant in that stratum.
+| band | actual median | table median | curve median |
+|---|---|---|---|
+| beginner (<800) | — | — | — |
+| improver (800–1199) | 1132 | 1860 | 1565 |
+| club player (1200–1599) | 1439 | 1906 | 1650 |
+| advanced club player (1600–1999) | 1842 | 1931 | 1740 |
+| expert (2000–2199) | 2118 | 1919 | 1736 |
+| master (2200–2400) | 2295 | 1917 | 1728 |
+| grandmaster (>2400) | 2578 | 1952 | 2026 |
 
-| Q | oppElo | constant MAE | ESL | ACPL | Lichess acc | `estimateElo` |
-|---|---|---|---|---|---|---|
-| 1 | 2001–2236 | 260.8 | 235.0 (+25.8) | 231.6 (+29.1) | 237.8 (+23.0) | 369.2 (−108.4) |
-| 2 | 2237–2397 | 81.5 | 89.4 (−7.9) | 90.2 (−8.7) | 87.3 (−5.8) | 379.4 (−297.9) |
-| 3 | 2398–2551 | 82.8 | 91.3 (−8.5) | 91.3 (−8.5) | 87.1 (−4.3) | 375.5 (−292.7) |
-| 4 | 2553–2855 | 261.5 | 241.5 (+20.0) | 238.8 (+22.7) | 248.2 (+13.3) | 388.7 (−127.2) |
+Adjacent gaps in the table's medians: improver→club +45, club→advanced +25,
+advanced→expert −12, expert→master −2, master→grandmaster +35 Elo. The rule needs
+at least 100 at every step. **Condition (b) fails**, so the table is not the
+display; the curve stays.
 
-The signed bias of ±230 in Q1/Q4 is sample composition — the constant carries
-the same or a larger bias there — not a defect of the statistic. What the
-statistic cannot do is buy back the player's own rating from a single game, and
-it is worse than a constant in the two middle quartiles, where most players are
-near the mean.
+Why it fails is visible in the statistic itself, not only in the fit. The median
+ESL per move falls from 0.0272 in the improver band to 0.0216 in the master band —
+a 20% drop over 1200 rating points — and only the grandmaster band separates
+(0.0165; median ACPL 22.5 against about 31 elsewhere, median accuracy 91.2
+against about 87). The direction is right; the magnitude is not there. At 150 ms,
+the median play of two adjacent bands differs by less than the scatter of a
+single game, so no monotone table over this input can put a club player and an
+advanced-club player 100 Elo apart.
 
-### What opponent strength would buy, and why it is still not used
-
-One more regression, same folds: ESL per move *plus the opponent's rating* takes
-held-out MAE from 164.3 to **34.5** (coefficient on opponent rating 0.976).
-KingBase pairs players by rating, so the opponent's number is almost the
-player's number, and a moves-only estimate carries all of the error by itself.
-That is the design's rule — no opponent rating at runtime — and this is its
-measured price. It is also the honest limit of the feature: no per-game move
-statistic in this study comes close to the information the design withholds.
+**A 150 ms pass cannot rate club-level play.** That is the study's result and the
+reason the display is unchanged. The curve behaves the same way across bands
+(1565 → 2026, also non-monotone, also under 100 between most steps); what it has
+that the table does not is a response to the *play* within a band — a bad game
+reads bad, a clean game reads clean — which is what a review can honestly say
+about one game.
 
 ### The table
 
-`::perfrating::TABLE`, in the module, is the isotonic fit on all 1000
-player-games read at a grid, rounded to 25 and re-monotonised:
+`::perfrating::TABLE`, in the module, is the isotonic fit on all 720 player-games
+read at a grid, rounded to 25 and re-monotonised:
 
 | ESL per move | rating |
 |---|---|
-| 0.0000 | 2725 |
-| 0.0025 | 2625 |
-| 0.0050 | 2475 |
-| 0.0075 | 2475 |
-| 0.0100 | 2450 |
-| 0.0125 | 2400 |
-| 0.0150 | 2375 |
-| 0.0200 | 2375 |
-| 0.0250 | 2350 |
-| 0.0300 | 2275 |
-| 0.0400 | 2275 |
-| 0.0500 | 2250 |
-| 0.0600 | 2100 |
+| 0.0000 | 2350 |
+| 0.0025 | 2350 |
+| 0.0050 | 2250 |
+| 0.0075 | 2000 |
+| 0.0100 | 2000 |
+| 0.0125 | 2000 |
+| 0.0150 | 1950 |
+| 0.0200 | 1925 |
+| 0.0250 | 1850 |
+| 0.0300 | 1750 |
+| 0.0400 | 1750 |
+| 0.0500 | 1650 |
+| 0.0600 | 1650 |
+| 0.0800 | 1275 |
+| 0.1000 | 1150 |
 
-Between rows the lookup interpolates; outside them it clamps, so a game worse
-than 0.06 expected-score points a move reads 2100 and a flawless one reads 2725.
-The corpus's own interquartile range is 0.0085–0.0225 and its 90th percentile is
-0.0277, so most games land between 2350 and 2450 — a handful of the display's
-bins, which is the honest width of a single game's evidence.
+Between rows the lookup interpolates; outside them it clamps, and the module
+states the measured range (1150–2350) so a caller can word an outside number as
+a bound. The corpus's own 10–90% range of ESL per move is 0.0099–0.0405, i.e.
+most games read the middle of the table — the plateau in the band medians.
 
 ### What this number is worth
 
-* **MAE 164 Elo for a single game** in an 860-player pool of sd 207 — the
-  statistic explains about 8% of the variance in rating. It is a description of
-  the play, not a measurement of the player. The report prints it because it is
-  a better estimate than the curve it replaces; it prints no confidence figure,
-  and the number must not be read as one.
-* **The fitted range is 2001–2855.** KingBase2018 has nothing both-rated below
-  2000, so the ends are clamped rather than extrapolated.
-* **The study and the report count the same moves.** The pass evaluates every
-  position; `::perfrating::measuredMoves` counts every ply it judged (a ply with
-  no evaluation is not a move for anyone). The fit's ESL is summed over exactly
-  those plies, so the module is not reading the table at a shifted x.
+* **MAE 429 Elo for a single game** in a pool whose rating sd is 507 — the
+  statistic explains about 6% of the variance in rating. It is a description of
+  the play, not a measurement of the player. The report prints no confidence
+  figure, and the number must not be read as one.
+* **One game is not a rating.** The report says "performance rating (from this
+  game)" for that reason: a player's own rating and this figure are different
+  quantities, and the app never subtracts one from the other.
 * **The scale is tied to the budget.** Deeper evaluations raise both ACPL and
-  ESL on the same game (median ACPL 18.9 at 150 ms against 21.9 at depth 18), so
-  a table fitted at one budget is not exactly right at another. The table
-  carries the budget it was fitted at; a review pass run at another movetime
-  moves the estimate by roughly a bin over the central range.
+  ESL on the same game, so a table fitted at one budget is not exactly right at
+  another. The table records the budget it came from.
+* **Opponent strength is not an input.** It is measurable and it matters, and
+  the design withholds it; that is the price of a moves-only figure.
 * Book plies, unjudged plies and a side with no measured move are all handled
   and tested; a side with no measured move gets no line at all.
 
-### The depth-18 subsample
-
-The 150 ms budget is the study's main soft spot: cheap evaluations inflate both
-centipawn loss and expected-score loss. The same 100 games (drawn in the same
-band proportions, `data/subsample-100-ids.txt`) were re-evaluated at `depth 18`
-and put through the identical fold procedure, so the two budgets are compared on
-the same games, the same players and the same folds:
-
-| Model | 150 ms | depth 18 |
-|---|---|---|
-| ESL per move, isotonic | 174.9 | 176.7 |
-| ACPL, isotonic | 175.9 | 176.4 |
-| Lichess accuracy, isotonic | 175.7 | 176.5 |
-| `estimateElo` | 387.9 | 462.5 |
-| constant (training-fold mean) | 174.8 | 174.8 |
-
-Feature/rating correlation on that subsample: ESL −0.187 at 150 ms and −0.103 at
-depth 18; ACPL −0.204 and −0.130.
-
-**Deeper search does not buy accuracy on this task.** Five times the budget
-moves the statistic's held-out error by about two points in the wrong direction
-and leaves the ranking of the candidates unchanged; on 100 games the candidates
-are indistinguishable from a constant at either budget. The weak 150 ms result is
-therefore not an artifact of a cheap search: what limits the estimate is the
-information in one game. One visible side effect is that the *scale* shifts with
-the budget (see above), which is why the table records the budget it came from.
-
 ## Reproducing it
 
-`scripts/performance-rating/README.md` has the commands: corpus, engine pass,
-features, fit, the depth-18 subsample, the diagnostics and the report.
-`fit_calibration.py` prints the table that goes into `tcl/tools/perf_rating.tcl`;
-the module holds rows, never coefficients, so a re-fit replaces data and nothing
-else. The scripts in that directory are the ones that produced the numbers in
-this document.
+`scripts/performance-rating/README.md` has the commands: the seven-band corpus,
+the engine pass, features, the fit with the per-band medians and the ship
+criterion, and the report. `fit_calibration.py` prints the table that goes into
+`tcl/tools/perf_rating.tcl`; the module holds rows, never coefficients, so a
+re-fit replaces data and nothing else.
 
 ## Tests
 
-`tests/tcl/perf_rating.tcl` (23 checks) covers the table's shape and monotonicity,
-the lookup's interpolation, clamping and bin rounding, the two games' ESL and
-accuracy arithmetic, the `0.05 → 0.03` case, the ratio of sums against the mean
-of ratios on a set containing a zero-`E_best` move, and the side attribution
-across holes and book plies. `tests/tcl/review_report.tcl` covers the block: one
-rating line per side, no `estimated Elo` beside it, no band, no expected-score
-figure, no kept percentage, and a byte-identical block when the moves carry
-ratings.
+`tests/tcl/perf_rating.tcl` (31 checks) covers the table's shape and
+monotonicity, the lookup's interpolation, clamping and bin rounding, the stated
+measured range, the two games' ESL and accuracy arithmetic, the `0.05 → 0.03`
+case, the ratio of sums against the mean of ratios on a set containing a
+zero-`E_best` move, and the side attribution across holes and book plies.
+`tests/tcl/review_report.tcl` covers the block: one rating line per side, that
+figure being the accuracy+ACPL curve, no band, no clamped-floor wording, no
+expected-score figure, no kept percentage, and a byte-identical block when the
+moves carry ratings. `tests/tcl/review_coach.tcl` pins the seven band edges and
+checks that a badly played side is named at a level rather than as a bound.

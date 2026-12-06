@@ -1216,8 +1216,6 @@ translate R ReviewMoveWait {Ждать глубину разбора}
 translate R ReviewMovetime {Ограничение времени (ms)}
 translate R ReviewCloudEval {Cloud pre-pass}
 translate R ReviewEstimatedRating {оценка уровня игры (по этой партии)}
-translate R ReviewEstimatedRatingBelow {ниже ≈%s}
-translate R ReviewLevelOrWeaker {или слабее}
 translate R ReviewOpeningMoves {Первые ходы}
 translate R ReviewFromPreset {%s (из профиля движка)}
 translate R ReviewProgress {Разбор позиции %s из %s}

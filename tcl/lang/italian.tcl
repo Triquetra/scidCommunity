@@ -1220,8 +1220,6 @@ translate I ReviewMoveWait {Attendi la profondità della revisione}
 translate I ReviewMovetime {Limite di tempo (ms)}
 translate I ReviewCloudEval {Cloud pre-pass}
 translate I ReviewEstimatedRating {valutazione di rendimento (da questa partita)}
-translate I ReviewEstimatedRatingBelow {sotto ≈%s}
-translate I ReviewLevelOrWeaker {o più debole}
 translate I ReviewOpeningMoves {Movimenti di apertura}
 translate I ReviewFromPreset {%s (dal profilo del motore)}
 translate I ReviewProgress {Revisione della posizione %s di %s}

@@ -1209,8 +1209,6 @@ translate Z ReviewMoveWait {Subiri kina cha mapitio}
 translate Z ReviewMovetime {Kikomo cha muda (ms)}
 translate Z ReviewCloudEval {Cloud pre-pass}
 translate Z ReviewEstimatedRating {alama ya utendaji (kutoka mchezo huu)}
-translate Z ReviewEstimatedRatingBelow {chini ya ≈%s}
-translate Z ReviewLevelOrWeaker {au dhaifu zaidi}
 translate Z ReviewOpeningMoves {Hatua za kufungua}
 translate Z ReviewFromPreset {%s (kutoka wasifu wa injini)}
 translate Z ReviewProgress {Inapitia nafasi %s kati ya %s}

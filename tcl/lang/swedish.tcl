@@ -1220,8 +1220,6 @@ translate W ReviewMoveWait {Vänta på granskningsdjupet}
 translate W ReviewMovetime {Tidsgräns (ms)}
 translate W ReviewCloudEval {Cloud pre-pass}
 translate W ReviewEstimatedRating {prestationsvärdering (från detta parti)}
-translate W ReviewEstimatedRatingBelow {under ≈%s}
-translate W ReviewLevelOrWeaker {eller svagare}
 translate W ReviewOpeningMoves {Öppningsrörelser}
 translate W ReviewFromPreset {%s (från motorprofilen)}
 translate W ReviewProgress {Granskar ställning %s av %s}

@@ -1219,8 +1219,6 @@ translate O ReviewMoveWait {Vent på vurderingsdybden}
 translate O ReviewMovetime {Tidsgrense (ms)}
 translate O ReviewCloudEval {Cloud pre-pass}
 translate O ReviewEstimatedRating {prestasjonsvurdering (fra dette partiet)}
-translate O ReviewEstimatedRatingBelow {under ≈%s}
-translate O ReviewLevelOrWeaker {eller svakere}
 translate O ReviewOpeningMoves {Åpningsbevegelser}
 translate O ReviewFromPreset {%s (fra motorprofilen)}
 translate O ReviewProgress {Vurderer stilling %s av %s}

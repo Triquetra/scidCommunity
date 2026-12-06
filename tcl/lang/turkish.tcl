@@ -1213,8 +1213,6 @@ translate T ReviewMoveWait {İnceleme derinliğini bekle}
 translate T ReviewMovetime {Süre sınırı (ms)}
 translate T ReviewCloudEval {Cloud pre-pass}
 translate T ReviewEstimatedRating {performans değerlendirmesi (bu partiden)}
-translate T ReviewEstimatedRatingBelow {≈%s altında}
-translate T ReviewLevelOrWeaker {veya daha zayıf}
 translate T ReviewOpeningMoves {Açılış hamleleri}
 translate T ReviewFromPreset {%s (motor profilinden)}
 translate T ReviewProgress {%s / %s konumu inceleniyor}

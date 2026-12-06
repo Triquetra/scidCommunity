@@ -37,6 +37,33 @@ BIN = 25
 K = 5
 DECISIVE_GRID = [0.0, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5]
 
+# The seven bands the review's level words name (tcl/tools/review_coach.tcl,
+# ::reviewcoach::levelBand). The study samples one stratum per band and reports
+# the fitted table's median prediction in each, because "can the table tell a
+# club player from an advanced club player" is a question about these bands,
+# not about the corpus as a whole. A rating of 0 means "no rating" and is not
+# a beginner: there is no rated game below 800 in caissabase.
+LADDER = [
+    ("beginner", 1, 799),
+    ("improver", 800, 1199),
+    ("club", 1200, 1599),
+    ("advanced", 1600, 1999),
+    ("expert", 2000, 2199),
+    ("master", 2200, 2400),
+    ("grandmaster", 2401, 4000),
+]
+# The ship criterion, fixed before the fit: adjacent band medians of the
+# fitted table must be at least this far apart, so the table separates the
+# populations the words name.
+MIN_BAND_GAP = 100
+
+
+def ladder_band(elo):
+    for name, lo, hi in LADDER:
+        if lo <= elo <= hi:
+            return name
+    return ""
+
 
 # ── the shipped curve, ported from tcl/tools/review_report.tcl ──────────────
 def tcl_round(x):
@@ -199,7 +226,7 @@ def metrics(est, act):
 
 def run_repeat(rows, rng):
     folds = grouped_folds(rows, rng)
-    out = {k: {"est": [], "act": [], "opp": []}
+    out = {k: {"est": [], "act": [], "opp": [], "band": []}
            for k in ("esl", "acpl", "lichess", "current", "hybrid")}
     lam_used = []
     for f in range(len(folds)):
@@ -223,6 +250,7 @@ def run_repeat(rows, rng):
             out[k]["est"].extend(float(x) for x in v)
             out[k]["act"].extend(float(r["elo"]) for r in test)
             out[k]["opp"].extend(float(r["oppElo"]) for r in test)
+            out[k]["band"].extend(ladder_band(r["elo"]) for r in test)
     return out, lam_used
 
 
@@ -237,6 +265,71 @@ def summarise(per_repeat):
             "rmse": statistics.mean(pr[k]["rmse"] for pr in per_repeat),
         }
     return res
+
+
+def band_summary(per_repeat):
+    """Median held-out prediction per review band, for the table and the curve.
+
+    Every row is in exactly one test fold per repeat, so a band's pooled list
+    holds repeats x rows held-out predictions: the median is of predictions on
+    players the fit never saw, never of the fit's own inputs.
+    """
+    actual = {}
+    for pr in per_repeat:
+        for i, b in enumerate(pr["esl"]["band"]):
+            actual.setdefault(b, []).append(pr["esl"]["act"][i])
+    out = []
+    for name, lo, hi in LADDER:
+        row = {"band": name, "range": [lo, hi], "n": len(actual.get(name, []))}
+        for k in ("esl", "current"):
+            vals = []
+            for pr in per_repeat:
+                d = pr[k]
+                vals.extend(v for v, b in zip(d["est"], d["band"]) if b == name)
+            row[k + "Median"] = float(np.median(vals)) if vals else None
+        acts = actual.get(name, [])
+        if acts:
+            row["actualMedian"] = float(np.median(acts))
+            row["actualIqr"] = [float(np.percentile(acts, 25)),
+                                float(np.percentile(acts, 75))]
+        else:
+            row["actualMedian"] = None
+            row["actualIqr"] = None
+        out.append(row)
+    return out
+
+
+def ship_criterion(bands, agg):
+    """The two conditions the owner fixed before the fit.
+
+    (a) held-out MAE no worse than the shipped curve's;
+    (b) the fitted table's median prediction rises across the seven bands with
+        at least MIN_BAND_GAP between adjacent medians -- a band with no games
+        cannot satisfy it, because there is nothing to separate.
+    """
+    gaps = []
+    monotone = True
+    prev = None
+    prev_name = None
+    for row in bands:
+        if not row["n"]:
+            monotone = False
+            continue
+        if prev is not None:
+            gap = round(row["eslMedian"] - prev, 1)
+            gaps.append({"from": prev_name, "to": row["band"], "gap": gap})
+            if gap < MIN_BAND_GAP:
+                monotone = False
+        prev = row["eslMedian"]
+        prev_name = row["band"]
+    condition_a = agg["esl"]["mae"] <= agg["current"]["mae"]
+    return {
+        "a": {"pass": bool(condition_a), "eslMae": round(agg["esl"]["mae"], 1),
+              "currentMae": round(agg["current"]["mae"], 1)},
+        "b": {"pass": bool(monotone), "minGap": MIN_BAND_GAP, "gaps": gaps,
+              "emptyBands": [r["band"] for r in bands if not r["n"]]},
+        "ship": bool(condition_a and monotone),
+    }
 
 
 def quartile_table(per_repeat, rows):
@@ -326,7 +419,8 @@ def main():
         per_repeat.append({k: {"mae": metrics(v["est"], v["act"])["mae"],
                                "bias": metrics(v["est"], v["act"])["bias"],
                                "rmse": metrics(v["est"], v["act"])["rmse"],
-                               "est": v["est"], "act": v["act"], "opp": v["opp"]}
+                               "est": v["est"], "act": v["act"], "opp": v["opp"],
+                               "band": v["band"]}
                            for k, v in out.items()})
         lams.extend(lam)
 
@@ -359,6 +453,8 @@ def main():
             for k in ("eslPerMove", "acpl", "accuracy", "decisivePerMove")},
     }
     study["tableRange"] = [study["table"][0]["rating"], study["table"][-1]["rating"]]
+    bands = band_summary(per_repeat)
+    study["bands"] = {"table": bands, "criterion": ship_criterion(bands, agg)}
 
     with open(args.out, "w") as f:
         json.dump(study, f, indent=1)
@@ -372,6 +468,12 @@ def main():
                       "eslMinus": paired,
                       "hybridLambda": study["hybridLambda"],
                       "quantiles": study["quantiles"]}, indent=1))
+    print("bands (median held-out prediction, n = player-games):")
+    for row in bands:
+        print(f"  {row['band']:12s} {str(row['range']):14s} n={row['n']:4d} "
+              f"actual={row['actualMedian']} table={row['eslMedian']} "
+              f"curve={row['currentMedian']}")
+    print("criterion:", json.dumps(study["bands"]["criterion"]))
     print("quartiles:")
     for q in study["quartiles"]:
         print(f"  Q{q['quartile']} oppElo {q['oppEloRange']}: " +

@@ -25,52 +25,59 @@
 # positions: at E_best = 0.05 a drop to 0.03 is 0.02 of expected score, and the
 # ratio form calls it a 40% collapse of a position that was already lost.
 #
-# The table below is the calibration, fitted offline on KingBase2018 and
-# validated on players the fit never saw (docs/performance-rating.md carries the
-# corpus, the folds, and the held-out MAE/bias/RMSE of every candidate against
-# the accuracy+ACPL curve it replaces). The curve is data, not arithmetic: no
-# coefficients live in this file, only rows, so a re-fit replaces the table and
-# nothing else.
+# The table below is the calibration, fitted offline. It is the study's result
+# and is NOT the figure the report prints: the study sampled one stratum per
+# band of the review's seven-band ladder, and on player-disjoint held-out folds
+# the fitted table's median prediction does not separate the bands at the
+# review's 150 ms budget (a plateau 1860-1952 across the six populated bands,
+# adjacent gaps 25-45 Elo). The pre-registered rule therefore keeps
+# ::reviewreport::estimateElo as the display. docs/performance-rating.md carries
+# the corpus, the folds, the per-band medians and the verdict.
 #
-# Outside the fitted range the table clamps at its ends: the loss axis starts at
-# a game that gave away nothing and ends where the fitted values stop moving.
-# A clamp is not a measurement, so the module also says where the fitted range
-# is (`range`, `measured`): the report prints a number inside it and a bound
-# outside it, instead of asserting the last row's rating for a game the corpus
-# never saw.
+# The table stays in the module as the study's fitted result: a re-fit replaces
+# the rows and nothing else, and no coefficients live in this file.
+#
+# Outside the fitted range the table clamps at its ends, and a clamp is not a
+# measurement -- so the module also says where the fitted range is (`range`,
+# `measured`). Anything that prints this table must print the number with that
+# range: a reader is owed the difference between an interpolation between
+# measured rows and the last row asserted for a game the corpus never saw.
 
 namespace eval ::perfrating {
     # {expected-score loss per move, rating}: non-increasing in the loss.
     #
-    # Fitted on 500 caissabase_2022_12_24 games, both players inside the same
-    # 100-point band (900-2899), at least 40 plies, one evaluation per position
-    # with Stockfish 19 at movetime 150, MultiPV 1, 1 thread, 16 MB hash -- 1000
-    # player-games -- by isotonic regression on player-disjoint 5-fold splits,
-    # averaged over 10 repeats, rounded to the display's 25 and re-monotonised.
-    # Held out: MAE 311.3 for this statistic against 463.1 for
-    # ::reviewreport::estimateElo on the same folds. docs/performance-rating.md
+    # Fitted on 360 caissabase_2022_12_24 games, 60 from each populated band of
+    # the review's ladder (improver 800-1199 through grandmaster 2401+), both
+    # players inside the same band, at least 40 plies, one evaluation per
+    # position with Stockfish 19 at movetime 150, MultiPV 1, 1 thread, 16 MB
+    # hash -- 720 player-games -- by isotonic regression on player-disjoint
+    # 5-fold splits, averaged over 10 repeats, rounded to the display's 25 and
+    # re-monotonised. Held out: MAE 429.2 for this statistic against 454.2 for
+    # ::reviewreport::estimateElo on the same folds; ACPL alone is 417.8, so the
+    # statistic is not the best predictor on this corpus either. docs/performance-rating.md
     # carries the corpus, the folds and the table of comparisons.
     #
-    # The corpus reaches down to 900-rated games (the lowest band with data is
-    # 900-999, two games; the 1000-1099 band has 94), so the fitted range starts
-    # at its bottom row rather than at a floor inherited from a stronger
-    # population. It is still a clamp below that row, and the report says so.
+    # The beginner band (below 800) has no rated game in the database -- a PGN
+    # rating of 0 means "no rating", and the 580k 0-799 games are unrated -- so
+    # there is nothing below 800 to fit. The fitted range starts at the table's
+    # bottom row, not at a floor inherited from a stronger population, and it is
+    # still a clamp below that row.
     variable TABLE {
-        {0.0000 2500}
-        {0.0025 2500}
-        {0.0050 2425}
-        {0.0075 2425}
-        {0.0100 2300}
-        {0.0125 2300}
-        {0.0150 2300}
-        {0.0200 2200}
-        {0.0250 2150}
-        {0.0300 2150}
-        {0.0400 2050}
-        {0.0500 1700}
-        {0.0600 1700}
-        {0.0800 1475}
-        {0.1000 925}
+        {0.0000 2350}
+        {0.0025 2350}
+        {0.0050 2250}
+        {0.0075 2000}
+        {0.0100 2000}
+        {0.0125 2000}
+        {0.0150 1950}
+        {0.0200 1925}
+        {0.0250 1850}
+        {0.0300 1750}
+        {0.0400 1750}
+        {0.0500 1650}
+        {0.0600 1650}
+        {0.0800 1275}
+        {0.1000 1150}
     }
     # Displayed at the table's own resolution: a rating to the nearest 25.
     variable BIN 25
