@@ -1693,35 +1693,23 @@ translate I MergedCopyPgn {Copia i giochi come PGN}
 translate I MergedOneList {Un elenco per l'impostazione predefinita}
 # ====== TODO To be translated ======
 translate I MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate I MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate I MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate I MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate I MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate I MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate I MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate I MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate I MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate I MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate I MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate I MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate I MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
 translate I MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate I MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate I SearchSetName {View %s · %s}
 translate I DBPresetReplace {Esiste una preimpostazione con questo nome: Salva la sostituisce.}
 translate I DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
@@ -2649,6 +2637,23 @@ translate I ReviewProgressEngineWindow {Finestrini del motore %s}
 translate I ReviewProgressRapid {Annotazione rapida}
 translate I FinishGameGameChanged {il gioco è cambiato mentre era in esecuzione Finish Game; non è stato scritto nulla}
 translate I FinishGameAtEnd {Fine Il gioco inizia dalla fine della linea principale; vai prima alla fine del gioco}
+# ====== TODO To be translated ======
+translate I TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate I TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate I TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate I TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate I TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate I TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate I TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate I TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate I CQLQuery {Query CQL}
 translate I CQLQueryHint {Query CQL, ad es. cql() mate o cql(:gamenumber 1 10) K. Ctrl+Invio avvia la ricerca.}

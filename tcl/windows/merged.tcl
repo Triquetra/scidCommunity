@@ -357,6 +357,13 @@ proc ::merged::Build {key} {
     ttk::button $b.dbs -text [format [::tr MergedDatabases] 0] \
         -command [list ::merged::Membership $w]
     pack $b.dbs -side left -padx 6 -pady 4
+    if {$key ne "default"} {
+        # The tree over this set: the same position, summed over the set's own
+        # sources, and reopened from here rather than from a database.
+        ttk::button $b.tree -text [::tr TreeSourcesOpen] \
+            -command [list ::treesources::Make $key]
+        pack $b.tree -side left -padx 6 -pady 4
+    }
 
     set f [ttk::frame $w.body]
     pack $f -fill both -expand 1

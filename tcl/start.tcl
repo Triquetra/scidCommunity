@@ -1428,6 +1428,7 @@ windows/merged.tcl
 dbselect.tcl
 searchsets.tcl
 mergedlist.tcl
+windows/tree_sources.tcl
 search/search.tcl
 search/board.tcl
 search/cql_kit.tcl

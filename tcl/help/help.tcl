@@ -1144,6 +1144,11 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   closing closes the view and its window.
   </p>
   <p>
+  <b>Tree over the set</b> opens the moves played from the position on the board
+  across the set's databases, with the same columns as the
+  <a Tree>Tree window</a> and the set's filters as their source.
+  </p>
+  <p>
   The list is assembled a page at a time from each database's own sorted list,
   so a page costs the same near the end of a large database as at its start, and
   nothing is copied. The pager beside Previous and Next chooses how many games a
@@ -3192,6 +3197,31 @@ set helpText(Tree) {<h1>The Tree window</h1>
   the overall score is close to 50%.
   All these values are calculated for the database displayed in the tree, and
   therefore depend of course on the games in this database.
+  </p>
+
+  <h3><name TreeSources>The tree over a set</name></h3>
+  <p>
+  A <a MergedGameList>set's list</a> has a <b>Tree over the set</b> button. It
+  opens the tree of the position on the board over every database the set holds,
+  each read through the set's own filter there: the databases contribute the
+  games the set found in them that reached the position, and the rows are the
+  sum of what each database's own tree would show. Nothing is copied out of the
+  databases and nothing is kept from an earlier draw, so the rows follow a
+  refinement of the set and a move on the board alike.
+  </p>
+  <p>
+  The tree is rooted at the position, not at a ply. A game that starts from a
+  different position joins the tree at the move where it reaches the position on
+  the board, and a game that never reaches it is not counted at all - so games
+  with different start positions do share one tree, and there is no second tree
+  to look at. The number of plies shown is the Tree window's own setting.
+  </p>
+  <p>
+  Clicking a move plays it on the board. Double-clicking a move, or its
+  <b>Load a game with this move</b> menu entry, loads a game that played it, from
+  the database that game is in rather than from whichever database is current.
+  A refinement, a database added to or removed from the set, and a closed
+  database all redraw the tree, and the set closing takes its tree with it.
   </p>
   <p>
   Additional information is displayed if a <term>Mask</term> has been

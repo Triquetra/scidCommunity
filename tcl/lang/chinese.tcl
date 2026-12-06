@@ -2603,6 +2603,23 @@ translate M ReviewProgressEngineWindow {发动机窗 %s}
 translate M ReviewProgressRapid {快速注释}
 translate M FinishGameGameChanged {Finish Game 运行时游戏发生了变化；什么也没写}
 translate M FinishGameAtEnd {Finish Game从主线末端开始；先到游戏结束}
+# ====== TODO To be translated ======
+translate M TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate M TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate M TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate M TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate M TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate M TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate M TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate M TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate M CQLQuery {CQL 查询}
 translate M CQLQueryHint {CQL 查询，例如 cql() mate 或 cql(:gamenumber 1 10) K。Ctrl+Enter 开始搜索。}

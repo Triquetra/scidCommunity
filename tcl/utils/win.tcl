@@ -181,7 +181,9 @@ proc ::win::saveWinGeometry {w} {
 # Restore the geometry of an undocked toplevel window.
 # return true if a stored geometry was available.
 proc ::win::restoreWinGeometry {w} {
-	# A dialog's restore is scheduled, and the dialog may be gone by then.
+	# This runs from an "after" script (see manageWindow), which can outlive
+	# the window: one opened and closed again before the script fires has no
+	# geometry left to restore.
 	if {![winfo exists $w]} { return 0 }
 	# A docked window is a tab of the main window and has no place of its own.
 	lassign [::win::isDocked $w] docked_nb w

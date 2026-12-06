@@ -1680,35 +1680,23 @@ translate Q MergedCopyPgn {Копіювати ігри як PGN}
 translate Q MergedOneList {Один список замовчуванням}
 # ====== TODO To be translated ======
 translate Q MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate Q MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate Q MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate Q MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate Q MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate Q MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate Q MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate Q MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate Q MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate Q MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate Q MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate Q MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate Q MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
 translate Q MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate Q MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate Q SearchSetName {View %s · %s}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
@@ -2626,6 +2614,23 @@ translate Q ReviewProgressEngineWindow {Склопідйомники двигу�
 translate Q ReviewProgressRapid {Швидке анотування}
 translate Q FinishGameGameChanged {гра змінилася під час роботи Finish Game; нічого не писали}
 translate Q FinishGameAtEnd {Фініш Гра починається з кінця основної лінії; йти до кінця гри першим}
+# ====== TODO To be translated ======
+translate Q TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate Q TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate Q TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate Q TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate Q TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate Q TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate Q TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate Q TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate Q CQLQuery {Запит CQL}
 translate Q CQLQueryHint {Запит CQL, наприклад cql() mate або cql(:gamenumber 1 10) K. Ctrl+Enter запускає пошук.}

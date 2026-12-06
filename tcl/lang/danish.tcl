@@ -1618,35 +1618,23 @@ translate d MergedCopyPgn {Kopier spil som PGN}
 translate d MergedOneList {En liste som standard}
 # ====== TODO To be translated ======
 translate d MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate d MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate d MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate d MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate d MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate d MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate d MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate d MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate d MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate d MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate d MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate d MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate d MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
 translate d MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate d MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate d SearchSetName {View %s · %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
@@ -2567,6 +2555,23 @@ translate d ReviewProgressEngineWindow {Motorvindue %s}
 translate d ReviewProgressRapid {Hurtig kommentering}
 translate d FinishGameGameChanged {partiet blev ændret under færdigspilningen. Der blev ikke gemt noget}
 translate d FinishGameAtEnd {Gå først til hovedvariantens sidste træk for at spille partiet færdigt}
+# ====== TODO To be translated ======
+translate d TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate d TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate d TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate d TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate d TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate d TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate d TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate d TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate d CQLQuery {CQL-forespørgsel}
 translate d CQLQueryHint {CQL-forespørgsel, f.eks. cql() mate eller cql(:gamenumber 1 10) K. Søg med Ctrl+Enter.}

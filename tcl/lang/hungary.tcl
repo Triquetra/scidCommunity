@@ -2648,6 +2648,23 @@ translate H ReviewProgressEngineWindow {Motor ablakok %s}
 translate H ReviewProgressRapid {Gyors annotáció}
 translate H FinishGameGameChanged {a játék megváltozott, miközben a Finish Game futott; nem volt írva semmi}
 translate H FinishGameAtEnd {Befejezés A játék a fővonal végétől kezdődik; először menj a játék végére}
+# ====== TODO To be translated ======
+translate H TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate H TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate H TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate H TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate H TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate H TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate H TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate H TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate H CQLQuery {CQL-lekérdezés}
 translate H CQLQueryHint {CQL-lekérdezés, pl. cql() mate vagy cql(:gamenumber 1 10) K. A Ctrl+Enter keres.}

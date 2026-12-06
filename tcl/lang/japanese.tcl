@@ -1720,35 +1720,23 @@ translate A MergedCopyPgn {ゲームをPGNとしてコピーする}
 translate A MergedOneList {大丈夫で 1 つのリスト}
 # ====== TODO To be translated ======
 translate A MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate A MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate A MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate A MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate A MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate A MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate A MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate A MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate A MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate A MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate A MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate A MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate A MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
 translate A MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate A MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate A SearchSetName {View %s · %s}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
@@ -2666,6 +2654,23 @@ translate A ReviewProgressEngineWindow {エンジンの窓 %s}
 translate A ReviewProgressRapid {迅速な注釈付け}
 translate A FinishGameGameChanged {終了ゲームの実行中にゲームが変更されました。何も書かれていなかった}
 translate A FinishGameAtEnd {フィニッシュゲームはメインラインの最後尾から始まります。まずはゲームの最後まで行く}
+# ====== TODO To be translated ======
+translate A TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate A TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate A TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate A TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate A TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate A TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate A TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate A TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate A CQLQuery {CQL クエリ}
 translate A CQLQueryHint {CQL クエリ（例: cql() mate、cql(:gamenumber 1 10) K）。Ctrl+Enter で検索します。}

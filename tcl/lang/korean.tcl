@@ -2667,6 +2667,23 @@ translate k ReviewProgressEngineWindow {엔진 창 %s}
 translate k ReviewProgressRapid {신속한 주석 달기}
 translate k FinishGameGameChanged {Finish Game이 실행되는 동안 게임이 변경되었습니다. 아무것도 쓰여있지 않았어}
 translate k FinishGameAtEnd {마무리 게임은 메인 라인 끝에서 시작됩니다. 먼저 게임 끝으로 가세요}
+# ====== TODO To be translated ======
+translate k TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate k TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate k TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate k TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate k TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate k TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate k TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate k TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate k CQLQuery {CQL 쿼리}
 translate k CQLQueryHint {CQL 쿼리(예: cql() mate, cql(:gamenumber 1 10) K). Ctrl+Enter로 검색합니다.}

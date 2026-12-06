@@ -2666,6 +2666,23 @@ translate g ReviewProgressEngineWindow {Стъкла на двигателя %s}
 translate g ReviewProgressRapid {Бързо анотиране}
 translate g FinishGameGameChanged {играта се промени, докато завърши играта; нищо не беше написано}
 translate g FinishGameAtEnd {Играта Finish започва от края на основната линия; първо отидете до края на играта}
+# ====== TODO To be translated ======
+translate g TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate g TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate g TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate g TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate g TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate g TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate g TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate g TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate g CQLQuery {Заявка CQL}
 translate g CQLQueryHint {Заявка CQL, напр. cql() mate или cql(:gamenumber 1 10) K. Ctrl+Enter търси.}

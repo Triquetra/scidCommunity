@@ -1679,35 +1679,23 @@ translate h MergedCopyPgn {गेम्स को पिज्जाएन क�
 translate h MergedOneList {उद्धरण रूप से एक सूची}
 # ====== TODO To be translated ======
 translate h MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate h MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate h MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate h MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate h MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate h MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate h MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate h MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate h MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate h MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate h MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate h MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate h MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
 translate h MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate h MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate h SearchSetName {View %s · %s}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
@@ -2625,6 +2613,23 @@ translate h ReviewProgressEngineWindow {इंजन खिड़कियाँ
 translate h ReviewProgressRapid {त्वरित व्याख्या}
 translate h FinishGameGameChanged {फ़िनिश गेम चलने के दौरान गेम बदल गया; कुछ भी नहीं लिखा गया}
 translate h FinishGameAtEnd {फ़िनिश गेम मुख्य पंक्ति के अंत से शुरू होता है; सबसे पहले खेल के अंत तक जाएँ}
+# ====== TODO To be translated ======
+translate h TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate h TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate h TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate h TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate h TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate h TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate h TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate h TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate h CQLQuery {CQL क्वेरी}
 translate h CQLQueryHint {CQL क्वेरी, जैसे cql() mate या cql(:gamenumber 1 10) K। Ctrl+Enter खोजता है।}

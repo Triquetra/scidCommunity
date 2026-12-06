@@ -368,6 +368,12 @@ proc ::updateTreeFilter {{base ""}} {
         }
     }
     unset ::treeFilterUpdating_
+    # A tree over a set is a tree of the position on the board too, and it
+    # reads its sources through filters of its own: it is told the position
+    # moved here, after the databases' own tree filters are done.
+    if {[llength [info commands ::treesources::BoardChanged]]} {
+        ::treesources::BoardChanged
+    }
 }
 
 proc ::cancelUpdateTreeFilter {progressbar} {

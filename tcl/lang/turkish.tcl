@@ -2629,6 +2629,23 @@ translate T ReviewProgressEngineWindow {Motor camları %s}
 translate T ReviewProgressRapid {Hızlı açıklama ekleme}
 translate T FinishGameGameChanged {Oyunu Bitir çalışırken oyun değişti; hiçbir şey yazılmadı}
 translate T FinishGameAtEnd {Bitiş Oyunu ana çizginin sonundan başlar; ilk önce oyunun sonuna git}
+# ====== TODO To be translated ======
+translate T TreeSourcesOpen {Tree over the view}
+# ====== TODO To be translated ======
+translate T TreeSourcesTitle {Tree over the view}
+# ====== TODO To be translated ======
+translate T TreeSourcesHint {Click a move to play it; double-click to load a game that played it}
+# ====== TODO To be translated ======
+translate T TreeSourcesReached {%s of %s games in the view reached this position}
+# ====== TODO To be translated ======
+translate T TreeSourcesNone {No game in the view reached this position}
+# ====== TODO To be translated ======
+translate T TreeSourcesLoad {Load a game with this move}
+# ====== TODO To be translated ======
+translate T TreeSourcesNoGame {No game in the view played this move}
+# ====== TODO To be translated ======
+translate T TreeSourcesBusy {Reading the view's databases...}
+
 # CQL search:
 translate T CQLQuery {CQL sorgusu}
 translate T CQLQueryHint {CQL sorgusu, ör. cql() mate veya cql(:gamenumber 1 10) K. Ctrl+Enter arar.}
