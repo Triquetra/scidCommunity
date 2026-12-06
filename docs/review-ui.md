@@ -682,11 +682,14 @@ player.
 It is the accuracy+ACPL estimate (`estimateElo`), and the recalibration study is
 why. The table in `tcl/tools/perf_rating.tcl` — expected-score loss per move,
 rows only, no coefficients — was refitted on a corpus sampled from each of the
-seven level bands. On player-disjoint held-out folds its average error is better
-than the curve's, but its median prediction does not separate the bands at the
-review's 150 ms budget: a club game and an advanced-club game read the same
-plateau in the middle of the scale, so the words beside it would name one level
-for two populations. That is the defect this figure exists to avoid, and the
+seven level bands, and two fits were then measured against a pre-registered rule
+on player-disjoint held-out folds. The single-statistic fit beats the curve's
+average error but reads a plateau across the middle of the scale; the per-rung
+fit of the best composite gets four of the five adjacent steps right and inverts
+the fifth (advanced club player above expert), and its average error is worse
+than a constant's. Either way a club game and an advanced-club game read the same
+or wrongly ordered level, so the words beside the number would name one level for
+two populations. That is the defect this figure exists to avoid, and the
 pre-registered rule (docs/performance-rating.md) therefore keeps the curve as the
 display. The table, its measured range and its floor machinery stay in the
 module as the study's result; nothing in the report reads them.
