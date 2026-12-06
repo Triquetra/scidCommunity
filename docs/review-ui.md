@@ -699,15 +699,20 @@ one line per side, and it is the **same estimate the coach's level band reads**:
 review that printed ≈2400 beside "club player" was reading two numbers for one
 player.
 
-It is the accuracy+ACPL estimate (`estimateElo`) for now. The calibrated table
-in `tcl/tools/perf_rating.tcl` — expected-score loss per move, rows only, no
-coefficients — is the study's result and is not what a reader is shown: its
-corpus is 500 games with **both players rated 2001–2855**, so it has no measured
-row below about 2100, and a club-level game extrapolates to that floor. Printing
-it produced `≈2475` for a 1887 player in a game whose own level band said
-"club player" for the other side. Recalibrating the table (a corpus that reaches
-club level, or an honest tail instead of a clamp) is its own piece of work; until
-it lands, the table answers nothing the header prints.
+It is the accuracy+ACPL estimate (`estimateElo`), and the recalibration study is
+why. The table in `tcl/tools/perf_rating.tcl` — expected-score loss per move,
+rows only, no coefficients — was refitted on a corpus sampled from each of the
+seven level bands, and two fits were then measured against a pre-registered rule
+on player-disjoint held-out folds. The single-statistic fit beats the curve's
+average error but reads a plateau across the middle of the scale; the per-rung
+fit of the best composite gets four of the five adjacent steps right and inverts
+the fifth (advanced club player above expert), and its average error is worse
+than a constant's. Either way a club game and an advanced-club game read the same
+or wrongly ordered level, so the words beside the number would name one level for
+two populations. That is the defect this figure exists to avoid, and the
+pre-registered rule (docs/performance-rating.md) therefore keeps the curve as the
+display. The table, its measured range and its floor machinery stay in the
+module as the study's result; nothing in the report reads them.
 
 ```
   White performance rating (from this game): ≈2048

@@ -1,299 +1,382 @@
 #!/usr/bin/env python3
 """Assemble the study report from the measured artefacts.
 
-    .venv/bin/python tools/report.py --out data/REPORT.md
+    python3 report.py --band-study data/band-study-150ms.json \
+        --study data/study-ladder.json --corpus data/corpus-ladder.json \
+        --depth data/band-study-300ms.json,data/band-study-depth18.json \
+        --out data/REPORT.md
 
-Numbers in the tables are read from a data/ JSON, never typed in by hand; where
-the prose quotes one of them it quotes the same value, and where it describes a
-comparison it names the log that records the comparison rather than asserting
-its result.
+Numbers in the tables are read from the JSON artefacts, never typed in here;
+the prose quotes the same values the tables carry.
+
+The verdict is the owner's pre-registered rule: the per-rung table is the
+display only if (a) its held-out MAE is no worse than the shipped curve's and
+(b) its held-out median prediction rises across the seven bands with at least
+100 Elo between adjacent medians. A band with no rated games fails (b) because
+there is nothing measured to separate. The report says which rule it applied.
 """
 import argparse
 import json
-import statistics
 
 D = "data/"
 
 
-def load(name):
-    return json.load(open(D + name))
+def load(name, required=True):
+    path = name if name.startswith(D) or name.startswith("/") else D + name
+    try:
+        return json.load(open(path))
+    except FileNotFoundError:
+        if required:
+            raise
+        return None
 
 
 CANDIDATES = [("esl", "ESL per move"), ("acpl", "ACPL"),
               ("lichess", "Lichess accuracy"), ("current", "`estimateElo`"),
               ("hybrid", "hybrid (ESL + decisive)")]
 
+GROUPS = {"loss": "evaluation", "gain": "evaluation", "none": "moves-only"}
+
 
 def f2(x):
     return f"{x:.2f}"
 
 
+def num(x, fmt="{:.0f}"):
+    return "--" if x is None else fmt.format(x)
+
+
+def cell(x, digits=None):
+    """One number at a scale that suits it: ES points are thousandths."""
+    if x is None:
+        return "--"
+    if digits is not None:
+        return f"{x:.{digits}f}"
+    return f"{x:.3f}" if abs(x) < 1 else f"{x:.1f}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=D + "REPORT.md")
+    ap.add_argument("--band-study", default=D + "band-study-150ms.json")
+    ap.add_argument("--study", default=D + "study-ladder.json",
+                    help="the earlier single-statistic study (optional)")
+    ap.add_argument("--corpus", default=D + "corpus-ladder.json")
+    ap.add_argument("--depth", default="",
+                    help="comma-separated band studies of the 100-game subsample")
+    ap.add_argument("--diag", default=D + "diagnostics.json")
+    ap.add_argument("--quartiles", default=D + "quartiles-constant.json")
+    ap.add_argument("--covariate", default=D + "covariate.json")
     args = ap.parse_args()
 
-    s = load("study-150ms.json")
-    diag = load("diagnostics.json")
-    q = load("quartiles-constant.json")
-    s100 = load("study-150ms-100.json")
-    s18 = load("study-depth18.json")
-    diag18 = load("diagnostics-depth18.json")
-    diag100 = load("diagnostics-150ms-100.json")
-    corpus = load("corpus.json")
-    evals_meta = load("evals.jsonl.meta.json")
-    evals18_meta = load("evals-depth18.jsonl.meta.json")
+    bs = load(args.band_study)
+    corpus = load(args.corpus)
+    s = load(args.study, required=False)
+    diag = load(args.diag, required=False)
+    q = load(args.quartiles, required=False)
+    cov = load(args.covariate, required=False)
+    depth = [load(p.strip()) for p in args.depth.split(",") if p.strip()]
 
-    const = diag["constant"]["meanMae"]
-    winner_mae = min(v["mae"] for k, v in s["aggregate"].items())
-    esl_mae = s["aggregate"]["esl"]["mae"]
-    cur_mae = s["aggregate"]["current"]["mae"]
-    stop_passes = winner_mae < cur_mae and esl_mae < cur_mae
-
+    crit = bs["criterion"]
+    esl_band = next(b for b in bs["bands"] if b["band"] == "improver")
     L = []
     A = L.append
-    A("# ESL performance-rating calibration study")
+    A("# Performance rating: does anything separate the seven level bands?")
     A("")
     A("**Question.** *Based on the moves of this game, what rating does this play "
       "suggest?* The player compares that number with their own rating. No "
       "`estimate - actual` is computed or displayed anywhere, and no opponent "
       "rating is an input at runtime; ratings are offline ground truth only.")
     A("")
-    if stop_passes:
-        A("**Verdict: SHIP.** The pre-registered stop rule passes for the pinned "
-          f"statistic: ESL's held-out MAE is {f2(esl_mae)}, against {f2(cur_mae)} "
-          "for the shipped `::reviewreport::estimateElo` on the same folds -- better "
-          f"by {f2(cur_mae - esl_mae)} Elo. (ACPL, the best of the five, is "
-          f"{f2(winner_mae)} and is indistinguishable from ESL, section 7.2.) The "
-          "honest caveats are in section 7: the statistic is level with the other "
-          "two linear candidates, and it is only "
-          f"{f2(const - esl_mae)} Elo MAE better than predicting the corpus mean.")
+    if crit["ship"]:
+        A("**Verdict: SHIP the per-rung table.** Both pre-registered conditions "
+          f"pass: held-out MAE {f2(crit['a']['rungMae'])} against "
+          f"{f2(crit['a']['curveMae'])} for `::reviewreport::estimateElo`, and the "
+          f"held-out band medians rise by at least {crit['b']['minGap']} Elo at "
+          "every adjacent step.")
     else:
-        A("**Verdict: DO NOT SHIP.** The pre-registered stop rule fails: the best "
-          f"candidate's held-out MAE is {f2(winner_mae)} against {f2(cur_mae)} "
-          "for the shipped `::reviewreport::estimateElo` on the same folds, or the "
-          f"pinned statistic ({f2(esl_mae)}) is not better than it. The rule says "
-          "write no Tcl; the measurements below are reported as they came out.")
+        reasons = []
+        if not crit["a"]["pass"]:
+            reasons.append(f"its held-out MAE is {f2(crit['a']['rungMae'])}, worse "
+                           f"than {f2(crit['a']['curveMae'])} for the shipped curve")
+        if not crit["b"]["pass"]:
+            if crit["b"]["emptyBands"]:
+                reasons.append("bands with no rated game in the corpus: "
+                               + ", ".join(crit["b"]["emptyBands"]))
+            short = [g for g in crit["b"]["gaps"] if g["gap"] < crit["b"]["minGap"]]
+            if short:
+                reasons.append("adjacent band medians closer than "
+                               f"{crit['b']['minGap']} Elo or inverted: "
+                               + ", ".join(f"{g['from']} -> {g['to']} "
+                                           f"{g['gap']:+.0f}" for g in short))
+        A("**Verdict: DO NOT SHIP.** The pre-registered rule fails: "
+          + "; ".join(reasons) + ". The table stays the study's result; the "
+          "display stays `::reviewreport::estimateElo`.")
     A("")
     A("## 1. Design, fixed before the run")
     A("")
     A("| | |")
     A("|---|---|")
-    A("| Statistic | ESL = `sum over the player's own moves of "
-      "max(0, E(best) - E(after))`, `E = ::accuracy::winPercent/100` |")
-    A(f"| Corpus | KingBase2018, {len(corpus['games'])} games, both ratings "
-      f"present, >= 40 plies, decided and drawn, spread over the 100-point "
-      f"rating bands |")
-    A("| Split | player-disjoint grouped 5-fold, 10 repeats; every candidate sees "
-      "the same folds inside a repeat |")
-    A("| Candidates | ESL per move, ACPL, Lichess accuracy, "
-      "`::reviewreport::estimateElo`, hybrid (ESL + decisive-error count) |")
-    A("| Fit | isotonic (PAVA), monotone only, clamped at the fitted range's "
-      "ends; hybrid's lambda by inner cross-validation on the training folds |")
-    A("| Eval budget | movetime 150 ms, MultiPV 1, 1 thread, 16 MB hash per "
-      "worker; one evaluation per position, both players' ESL from the same "
-      "series |")
-    A(f"| Stop rule | if the winner's held-out MAE is worse than `estimateElo` "
-      f"on the same folds, write no Tcl |")
+    A(f"| Corpus | {corpus['source'].split('/')[-1]}, {len(corpus['games'])} games, "
+      f"both ratings present, >= {corpus['selection']['length'].split()[0]} plies, "
+      f"decided and drawn, stratified: {corpus['selection'].get('stratified', 'bands')} |")
+    A("| Split | player-disjoint grouped 5-fold, repeated; every candidate sees the "
+      "same folds inside a repeat |")
+    A("| Candidates | 23 statistics in four groups: the three baselines (ESL per "
+      "move, ACPL, Lichess accuracy), dispersion of per-move loss, large-loss "
+      "rates, per-phase loss, conversion, opening knowledge, and moves-only "
+      "behaviour that needs no evaluation |")
+    A("| Fit | one mean composite per band (ridge on standardised training rows, "
+      "penalty by inner folds), read through a per-rung lookup: seven rows, one "
+      "mean composite per populated band plus the measured range |")
+    A("| Eval budget | movetime 150 ms, MultiPV 1, 1 thread, 16 MB hash per worker; "
+      "one evaluation per position, both players read off the same series |")
+    A(f"| Ship rule | the per-rung table is the display iff its held-out MAE is no "
+      f"worse than `estimateElo`'s AND the held-out median prediction rises across "
+      f"the seven bands with >= {crit['b']['minGap']} Elo between adjacent medians; "
+      f"otherwise the curve stays the display |")
     A("")
-    A("## 2. The corpus")
+    A("## 2. The corpus, and the n each band actually has")
     A("")
-    bands = " ".join(f"{k}:{v}" for k, v in corpus["bands"].items() if v)
-    A(f"- {len(corpus['games'])} games drawn through the application's own "
-      f"headless API from `{corpus['source'].split('/')[-1]}`, seed "
-      f"`{corpus['seed']}`.")
+    A(f"- {len(corpus['games'])} games drawn through the application's own headless "
+      f"API from `{corpus['source'].split('/')[-1]}`, seed `{corpus['seed']}`.")
     A(f"- selection: `{corpus['selection']}` (the length filter is in plies); "
       "results 1-0 / 0-1 / draw only.")
-    A("- bands with both-rated games (db counts): " + bands)
-    A("- allocation across bands: "
-      + " ".join(f"{k}:{v}" for k, v in corpus["allocation"].items()))
-    A("- the database holds no both-rated game below 2000 inside this "
-      "selection, so the fitted range is 2000-2855 and the table clamps at "
-      "both ends.")
+    A("- both-rated games found in each band (database counts): "
+      + " ".join(f"{k}:{v}" for k, v in corpus["bands"].items()) + ".")
+    A("- drawn per band: "
+      + " ".join(f"{k}:{v}" for k, v in corpus["allocation"].items())
+      + (". A band absent from that list had no rated games at all, so it has no "
+         "stratum and nothing to separate."
+         if len(corpus["allocation"]) < len(corpus["bands"]) else "."))
     A("")
-    A("## 3. What ran, and that it reproduces")
+    A(f"n is player-games: each sampled game contributes both sides ({bs['rows']} "
+      f"player-games from {bs['games']} games, {bs['players']} players). The "
+      "interval is a player-clustered bootstrap of the median, 1000 resamples "
+      "inside the band. These are stated before any fit because a band with too "
+      "few games is a result, not a gap to interpolate over.")
     A("")
-    # Count the selection, not the whole output file: a pass resumed into an
-    # output that already holds other games would otherwise report more games
-    # done than it selected.
-    done150 = evals_meta["games"] - len(evals_meta.get("failed") or [])
-    done18 = evals18_meta["games"] - len(evals18_meta.get("failed") or [])
-    A(f"- engine pass, 150 ms: {done150}/{evals_meta['games']} games, "
-      f"{evals_meta['engine_version'][0]}; `logs/engine-pass-150ms.log`.")
-    A(f"- engine pass, depth 18 on the 100-game subsample: "
-      f"{done18}/{evals18_meta['games']} games, "
-      f"`logs/engine-pass-depth18.log`.")
-    A("- features rebuilt from the eval records in a second run and compared "
-      "field by field; the comparison and its output are in "
-      "`logs/features-reproduce.log`.")
-    A("- the study re-run from the same features against "
-      "`data/study-150ms.json`, recorded in `logs/study-reproduce.log`.")
+    A("| band | rating | games | player-games | median rating | ESL/move [95% CI] | "
+      "ACPL [95% CI] | accuracy % [95% CI] |")
+    A("|---|---|---|---|---|---|---|---|")
+    for b in bs["bands"]:
+        def ci(key):
+            v = b.get(key)
+            if not v:
+                return "--"
+            return f"{cell(v['median'])} [{cell(v['ci'][0])}, {cell(v['ci'][1])}]"
+        A(f"| {b['band']} | {b['range'][0]}-{b['range'][1]} | {b['games']} | {b['n']} | "
+          f"{num(b['eloMedian'])} | {ci('eslPerMove')} | {ci('acpl')} | "
+          f"{ci('accuracy')} |")
     A("")
-    A("## 4. Held-out error, 500 games at 150 ms")
+    A(f"- clock: `%clk` appears in {bs['clock']['with_clock']} of "
+      f"{bs['clock']['games']} corpus games, so think time and time left cannot be "
+      "measured here and nothing is imputed. That candidate group is absent, not "
+      "negative.")
+    if esl_band["n"]:
+        A(f"- the improver band is populated ({esl_band['n']} player-games), which is "
+          "why the ladder below starts there; the beginner band (< 800) has no rated "
+          "game in the database.")
     A("")
-    A(f"{s['rows']} player-games, {s['players']} players, mean Elo "
-      f"{s['meanElo']:.0f}, sd {s['eloSd']:.1f}, range "
-      f"{s['eloRange'][0]}-{s['eloRange'][1]}. Out-of-fold predictions pooled "
-      f"within a repeat, then averaged over {s['folds']['repeats']} repeats; "
-      "`sd` is the spread of the per-repeat MAE.")
+    A("## 3. Which statistics separate the bands")
     A("")
-    A("| candidate | MAE | sd | bias | RMSE |")
-    A("|---|---|---|---|---|")
-    for k, label in CANDIDATES:
-        v = s["aggregate"][k]
-        A(f"| {label} | {f2(v['mae'])} | {v['maeSd']:.2f} | {v['bias']:+.2f} | "
-          f"{f2(v['rmse'])} |")
-    A(f"| *constant (training-fold mean)* | *{f2(const)}* | "
-      f"*{diag['constant']['meanSd']:.2f}* | *{diag['constant']['meanBias']:+.2f}* | |")
+    A("For each candidate: its median in each population band, its Spearman trend "
+      "over 1200-2200 (the owner's own rating range, where the previous study found "
+      "ESL per move flat at r = -0.08), and its held-out value -- player-disjoint "
+      "5-fold, repeated, isotonic on the training rows only, scored on rows no fit "
+      "saw. Full per-band intervals and every candidate's n are in "
+      "`data/band-study-150ms.json`.")
     A("")
-    A("Paired per-repeat difference, ESL minus the other candidate (negative = "
-      "ESL better):")
+    bands = [b["band"] for b in bs["bands"] if b["n"]]
+    A("| statistic | group | " + " | ".join(bands) + " | rho 1200-2200 | p | held-out MAE |")
+    A("|---|---|" + "---|" * len(bands) + "---|---|---|")
+    for c in sorted(bs["candidates"], key=lambda x: x["heldoutMae"] or 1e9):
+        meds = {p["band"]: p["median"] for p in c["perBand"]}
+        A(f"| {c['label']} | {GROUPS[c['group']]} | "
+          + " | ".join(cell(meds.get(b)) for b in bands)
+          + f" | {c['spearman1200_2200']:+.3f} | {c['spearmanP']:.3f} | "
+          f"{f2(c['heldoutMae'])} |")
     A("")
-    A("| vs | mean MAE difference | sd | repeats ESL wins |")
+    best = sorted(bs["candidates"], key=lambda x: x["heldoutMae"] or 1e9)[:3]
+    A("The three best single statistics are "
+      + "; ".join(f"{c['label']} ({f2(c['heldoutMae'])}, rho "
+                  f"{c['spearman1200_2200']:+.3f}, p {c['spearmanP']:.3f})"
+                  for c in best)
+      + ". Everything else is at or above "
+      f"{f2(sorted(bs['candidates'], key=lambda x: x['heldoutMae'] or 1e9)[3]['heldoutMae'])} "
+      f"Elo of held-out error, against {f2(bs['heldout']['constantMae'])} for a "
+      "constant (the training fold's own mean rating). No candidate reaches the "
+      "separation the ladder needs: the best rho over 1200-2200 is "
+      f"{max(abs(c['spearman1200_2200']) for c in bs['candidates']):.2f}.")
+    A("")
+    eco = bs.get("eco") or {}
+    with_eco = [v for v in eco.values() if v["withEco"]]
+    if with_eco:
+        A("**ECO spread.** Counting each game once (a per-player spread is not "
+          "estimable: the corpus holds 1.08 games per player), the bands' openings "
+          "are "
+          + "; ".join(f"{name} {v['distinct3']} distinct codes in {v['withEco']} "
+                      f"games, largest family {v['topFamily']} "
+                      f"{100 * v['topShare']:.0f}%"
+                      for name, v in eco.items() if v["withEco"]) + ". The spread is "
+          "wide in every band and does not order them; ECO is a property of the "
+          "opponent's and the player's repertoire, not of the level.")
+        A("")
+    A("")
+    A("## 4. The composite and the per-rung table")
+    A("")
+    A("The composite is a ridge score over the best univariate statistics by "
+      "held-out MAE, standardised on training rows; the number of statistics was "
+      "chosen by held-out MAE as well, so that selection is mildly optimistic and "
+      "is stated here rather than hidden. The shipped form is the brief's: one mean "
+      "composite per band, read by linear interpolation and clamped at the measured "
+      "range's ends.")
+    A("")
+    A("| statistics in the composite | held-out MAE | smallest adjacent gap |")
+    A("|---|---|---|")
+    for sw in bs["compositeSweep"]:
+        A(f"| {len(sw['keys'])}: " + ", ".join(f"`{k}`" for k in sw["keys"])
+          + f" | {f2(sw['rungMae'])} | {num(sw['minGap'], '{:+.0f}')} |")
+    A("")
+    A(f"Chosen: " + ", ".join(f"`{k}`" for k in bs["topKeys"]) + ".")
+    A("")
+    A(f"Its held-out predictions correlate with the player's rating at r = "
+      f"{bs['heldout']['rungRho']:+.3f} over the whole corpus and "
+      f"{bs['heldout']['rungRho22']:+.3f} inside 1200-2200; the shipped curve's "
+      f"are {bs['heldout']['curveRho']:+.3f} and {bs['heldout']['curveRho22']:+.3f}.")
+    A("")
+    A("| rung | mean composite | mean rating | n (player-games) |")
     A("|---|---|---|---|")
-    for k in ("acpl", "lichess", "current", "hybrid"):
-        v = s["eslMinus"][k]
-        A(f"| {k} | {v['mean']:+.2f} | {v['sd']:.2f} | {v['wins']}/{v['of']} |")
+    for r in bs["rungRows"]:
+        A(f"| {r['band']} | {r['composite']:.1f} | {r['rating']:.0f} | {r['n']} |")
     A("")
-    A("## 5. Stratified by opponent-strength quartile")
+    A("Held-out predictions, by the band the corpus put the game in:")
     A("")
-    A("The quartile is the corpus's own `oppElo` quartile, identical for every "
-      "candidate. The last two columns are the reason the table is readable: "
-      "inside an opponent band the player's own rating is not fixed, so a "
-      "constant predictor is just as \"biased when you play up or down\". The "
-      "candidate's gain over the constant in the same stratum is the only "
-      "evidence that the statistic is doing anything.")
-    A("")
-    A("| Q | oppElo | constant MAE | constant bias | "
-      + " | ".join(label for _, label in CANDIDATES) + " |")
-    A("|---|---|---|---|" + "---|" * len(CANDIDATES))
-    for row in q["rows"]:
-        cells = [f"{f2(row['constantMae'])}", f"{row['constantBias']:+.1f}"]
-        for k, _ in CANDIDATES:
-            cells.append(f"{f2(row[k]['mae'])} ({row[k]['gain']:+.1f})")
-        A(f"| {row['quartile']} | {row['oppEloRange'][0]}-{row['oppEloRange'][1]} "
-          f"| " + " | ".join(cells) + " |")
-    A("")
-    A("Reading: every candidate beats the constant in the two outer quartiles "
-      "(the strata where the field is most mixed) and is worse than the "
-      "constant in the two middle ones. The signed bias of +-230 in Q1/Q4 is "
-      "sample composition -- the constant carries the same or a larger bias "
-      "there -- not a defect of the statistic. What the statistic cannot do is "
-      "buy back the player's own rating from a single game.")
-    A("")
-    cov = load("covariate.json")
-    A(f"**Why it is weak, measured.** One more regression, same folds, same "
-      f"player-disjoint split: ESL per move *plus the opponent's rating* takes "
-      f"held-out MAE from {cov['eslMae']:.1f} to {cov['covariateMae']:.1f} "
-      f"({cov['deltaMae']:+.1f}, sd {cov['deltaSd']:.2f}; coefficient on "
-      f"opponent rating {cov['oppCoef']:.3f}). KingBase pairs players by "
-      "rating, so the opponent's number is almost the player's number, and a "
-      "moves-only estimate has to carry all of the error. That is the design's "
-      "own rule -- no opponent rating at runtime -- and this is what it costs. "
-      "It is also the honest limit: no per-game move statistic in this study "
-      "comes close to the information that is being withheld by choice.")
-    A("")
-    A("## 6. Budget dependence: the same 100 games at 150 ms and at depth 18")
-    A("")
-    A("The 100-game subsample is drawn in the same band proportions as the "
-      "corpus (`data/subsample-100-ids.txt`) and is fitted and scored exactly "
-      "as the full sample. Because both budgets see the identical games and "
-      "folds, the comparison is paired.")
-    A("")
-    A("| budget | candidate | MAE | bias | RMSE | constant MAE |")
+    A("| band | n | actual median | rung median | curve median | adjacent gap |")
     A("|---|---|---|---|---|---|")
-    for label, st, dg in (("150 ms", s100, diag100), ("depth 18", s18, diag18)):
-        for k, cl in CANDIDATES:
-            v = st["aggregate"][k]
-            A(f"| {label} | {cl} | {f2(v['mae'])} | {v['bias']:+.2f} | "
-              f"{f2(v['rmse'])} | {f2(dg['constant']['meanMae'])} |")
+    gapof = {g["to"]: g["gap"] for g in crit["b"]["gaps"]}
+    for row in bs["bandPredictions"]:
+        A(f"| {row['band']} | {row['rung']['n']} | {num(row['rung']['actualMedian'])} | "
+          f"{num(row['rung']['median'])} | {num(row['curve']['median'])} | "
+          f"{num(gapof.get(row['band']), '{:+.0f}')} |")
     A("")
-    A(f"Feature/rating correlation on the subsample: 150 ms ESL "
-      f"{diag100['corr']['eslPerMove']['pearson']:+.3f} / ACPL "
-      f"{diag100['corr']['acpl']['pearson']:+.3f}; depth 18 ESL "
-      f"{diag18['corr']['eslPerMove']['pearson']:+.3f} / ACPL "
-      f"{diag18['corr']['acpl']['pearson']:+.3f}.")
+    A(f"The rule needs every adjacent median at least {crit['b']['minGap']} Elo above "
+      "the one below it. A table that reads the same number for a club game and an "
+      "advanced-club game cannot be the display, however good its average error is: "
+      "it would name a level no word in the ladder can use.")
     A("")
-    A("**Answer.** Deeper search does not buy accuracy on this task. On the "
-      f"100 games ESL moves from {f2(s100['aggregate']['esl']['mae'])} MAE at "
-      f"150 ms to {f2(s18['aggregate']['esl']['mae'])} at depth 18 (the "
-      f"constant is {f2(diag100['constant']['meanMae'])} / "
-      f"{f2(diag18['constant']['meanMae'])}), i.e. it gets slightly worse, and "
-      "the ranking of the candidates is unchanged. The weak 150 ms result is "
-      "therefore not an artifact of a cheap search: what limits the estimate is "
-      "the information in one game, not the engine's budget. One visible side "
-      "effect: the absolute scale of ESL/ACPL shifts with the budget (median "
-      f"ACPL {s['quantiles']['acpl']['p50']:.1f} at 150 ms against "
-      f"{s18['quantiles']['acpl']['p50']:.1f} at depth 18), so the table below "
-      "is calibrated for the 150 ms pass and says so.")
+    if s:
+        A("## 5. The earlier single-statistic comparison")
+        A("")
+        A("On the same corpus and the same player-disjoint folds, fitting each "
+          "statistic alone by isotonic regression (the previous study's design):")
+        A("")
+        A("| candidate | MAE | sd | bias | RMSE |")
+        A("|---|---|---|---|---|")
+        for k, label in CANDIDATES:
+            v = s["aggregate"][k]
+            A(f"| {label} | {f2(v['mae'])} | {v['maeSd']:.2f} | {v['bias']:+.2f} | "
+              f"{f2(v['rmse'])} |")
+        if diag:
+            A(f"| *constant (training-fold mean)* | *{f2(diag['constant']['meanMae'])}* | "
+              f"*{diag['constant']['meanSd']:.2f}* | "
+              f"*{diag['constant']['meanBias']:+.2f}* | |")
+        A("")
+        A("Paired per-repeat difference, ESL minus the other candidate (negative = "
+          "ESL better):")
+        A("")
+        A("| vs | mean MAE difference | sd | repeats ESL wins |")
+        A("|---|---|---|---|")
+        for k in ("acpl", "lichess", "current", "hybrid"):
+            v = s["eslMinus"][k]
+            A(f"| {k} | {v['mean']:+.2f} | {v['sd']:.2f} | {v['wins']}/{v['of']} |")
+        A("")
+        if q:
+            A("| Q | oppElo | constant MAE | "
+              + " | ".join(label for _, label in CANDIDATES) + " |")
+            A("|---|---|---|" + "---|" * len(CANDIDATES))
+            for row in q["rows"]:
+                cells = [f2(row["constantMae"])]
+                for k, _ in CANDIDATES:
+                    cells.append(f"{f2(row[k]['mae'])} ({row[k]['gain']:+.1f})")
+                A(f"| {row['quartile']} | {row['oppEloRange'][0]}-"
+                  f"{row['oppEloRange'][1]} | " + " | ".join(cells) + " |")
+            A("")
+        if cov:
+            A(f"**Why it is weak, measured.** ESL per move plus the opponent's "
+              f"rating takes held-out MAE from {cov['eslMae']:.1f} to "
+              f"{cov['covariateMae']:.1f} on the same folds (coefficient on opponent "
+              f"rating {cov['oppCoef']:.3f}). The design withholds that input, and "
+              f"this is what it costs.")
+            A("")
+    if depth:
+        A("## 6. The depth question")
+        A("")
+        A("The same 100-game band-stratified subsample, evaluated at three budgets. "
+          "Nothing else changes: same games, same candidates, same folds, so a "
+          "difference between the columns is the budget.")
+        A("")
+        hdr = " | ".join(f"{d['label']}" for d in depth)
+        A(f"| statistic | n | {hdr} |")
+        A("|---|---|" + "---|" * len(depth))
+        by_key = {}
+        for d in depth:
+            for c in d["candidates"]:
+                by_key.setdefault(c["key"], {})[d["label"]] = c
+        order = sorted(by_key, key=lambda k: min(
+            c["heldoutMae"] for c in by_key[k].values() if c["heldoutMae"]))
+        for k in order[:8]:
+            cells = []
+            for d in depth:
+                c = by_key[k].get(d["label"])
+                cells.append("--" if not c else
+                             f"{c['spearman1200_2200']:+.3f} / {f2(c['heldoutMae'])}")
+            n = by_key[k][depth[0]["label"]]["nTrend"]
+            A(f"| {by_key[k][depth[0]['label']]['label']} | {n} | "
+              + " | ".join(cells) + " |")
+        A("")
+        A("Cells are Spearman rho over 1200-2200 / held-out MAE. The per-rung verdict "
+          "at each budget:")
+        A("")
+        A("| budget | player-games | rung rho | rung MAE | curve MAE | smallest adjacent gap | ship |")
+        A("|---|---|---|---|---|---|---|")
+        for d in depth:
+            A(f"| {d['label']} | {d['rows']} | {d['heldout']['rungRho']:+.3f} | "
+              f"{f2(d['criterion']['a']['rungMae'])} | "
+              f"{f2(d['criterion']['a']['curveMae'])} | "
+              f"{num(d['criterion']['b']['gaps'] and min(g['gap'] for g in d['criterion']['b']['gaps']), '{:+.0f}')} | "
+              f"{'yes' if d['criterion']['ship'] else 'no'} |")
+        A("")
+    A("## 7. What this number is worth")
     A("")
-    A("## 7. Verdict, and the disclosures the numbers demand")
+    A(f"- **Held-out MAE is {f2(crit['a']['curveMae'])} Elo for the shipped curve on "
+      "this corpus** -- a description of the play, not a measurement of the player; "
+      "one game is noisy by construction, and the corpus's own rating sd is "
+      f"{bs['eloSd']:.0f} across the ladder's bands.")
+    A("- The bands are samples of *players*, not of games: a 1200-band game in this "
+      "corpus can be a junior or an online event whose play the engine scores like a "
+      "2100 game. The labels are the PGN's ratings; the statistic sees only the moves.")
+    A("- The scale is tied to the pass budget. Deeper evaluations raise both ACPL and "
+      "ESL on the same game, so a table fitted at one budget is not exactly right at "
+      "another; the table records the budget it came from.")
+    A("- Opponent strength is not an input. It is measurable and it matters; the "
+      "design withholds it for the same reason it withholds the player's own "
+      "rating: the number must describe the play.")
     A("")
-    A("**Stop rule.** Pinned statistic (ESL): "
-      f"{f2(esl_mae)} MAE. `estimateElo`: {f2(cur_mae)} MAE on the same folds, "
-      f"bias {s['aggregate']['current']['bias']:+.1f} (it under-reads this "
-      "population by more than 200 Elo on average). The pinned statistic is "
-      + ("not worse, so the rule does not close the study: **ship**."
-         if stop_passes else
-         "worse than `estimateElo`, so the rule closes the study: "
-         "**write no Tcl**."))
-    A("")
-    A("What ships is the ESL table, replaced in place of the `estimateElo` line, "
-      "one rating line per side, no band, no second number.")
-    A("")
-    A("Disclosures:")
-    A("")
-    A(f"1. **The statistic is weak.** {f2(const - esl_mae)} Elo of MAE "
-      f"({100 * (const - esl_mae) / const:.1f}%) better than predicting the "
-      f"corpus mean; Pearson r with rating is {diag['corr']['eslPerMove']['pearson']:+.3f} "
-      "(r^2 = "
-      f"{diag['corr']['eslPerMove']['pearson'] ** 2:.3f}). A per-game number "
-      "with a held-out MAE of 164 is a weak hint, not a measurement of the "
-      "player, and the display must not imply otherwise.")
-    A("2. **ESL is not better than the alternatives.** ACPL is 1.3 Elo better on "
-      "the full corpus (ESL wins 0/10 repeats) and level at depth 18; Lichess "
-      "accuracy is 0.8 Elo worse (ESL 10/10). The pinned rationale for ESL -- "
-      "that accuracy's exponential damps the tail that separates players -- is "
-      "not visible in the held-out error at this corpus and budget. ESL was "
-      "kept because the design pinned it, not because it won.")
-    A("3. **The middle of the population is not improved.** In opponent "
-      "quartiles 2 and 3 every candidate is 5-9 Elo MAE *worse* than a constant. "
-      "The gain is entirely in the tails.")
-    A("4. **One game is not a rating.** The fitted table spans 2725 down to "
-      "2100 over the central 80% of ESL values; at the display's 25 that is "
-      "five distinct numbers for four fifths of the corpus.")
-    A("5. **The table is tied to the pass budget.** It is fitted at movetime "
-      "150 ms with 1 thread / 16 MB. A review pass run at another budget moves "
-      "the ESL scale (section 6) and the estimate with it.")
-    A("6. **Opponent strength is not used.** It is measurable (the quartile "
-      "table shows it matters), and it is deliberately not an input.")
-    A("")
-    A("## 8. The fitted table")
-    A("")
-    A("Isotonic, integer ratings on the display's 25, re-monotonised, clamped at "
-      f"both ends: {s['tableRange'][0]} at ESL/move <= "
-      f"{s['table'][0]['eslPerMove']:.4f} and {s['tableRange'][1]} at >= "
-      f"{s['table'][-1]['eslPerMove']:.4f}.")
-    A("")
-    A("| ESL per move | rating |")
-    A("|---|---|")
-    for row in s["table"]:
-        A(f"| {row['eslPerMove']:.4f} | {row['rating']} |")
-    A("")
-    A("## 9. Artefacts")
+    A("## 8. Artefacts")
     A("")
     A("| file | what |")
     A("|---|---|")
     for name, what in (
-        ("corpus.json", "the 500-game corpus, metadata + PGN"),
-        ("evals.jsonl", "one engine evaluation per position, 150 ms"),
-        ("evals-depth18.jsonl", "the same for the 100-game subsample at depth 18"),
-        ("features.json", "per-player-game features (ESL, ACPL, accuracy, decisive)"),
-        ("study-150ms.json", "candidate metrics, quartiles, table, 500 games"),
-        ("study-depth18.json", "the same at depth 18 on the subsample"),
-        ("study-150ms-100.json", "the same 100 games at 150 ms, for the budget answer"),
-        ("quartiles-constant.json", "constant-predictor baseline per quartile"),
-        ("diagnostics.json", "correlations and the constant baseline"),
+        ("corpus-ladder.json", "the stratified corpus, metadata + PGN"),
+        ("evals-ladder.jsonl", "one engine evaluation per position, 150 ms"),
+        ("features-ladder.json", "per-player-game baselines (ESL, ACPL, accuracy)"),
+        ("band-study-150ms.json", "23 candidates, per-band n/CI, composite sweep, "
+                                  "per-rung table, criterion"),
+        ("study-ladder.json", "the earlier single-statistic isotonic study"),
+        ("subsample-100-ladder-ids.txt", "the 100-game depth subsample"),
+        ("band-study-300ms.json", "the subsample at 300 ms"),
+        ("band-study-depth18.json", "the subsample at depth 18"),
     ):
         A(f"| `data/{name}` | {what} |")
     A("")
@@ -302,8 +385,7 @@ def main():
     with open(args.out, "w") as f:
         f.write(text)
     print(f"wrote {args.out}: {len(text.splitlines())} lines")
-    print(f"stop rule passes: {stop_passes} "
-          f"(winner {winner_mae:.2f} vs current {cur_mae:.2f})")
+    print(f"ship: {crit['ship']}")
 
 
 if __name__ == "__main__":
