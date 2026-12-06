@@ -1720,35 +1720,54 @@ translate A MergedCopyPgn {ゲームをPGNとしてコピーする}
 translate A MergedOneList {大丈夫で 1 つのリスト}
 # ====== TODO To be translated ======
 translate A MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate A MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate A MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate A MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate A MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate A MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate A MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate A MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate A MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate A MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate A MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate A MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate A MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
+translate A StackTitle {Edit stack}
+translate A StackEdit {Edit stack}
+translate A StackChain {Chain}
+translate A StackWholeChain {Applied to the whole chain}
+translate A StackEvaluates {Evaluates as}
+translate A StackStep {Step}
+translate A StackOperator {Operator}
+translate A StackGroup {Group}
+translate A StackUngroup {Ungroup}
+translate A StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate A StackMatchInverted {Match inverted}
+translate A StackApply {Apply and re-run}
+translate A StackInvert {Invert}
+translate A StackInvertHint {complement of the result above}
+translate A StackRemoved {%s games removed}
+translate A StackRemove {Remove}
+translate A StackNone {Nothing is applied to the whole chain.}
+translate A StackNothing {Nothing to re-run.}
+translate A StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate A StackRerun {Re-runs %s of %s steps in %s databases.}
+translate A StackReplaying {Re-applying the stack}
+translate A StackReplayingBase {Re-applying the stack to %s}
+translate A StackReapplying {Re-applying step %s of %s: %s}
+translate A StackEarlier {… %s earlier}
+translate A StackInvertLine {invert that whole result}
+translate A StackRemoveLine {then remove %s games}
+translate A StackHeader {Header search}
+translate A StackPosition {Position}
+translate A StackCQL {CQL}
+translate A StackTags {Tags}
+translate A MergedRemoveFromFilter {Remove from filter}
 translate A MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate A MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate A SearchSetName {View %s · %s}
 translate A DBPresetReplace {この名前のプリセットが存在します。保存すると、プリセットが置き換えられます。}
 translate A DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}

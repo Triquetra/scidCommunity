@@ -1680,35 +1680,54 @@ translate Q MergedCopyPgn {Копіювати ігри як PGN}
 translate Q MergedOneList {Один список замовчуванням}
 # ====== TODO To be translated ======
 translate Q MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate Q MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate Q MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate Q MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate Q MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate Q MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate Q MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate Q MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate Q MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate Q MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate Q MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate Q MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate Q MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
+translate Q StackTitle {Edit stack}
+translate Q StackEdit {Edit stack}
+translate Q StackChain {Chain}
+translate Q StackWholeChain {Applied to the whole chain}
+translate Q StackEvaluates {Evaluates as}
+translate Q StackStep {Step}
+translate Q StackOperator {Operator}
+translate Q StackGroup {Group}
+translate Q StackUngroup {Ungroup}
+translate Q StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate Q StackMatchInverted {Match inverted}
+translate Q StackApply {Apply and re-run}
+translate Q StackInvert {Invert}
+translate Q StackInvertHint {complement of the result above}
+translate Q StackRemoved {%s games removed}
+translate Q StackRemove {Remove}
+translate Q StackNone {Nothing is applied to the whole chain.}
+translate Q StackNothing {Nothing to re-run.}
+translate Q StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate Q StackRerun {Re-runs %s of %s steps in %s databases.}
+translate Q StackReplaying {Re-applying the stack}
+translate Q StackReplayingBase {Re-applying the stack to %s}
+translate Q StackReapplying {Re-applying step %s of %s: %s}
+translate Q StackEarlier {… %s earlier}
+translate Q StackInvertLine {invert that whole result}
+translate Q StackRemoveLine {then remove %s games}
+translate Q StackHeader {Header search}
+translate Q StackPosition {Position}
+translate Q StackCQL {CQL}
+translate Q StackTags {Tags}
+translate Q MergedRemoveFromFilter {Remove from filter}
 translate Q MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate Q MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate Q SearchSetName {View %s · %s}
 translate Q DBPresetReplace {Стиль із такою назвою існує — Зберегти замінює його.}
 translate Q DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}

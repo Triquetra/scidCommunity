@@ -1749,6 +1749,37 @@ translate E MergedNoSet {This view is not the result of a search, so it has no d
 translate E MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
 # ====== TODO To be translated ======
 translate E MergedReplay {Applying the searches to %s}
+translate E StackTitle {Edit stack}
+translate E StackEdit {Edit stack}
+translate E StackChain {Chain}
+translate E StackWholeChain {Applied to the whole chain}
+translate E StackEvaluates {Evaluates as}
+translate E StackStep {Step}
+translate E StackOperator {Operator}
+translate E StackGroup {Group}
+translate E StackUngroup {Ungroup}
+translate E StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate E StackMatchInverted {Match inverted}
+translate E StackApply {Apply and re-run}
+translate E StackInvert {Invert}
+translate E StackInvertHint {complement of the result above}
+translate E StackRemoved {%s games removed}
+translate E StackRemove {Remove}
+translate E StackNone {Nothing is applied to the whole chain.}
+translate E StackNothing {Nothing to re-run.}
+translate E StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate E StackRerun {Re-runs %s of %s steps in %s databases.}
+translate E StackReplaying {Re-applying the stack}
+translate E StackReplayingBase {Re-applying the stack to %s}
+translate E StackReapplying {Re-applying step %s of %s: %s}
+translate E StackEarlier {… %s earlier}
+translate E StackInvertLine {invert that whole result}
+translate E StackRemoveLine {then remove %s games}
+translate E StackHeader {Header search}
+translate E StackPosition {Position}
+translate E StackCQL {CQL}
+translate E StackTags {Tags}
+translate E MergedRemoveFromFilter {Remove from filter}
 # ====== TODO To be translated ======
 translate E MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
 # ====== TODO To be translated ======

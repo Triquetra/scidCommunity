@@ -1618,35 +1618,54 @@ translate d MergedCopyPgn {Kopier spil som PGN}
 translate d MergedOneList {En liste som standard}
 # ====== TODO To be translated ======
 translate d MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate d MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate d MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate d MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate d MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate d MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate d MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate d MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate d MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate d MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate d MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate d MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate d MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
+translate d StackTitle {Edit stack}
+translate d StackEdit {Edit stack}
+translate d StackChain {Chain}
+translate d StackWholeChain {Applied to the whole chain}
+translate d StackEvaluates {Evaluates as}
+translate d StackStep {Step}
+translate d StackOperator {Operator}
+translate d StackGroup {Group}
+translate d StackUngroup {Ungroup}
+translate d StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate d StackMatchInverted {Match inverted}
+translate d StackApply {Apply and re-run}
+translate d StackInvert {Invert}
+translate d StackInvertHint {complement of the result above}
+translate d StackRemoved {%s games removed}
+translate d StackRemove {Remove}
+translate d StackNone {Nothing is applied to the whole chain.}
+translate d StackNothing {Nothing to re-run.}
+translate d StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate d StackRerun {Re-runs %s of %s steps in %s databases.}
+translate d StackReplaying {Re-applying the stack}
+translate d StackReplayingBase {Re-applying the stack to %s}
+translate d StackReapplying {Re-applying step %s of %s: %s}
+translate d StackEarlier {… %s earlier}
+translate d StackInvertLine {invert that whole result}
+translate d StackRemoveLine {then remove %s games}
+translate d StackHeader {Header search}
+translate d StackPosition {Position}
+translate d StackCQL {CQL}
+translate d StackTags {Tags}
+translate d MergedRemoveFromFilter {Remove from filter}
 translate d MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate d MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate d SearchSetName {View %s · %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
 translate d DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}

@@ -1679,35 +1679,54 @@ translate h MergedCopyPgn {गेम्स को पिज्जाएन क�
 translate h MergedOneList {उद्धरण रूप से एक सूची}
 # ====== TODO To be translated ======
 translate h MergedDatabases {Databases (%s)}
-# ====== TODO To be translated ======
 translate h MergedPagerAuto {Auto (%s rows)}
-# ====== TODO To be translated ======
 translate h MergedPagerAll {All games}
-# ====== TODO To be translated ======
 translate h MergedPagerCustom {Custom… %s}
-# ====== TODO To be translated ======
 translate h MergedPagerCustomAsk {Custom…}
-# ====== TODO To be translated ======
 translate h MergedPagerRows {Games per page:}
-# ====== TODO To be translated ======
 translate h MergedPagerPage {Page %s of %s}
 # ====== TODO To be translated ======
 translate h MergedMembersTitle {Databases}
 # ====== TODO To be translated ======
 translate h MergedMembersAdd {Add database…}
-# ====== TODO To be translated ======
 translate h MergedMembersRemove {Remove}
 # ====== TODO To be translated ======
 translate h MergedNoSet {This view is not the result of a search, so it has no databases to edit.}
-# ====== TODO To be translated ======
 translate h MergedChainGone {The searches that made this view are no longer available, so a database cannot be brought to the same result.}
-# ====== TODO To be translated ======
 translate h MergedReplay {Applying the searches to %s}
-# ====== TODO To be translated ======
+translate h StackTitle {Edit stack}
+translate h StackEdit {Edit stack}
+translate h StackChain {Chain}
+translate h StackWholeChain {Applied to the whole chain}
+translate h StackEvaluates {Evaluates as}
+translate h StackStep {Step}
+translate h StackOperator {Operator}
+translate h StackGroup {Group}
+translate h StackUngroup {Ungroup}
+translate h StackGroupNeeds {Group wraps two or more rows that follow each other; select them first.}
+translate h StackMatchInverted {Match inverted}
+translate h StackApply {Apply and re-run}
+translate h StackInvert {Invert}
+translate h StackInvertHint {complement of the result above}
+translate h StackRemoved {%s games removed}
+translate h StackRemove {Remove}
+translate h StackNone {Nothing is applied to the whole chain.}
+translate h StackNothing {Nothing to re-run.}
+translate h StackFreeTip {Nothing to re-run: the steps before the tip are already there, in %s databases.}
+translate h StackRerun {Re-runs %s of %s steps in %s databases.}
+translate h StackReplaying {Re-applying the stack}
+translate h StackReplayingBase {Re-applying the stack to %s}
+translate h StackReapplying {Re-applying step %s of %s: %s}
+translate h StackEarlier {… %s earlier}
+translate h StackInvertLine {invert that whole result}
+translate h StackRemoveLine {then remove %s games}
+translate h StackHeader {Header search}
+translate h StackPosition {Position}
+translate h StackCQL {CQL}
+translate h StackTags {Tags}
+translate h MergedRemoveFromFilter {Remove from filter}
 translate h MergedStaleDatabase {A database in this list was closed. Search again to refresh the list.}
-# ====== TODO To be translated ======
 translate h MergedFlagFailed {%s of %s games could not be changed: %s}
-# ====== TODO To be translated ======
 translate h SearchSetName {View %s · %s}
 translate h DBPresetReplace {इस नाम का एक प्रीसेट मौजूद है - सेव इसे प्रतिस्थापित करता है।}
 translate h DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
