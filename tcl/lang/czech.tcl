@@ -2849,3 +2849,22 @@ set tips(C) {
     Windows lze ukotvit zaškrtnutím příslušné položky v nabídce možností. Karty lze přetahovat a pouštět z jednoho poznámkového bloku do druhého a rozkládat kliknutím pravým tlačítkem na widget karet.
   }
 }
+
+# ====== TODO To be translated ======
+translate C StackPresets {Presets}
+# ====== TODO To be translated ======
+translate C StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate C StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate C StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate C StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate C StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate C StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate C StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate C StackPresetDeleteAsk {Delete the preset %s?}

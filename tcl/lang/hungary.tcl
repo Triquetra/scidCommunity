@@ -2850,3 +2850,22 @@ set tips(H) {
     A Windows az opciómenü megfelelő bejegyzésének ellenőrzésével dokkolható. A lapok áthúzhatók egyik jegyzetfüzetből a másikba, és a fül widgetre való jobb kattintással elhelyezhetők.
   }
 }
+
+# ====== TODO To be translated ======
+translate H StackPresets {Presets}
+# ====== TODO To be translated ======
+translate H StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate H StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate H StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate H StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate H StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate H StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate H StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate H StackPresetDeleteAsk {Delete the preset %s?}

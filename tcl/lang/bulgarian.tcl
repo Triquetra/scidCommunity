@@ -2868,3 +2868,22 @@ set tips(g) {
     Windows може да бъде закачен чрез отметка на съответния запис в менюто с опции. Разделите могат да се плъзгат и пускат от един бележник в друг и да се оформят чрез щракване с десен бутон върху приспособлението за раздели.
   }
 }
+
+# ====== TODO To be translated ======
+translate g StackPresets {Presets}
+# ====== TODO To be translated ======
+translate g StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate g StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate g StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate g StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate g StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate g StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate g StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate g StackPresetDeleteAsk {Delete the preset %s?}

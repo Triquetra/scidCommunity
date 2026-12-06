@@ -2876,3 +2876,22 @@ set tips(G) {
     Τα Windows μπορούν να συνδεθούν ελέγχοντας τη σχετική καταχώρηση στο μενού επιλογών. Μπορείτε να σύρετε και να αποθέσετε τις καρτέλες από το ένα σημειωματάριο στο άλλο και να τις τοποθετήσετε κάνοντας δεξί κλικ στο γραφικό στοιχείο της καρτέλας.
   }
 }
+
+# ====== TODO To be translated ======
+translate G StackPresets {Presets}
+# ====== TODO To be translated ======
+translate G StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate G StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate G StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate G StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate G StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate G StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate G StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate G StackPresetDeleteAsk {Delete the preset %s?}

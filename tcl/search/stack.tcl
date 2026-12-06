@@ -37,7 +37,14 @@ namespace eval ::stack {
     # replay runs at a time; EvalSeq recurses into the same state for a group's
     # members.
     variable st
+
+    # Saved stacks, by name: {stack tail}. A preset is how to search, not what
+    # to search, so it lives in the options file beside the database presets and
+    # not in any database.
+    variable presets {}
 }
+
+::options.store ::stack::presets
 
 # ---------------------------------------------------------------- nodes --
 
@@ -862,4 +869,65 @@ proc ::stack::ApplyEdits {setId newStack newTail {startArg ""}} {
     }
     ::searchsets::SetSources $setId $newSources
     return $start
+}
+
+# ------------------------------------------------------------- presets --
+
+# ::stack::TailPortable tail
+#   A tail that can travel to another database. The whole-chain invert means the
+#   same everywhere; a removed-games node names {{base gnum} ...} in one database,
+#   and those games have no counterpart in another, so the node is dropped.
+proc ::stack::TailPortable {tail} {
+    set out {}
+    foreach node $tail {
+        if {[lindex $node 0] eq "remove"} { continue }
+        lappend out $node
+    }
+    return $out
+}
+
+# ::stack::PresetDropped tail
+#   How many removed-games nodes a tail carries, which saving it will leave out.
+proc ::stack::PresetDropped {tail} {
+    set n 0
+    foreach node $tail {
+        if {[lindex $node 0] eq "remove"} { incr n }
+    }
+    return $n
+}
+
+# ::stack::PresetNames
+#   The saved stacks, in name order.
+proc ::stack::PresetNames {} {
+    variable presets
+    return [lsort -dictionary [dict keys $presets]]
+}
+
+# ::stack::PresetSave name setId
+#   Save the stack a set shows under `name`, replacing a preset of that name.
+#   Returns {dropped n}: how many removed-games nodes were left out.
+proc ::stack::PresetSave {name setId} {
+    variable presets
+    set stack [::searchsets::Stack $setId]
+    set tail [::searchsets::Tail $setId]
+    set dropped [::stack::PresetDropped $tail]
+    dict set presets $name [list $stack [::stack::TailPortable $tail]]
+    return [list dropped $dropped]
+}
+
+# ::stack::PresetGet name
+#   {stack tail} of a saved preset, or "".
+proc ::stack::PresetGet {name} {
+    variable presets
+    if {![dict exists $presets $name]} { return "" }
+    return [dict get $presets $name]
+}
+
+# ::stack::PresetDelete name
+#   Forget a saved preset. Returns whether there was one.
+proc ::stack::PresetDelete {name} {
+    variable presets
+    if {![dict exists $presets $name]} { return 0 }
+    dict unset presets $name
+    return 1
 }

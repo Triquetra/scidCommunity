@@ -2784,3 +2784,22 @@ set tips(h) {
     विकल्प मेनू में संबंधित प्रविष्टि की जाँच करके विंडोज़ को डॉक किया जा सकता है। टैब को एक नोटबुक से दूसरे नोटबुक में खींचा और छोड़ा जा सकता है और टैब विजेट पर राइट क्लिक करके लेआउट किया जा सकता है।
   }
 }
+
+# ====== TODO To be translated ======
+translate h StackPresets {Presets}
+# ====== TODO To be translated ======
+translate h StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate h StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate h StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate h StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate h StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate h StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate h StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate h StackPresetDeleteAsk {Delete the preset %s?}

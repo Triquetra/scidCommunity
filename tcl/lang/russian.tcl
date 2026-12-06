@@ -2851,3 +2851,22 @@ set tips(R) {
     Windows можно закрепить, отметив соответствующий пункт в меню параметров. Вкладки можно перетаскивать из одного блокнота в другой и размещать их, щелкнув правой кнопкой мыши виджет вкладок.
   }
 }
+
+# ====== TODO To be translated ======
+translate R StackPresets {Presets}
+# ====== TODO To be translated ======
+translate R StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate R StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate R StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate R StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate R StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate R StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate R StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate R StackPresetDeleteAsk {Delete the preset %s?}

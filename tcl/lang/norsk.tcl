@@ -2806,3 +2806,22 @@ set tips(O) {
     Windows kan dokkes ved å sjekke den aktuelle oppføringen i alternativmenyen. Faner kan dras og slippes fra en notatbok til en annen og legges ut ved å høyreklikke på fanemodulen.
   }
 }
+
+# ====== TODO To be translated ======
+translate O StackPresets {Presets}
+# ====== TODO To be translated ======
+translate O StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate O StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate O StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate O StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate O StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate O StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate O StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate O StackPresetDeleteAsk {Delete the preset %s?}

@@ -454,7 +454,8 @@ proc ::merged::DrawStrip {win} {
     if {![winfo exists $win.strip]} { return }
     set strip $win.strip
     foreach child [winfo children $strip] {
-        if {$child eq "$strip.edit" || $child eq "$strip.more"} { continue }
+        if {$child eq "$strip.edit" || $child eq "$strip.more" ||
+            $child eq "$strip.presets"} { continue }
         destroy $child
     }
     set ::merged::strip($win) {}
@@ -513,7 +514,8 @@ proc ::merged::FitStrip {win} {
     if {$width <= 1} { return }
     set tokens $::merged::strip($win)
     if {![llength $tokens]} { return }
-    set editW [expr {[winfo reqwidth $strip.edit] + 10}]
+    set editW [expr {[winfo reqwidth $strip.edit] + 10 \
+                      + [winfo reqwidth $strip.presets] + 10}]
     set avail [expr {$width - $editW - 6}]
     set used 0
     set first [llength $tokens]
@@ -588,6 +590,14 @@ proc ::merged::Build {key} {
     ttk::button $strip.edit -text "[::tr StackEdit]\u2026" \
         -command [list ::merged::EditStack $w]
     pack $strip.edit -side right -padx {6 4} -pady 2
+    # Saved stacks. The menu is filled when it is posted, because the presets
+    # change while the window is open and a stale menu would offer a name that
+    # is gone.
+    ttk::menubutton $strip.presets -text "[::tr StackPresets] \u25be" \
+        -direction below
+    menu $strip.presets.menu -tearoff 0 -postcommand [list ::merged::PresetMenu $w]
+    $strip.presets configure -menu $strip.presets.menu
+    pack $strip.presets -side right -padx {0 4} -pady 2
     label $strip.more -text "" -bd 1 -relief solid -padx 6 -pady 1 \
         -cursor hand2 -font [::merged::StripFont $strip]
     bind $strip.more <Button-1> [list ::merged::EditStack $w]
@@ -1416,4 +1426,144 @@ proc ::merged::MembershipApply {win id} {
             catch { sc_filter release $base $filter }
         }
     }
+}
+
+# ::merged::PresetMenu win
+#   The strip's Presets menu, filled as it is posted: the saved stacks first,
+#   then the two acts that make and unmake one. A preset is applied to the
+#   databases the view already holds.
+proc ::merged::PresetMenu {win} {
+    set m $win.strip.presets.menu
+    if {![winfo exists $m]} { return }
+    $m delete 0 end
+    set names [::stack::PresetNames]
+    foreach name $names {
+        $m add command -label $name \
+            -command [list ::merged::ApplyPreset $win $name]
+    }
+    if {![llength $names]} {
+        $m add command -label [::tr StackPresetNone] -state disabled
+    }
+    $m add separator
+    $m add command -label [::tr StackPresetSave] \
+        -command [list ::merged::SavePresetDialog $win]
+    if {[llength $names]} {
+        $m add command -label [::tr StackPresetManage] \
+            -command [list ::merged::ManagePresets $win]
+    }
+}
+
+# ::merged::ApplyPreset win name
+#   Make a saved stack this view's stack, and let it recompute. The stack is
+#   replaced rather than added to: a preset is a way to search, not one more
+#   step in what is already there.
+proc ::merged::ApplyPreset {win name} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set saved [::stack::PresetGet $name]
+    if {$saved eq ""} { return }
+    lassign $saved stack tail
+    set code [catch {::stack::ApplyEdits $id $stack $tail} msg opts]
+    if {$code != 0} {
+        if {[dict exists $opts -errorcode] &&
+                [dict get $opts -errorcode] eq $::ERROR::UserCancel} {
+            return
+        }
+        tk_messageBox -parent $win -icon error -type ok -title scidCommunity \
+            -message $msg
+    }
+}
+
+# ::merged::SavePresetDialog win
+#   Ask for a name and save the stack the view shows. The name says what will be
+#   replaced, and what cannot travel: the removed games name games in this
+#   database, so they are left out of the preset.
+proc ::merged::SavePresetDialog {win} {
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { return }
+    set d .stackPresetSave
+    if {[winfo exists $d]} { destroy $d }
+    ::win::createDialog $d
+    wm resizable $d 0 0
+    ::setTitle $d [::tr StackPresetSave]
+
+    ttk::label $d.label -text [::tr StackPresetName] -anchor w
+    ttk::entry $d.entry -width 40
+    $d.entry insert 0 [format [::tr MergedViewTitle] [::searchsets::Number $id]]
+    ttk::label $d.note -text "" -anchor w
+    set dropped [::stack::PresetDropped [::searchsets::Tail $id]]
+    if {$dropped > 0} {
+        $d.note configure -text [format [::tr StackPresetDropped] $dropped]
+    }
+    pack $d.label -fill x -padx 10 -pady {10 2}
+    pack $d.entry -fill x -padx 10
+    pack $d.note -fill x -padx 10 -pady {4 0}
+
+    dialogbutton $d.cancel -text [::tr Cancel] -command [list destroy $d]
+    dialogbutton $d.ok -text [::tr Save] \
+        -command [list ::merged::SavePreset $win $d]
+    ::packdlgbuttons $d.ok $d.cancel
+    bind $d.entry <Return> [list $d.ok invoke]
+    bind $d <Escape> [list $d.cancel invoke]
+    focus $d.entry
+    grab $d
+    ::tk::PlaceWindow $d widget .
+}
+
+# ::merged::SavePreset win dialog
+#   Save under the name in the dialog, replacing a preset of the same name after
+#   asking. An empty name saves nothing.
+proc ::merged::SavePreset {win d} {
+    set name [string trim [$d.entry get]]
+    if {$name eq ""} { return }
+    if {[lsearch -exact [::stack::PresetNames] $name] >= 0} {
+        set answer [tk_messageBox -parent $d -type yesno -icon question \
+            -title [::tr StackPresets] \
+            -message [format [::tr StackPresetReplace] $name]]
+        if {$answer ne "yes"} { return }
+    }
+    set id [::merged::SetOf $win]
+    if {$id eq ""} { destroy $d; return }
+    ::stack::PresetSave $name $id
+    destroy $d
+}
+
+# ::merged::ManagePresets win
+#   The saved stacks, with the one act that changes one: deleting it. Changing a
+#   preset is saving the stack under the same name again.
+proc ::merged::ManagePresets {win} {
+    set d .stackPresets
+    if {[winfo exists $d]} { destroy $d }
+    ::win::createDialog $d
+    ::setTitle $d [::tr StackPresetManage]
+    ttk::label $d.hint -text [::tr StackPresetHint] -anchor w -justify left \
+        -wraplength 380
+    listbox $d.list -height 8 -width 40 -exportselection 0
+    ttk::frame $d.buttons
+    ttk::button $d.del -text [::tr Delete] -command [list ::merged::ManageDelete $d]
+    ttk::button $d.close -text [::tr Close] -command [list destroy $d]
+    pack $d.del -in $d.buttons -side left
+    pack $d.close -in $d.buttons -side right
+    grid $d.hint -row 0 -column 0 -sticky we -pady {0 6}
+    grid $d.list -row 1 -column 0 -sticky nsew
+    grid $d.buttons -row 2 -column 0 -sticky we -pady {8 0}
+    grid rowconfigure $d 1 -weight 1
+    grid columnconfigure $d 0 -weight 1
+    foreach name [::stack::PresetNames] { $d.list insert end $name }
+    bind $d <Escape> [list destroy $d]
+    grab $d
+    ::tk::PlaceWindow $d widget $win
+}
+
+# ::merged::ManageDelete dialog
+#   Delete the preset selected in the list, after asking.
+proc ::merged::ManageDelete {d} {
+    set sel [$d.list curselection]
+    if {![llength $sel]} { return }
+    set name [$d.list get [lindex $sel 0]]
+    set answer [tk_messageBox -parent $d -type yesno -icon question \
+        -title [::tr Delete] -message [format [::tr StackPresetDeleteAsk] $name]]
+    if {$answer ne "yes"} { return }
+    ::stack::PresetDelete $name
+    $d.list delete [lindex $sel 0]
 }

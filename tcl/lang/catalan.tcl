@@ -2871,3 +2871,22 @@ set tips(K) {
     Windows es pot acoblar marcant l'entrada corresponent al menú d'opcions. Les pestanyes es poden arrossegar i deixar anar d'un quadern a un altre i disposar-les fent clic amb el botó dret al giny de la pestanya.
   }
 }
+
+# ====== TODO To be translated ======
+translate K StackPresets {Presets}
+# ====== TODO To be translated ======
+translate K StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate K StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate K StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate K StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate K StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate K StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate K StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate K StackPresetDeleteAsk {Delete the preset %s?}

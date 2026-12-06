@@ -2808,3 +2808,22 @@ set tips(I) {
     È possibile agganciare Windows controllando la voce pertinente nel menu delle opzioni. Le schede possono essere trascinate e rilasciate da un taccuino all'altro e disposte facendo clic con il pulsante destro del mouse sul widget della scheda.
   }
 }
+
+# ====== TODO To be translated ======
+translate I StackPresets {Presets}
+# ====== TODO To be translated ======
+translate I StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate I StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate I StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate I StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate I StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate I StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate I StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate I StackPresetDeleteAsk {Delete the preset %s?}

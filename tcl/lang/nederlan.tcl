@@ -2875,3 +2875,22 @@ set tips(N) {
     Windows kan worden gedockt door het relevante item in het optiemenu aan te vinken. Tabbladen kunnen van het ene notitieboekje naar het andere worden gesleept en neergezet en worden opgemaakt door met de rechtermuisknop op de tabbladwidget te klikken.
   }
 }
+
+# ====== TODO To be translated ======
+translate N StackPresets {Presets}
+# ====== TODO To be translated ======
+translate N StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate N StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate N StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate N StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate N StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate N StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate N StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate N StackPresetDeleteAsk {Delete the preset %s?}

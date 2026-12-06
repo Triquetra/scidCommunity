@@ -2831,3 +2831,22 @@ set tips(T) {
     Seçenek menüsündeki ilgili giriş kontrol edilerek Windows yerleştirilebilir. Sekmeler bir not defterinden diğerine sürüklenip bırakılabilir ve sekme widget'ına sağ tıklanarak düzenlenebilir.
   }
 }
+
+# ====== TODO To be translated ======
+translate T StackPresets {Presets}
+# ====== TODO To be translated ======
+translate T StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate T StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate T StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate T StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate T StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate T StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate T StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate T StackPresetDeleteAsk {Delete the preset %s?}

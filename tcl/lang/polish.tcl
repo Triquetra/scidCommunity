@@ -2935,3 +2935,22 @@ set tips(P) {
     za pomocą prawego przycisku myszy.
   }
 }
+
+# ====== TODO To be translated ======
+translate P StackPresets {Presets}
+# ====== TODO To be translated ======
+translate P StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate P StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate P StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate P StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate P StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate P StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate P StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate P StackPresetDeleteAsk {Delete the preset %s?}

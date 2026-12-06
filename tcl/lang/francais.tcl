@@ -2829,3 +2829,22 @@ set tips(F) {
     Les fenêtres peuvent être ancrées en cochant l'entrée correspondante dans le menu Options. Les onglets peuvent être glissés et déposés d'un bloc-notes à un autre et disposés en cliquant avec le bouton droit sur le widget d'onglets.
   }
 }
+
+# ====== TODO To be translated ======
+translate F StackPresets {Presets}
+# ====== TODO To be translated ======
+translate F StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate F StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate F StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate F StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate F StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate F StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate F StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate F StackPresetDeleteAsk {Delete the preset %s?}

@@ -2900,3 +2900,22 @@ set tips(D) {
     Fenster können angedockt werden, indem der entsprechende Eintrag im Optionsmenü aktiviert wird. Registerkarten können per Drag-and-Drop von einem Notizbuch in ein anderes gezogen und durch Klicken mit der rechten Maustaste auf das Registerkarten-Widget angeordnet werden.
   }
 }
+
+# ====== TODO To be translated ======
+translate D StackPresets {Presets}
+# ====== TODO To be translated ======
+translate D StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate D StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate D StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate D StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate D StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate D StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate D StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate D StackPresetDeleteAsk {Delete the preset %s?}

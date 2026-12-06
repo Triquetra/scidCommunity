@@ -228,5 +228,39 @@ check "nor moved into the chain" [::stack::Move $chain $pastEnd {} 0] ""
 checkTrue "a group only wraps siblings that follow each other" \
     [expr {[lindex [::stack::GroupAt $chain {0 999}] 1] == 0}]
 
+puts "\n== a saved stack travels, without what belongs to one database =="
+# A stack with a bracket and a whole-chain invert, plus a removed-games node - the
+# node that names games in this database and cannot mean anything in another.
+set s6 [makeSet $db [list [stepNode "" $SA] [stepNode and $SB]]]
+set grp [lindex [::stack::GroupAt [stackOf $s6] {0 1}] 0]
+check "the bracket is in the stack" [expr {[::stack::IsGroup [lindex $grp 0]]}] 1
+set gs6 [makeSet $db $grp {{invert 1}}]
+set gamesBefore [countOf $gs6]
+set tailWithRemove [list {invert 1} [list remove [list [list $db 2]]]]
+::searchsets::SetStack $gs6 $grp $tailWithRemove
+check "the tail carries a removed game" [llength $tailWithRemove] 2
+
+set dropped [lindex [::stack::PresetSave "Openings then tactics" $gs6] 1]
+check "saving says how many removed-game steps it leaves out" $dropped 1
+check "the preset is listed under its name" [::stack::PresetNames] [list "Openings then tactics"]
+lassign [::stack::PresetGet "Openings then tactics"] savedStack savedTail
+check "the steps and the bracket travel" $savedStack $grp
+check "the whole-chain invert travels, the removed game does not" $savedTail {{invert 1}}
+
+# Applied to a set that shows something else, the preset becomes that set's stack.
+set s7 [makeSet $db [list [stepNode "" $SC]]]
+check "the second set shows its own games first" [countOf $s7] 2
+::stack::ApplyEdits $s7 $savedStack $savedTail
+check "after the preset the set holds the preset's result" [countOf $s7] $gamesBefore
+check "and its stack is the preset's" [stackOf $s7] $savedStack
+check "with the preset's invert in the tail" [::searchsets::Tail $s7] $savedTail
+
+check "deleting a preset removes it" [::stack::PresetDelete "Openings then tactics"] 1
+check "and the list is empty again" [::stack::PresetNames] {}
+
+::searchsets::Close $s6
+::searchsets::Close $gs6
+::searchsets::Close $s7
+
 puts "\n$::checks checks, 0 failures"
 exit 0

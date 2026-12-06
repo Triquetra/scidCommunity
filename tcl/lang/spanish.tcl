@@ -2903,3 +2903,22 @@ set tips(S) {
     Windows se puede acoplar marcando la entrada correspondiente en el menú de opciones. Las pestañas se pueden arrastrar y soltar de un cuaderno a otro y diseñar haciendo clic derecho en el widget de pestaña.
   }
 }
+
+# ====== TODO To be translated ======
+translate S StackPresets {Presets}
+# ====== TODO To be translated ======
+translate S StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate S StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate S StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate S StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate S StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate S StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate S StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate S StackPresetDeleteAsk {Delete the preset %s?}

@@ -2805,3 +2805,22 @@ set tips(M) {
     通过检查选项菜单中的相关条目可以停靠 Windows。可以将选项卡从一个笔记本拖放到另一个笔记本上，并通过右键单击选项卡小部件来布局。
   }
 }
+
+# ====== TODO To be translated ======
+translate M StackPresets {Presets}
+# ====== TODO To be translated ======
+translate M StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate M StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate M StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate M StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate M StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate M StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate M StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate M StackPresetDeleteAsk {Delete the preset %s?}

@@ -2857,3 +2857,22 @@ set tips(B) {
     O Windows pode ser encaixado marcando a entrada relevante no menu de opções. As guias podem ser arrastadas e soltas de um bloco de notas para outro e dispostas clicando com o botão direito no widget da guia.
   }
 }
+
+# ====== TODO To be translated ======
+translate B StackPresets {Presets}
+# ====== TODO To be translated ======
+translate B StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate B StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate B StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate B StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate B StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate B StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate B StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate B StackPresetDeleteAsk {Delete the preset %s?}

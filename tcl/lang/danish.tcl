@@ -2597,3 +2597,22 @@ translate d CQLUnreadableGames {%d parti(er) kunne ikke læses}
 translate d NagLimitReached {This move already carries the maximum number of annotation symbols}
 }
 # end of english.tcl
+
+# ====== TODO To be translated ======
+translate d StackPresets {Presets}
+# ====== TODO To be translated ======
+translate d StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate d StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate d StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate d StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate d StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate d StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate d StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate d StackPresetDeleteAsk {Delete the preset %s?}

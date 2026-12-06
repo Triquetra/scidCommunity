@@ -2868,3 +2868,22 @@ set tips(L) {
     Windows poate fi andocat prin verificarea intrării relevante din meniul de opțiuni. Filele pot fi trase și plasate dintr-un blocnotes în altul și așezate făcând clic dreapta pe widgetul file.
   }
 }
+
+# ====== TODO To be translated ======
+translate L StackPresets {Presets}
+# ====== TODO To be translated ======
+translate L StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate L StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate L StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate L StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate L StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate L StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate L StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate L StackPresetDeleteAsk {Delete the preset %s?}

@@ -2855,3 +2855,22 @@ set tips(W) {
     Windows kan dockas genom att markera relevant post i alternativmenyn. Flikar kan dras och släppas från en anteckningsbok till en annan och läggas ut genom att högerklicka på flikwidgeten.
   }
 }
+
+# ====== TODO To be translated ======
+translate W StackPresets {Presets}
+# ====== TODO To be translated ======
+translate W StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate W StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate W StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate W StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate W StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate W StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate W StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate W StackPresetDeleteAsk {Delete the preset %s?}

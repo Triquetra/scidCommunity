@@ -2827,3 +2827,22 @@ set tips(Z) {
     Windows inaweza kuunganishwa kwa kuangalia ingizo linalofaa kwenye menyu ya chaguo. Vichupo vinaweza kuburutwa na kudondoshwa kutoka daftari moja hadi nyingine na kuwekwa nje kwa kubofya kulia kwenye wijeti ya kichupo.
   }
 }
+
+# ====== TODO To be translated ======
+translate Z StackPresets {Presets}
+# ====== TODO To be translated ======
+translate Z StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate Z StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate Z StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate Z StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate Z StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate Z StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate Z StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate Z StackPresetDeleteAsk {Delete the preset %s?}

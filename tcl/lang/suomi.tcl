@@ -2880,3 +2880,22 @@ set tips(U) {
     Windows voidaan telakoida tarkistamalla vastaava merkintä asetusvalikosta. Välilehtiä voidaan vetää ja pudottaa yhdestä muistikirjasta toiseen ja asetella napsauttamalla hiiren kakkospainikkeella välilehtiwidgetiä.
   }
 }
+
+# ====== TODO To be translated ======
+translate U StackPresets {Presets}
+# ====== TODO To be translated ======
+translate U StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate U StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate U StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate U StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate U StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate U StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate U StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate U StackPresetDeleteAsk {Delete the preset %s?}

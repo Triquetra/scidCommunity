@@ -2785,3 +2785,22 @@ set tips(Q) {
     Windows можна пристикувати, позначивши відповідний запис у меню параметрів. Вкладки можна перетягувати з одного блокнота в інший і розміщувати, клацнувши правою кнопкою миші віджет вкладки.
   }
 }
+
+# ====== TODO To be translated ======
+translate Q StackPresets {Presets}
+# ====== TODO To be translated ======
+translate Q StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate Q StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate Q StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate Q StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate Q StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate Q StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate Q StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate Q StackPresetDeleteAsk {Delete the preset %s?}

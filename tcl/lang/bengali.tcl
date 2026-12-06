@@ -2784,3 +2784,22 @@ set tips(b) {
     বিকল্প মেনুতে প্রাসঙ্গিক এন্ট্রি চেক করে উইন্ডোজ ডক করা যেতে পারে। ট্যাবগুলিকে একটি নোটবুক থেকে অন্য নোটবুকে টেনে এনে ফেলে দেওয়া যেতে পারে এবং ট্যাব উইজেটে ডান ক্লিক করে বিন্যস্ত করা যেতে পারে।
   }
 }
+
+# ====== TODO To be translated ======
+translate b StackPresets {Presets}
+# ====== TODO To be translated ======
+translate b StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate b StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate b StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate b StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate b StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate b StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate b StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate b StackPresetDeleteAsk {Delete the preset %s?}

@@ -1108,8 +1108,8 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <p>
   Views are never saved. They last as long as the session and cost one byte per
   game per source database while they are open - closing one is how that memory
-  is returned. What is saved for another session is a preset: a selection, and a
-  search stack, stored under a name and applicable to any databases.
+  is returned. What outlives a session is what you save under a name: a set of
+  databases, and a stack.
 
   <h3><name MergedGameList>One list per view</name></h3>
   <p>
@@ -1131,6 +1131,14 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
   Every search presents its result this way, whichever window ran it, so a CQL
   query moves the list exactly as a material refinement does.
+  </p>
+  <p>
+  <b>Presets</b> on the strip keeps the way a view searches. <b>Save this stack
+  as a preset&#8230;</b> stores the steps, their operators and brackets under a name;
+  the menu then lists the saved stacks, and choosing one replaces this view's
+  stack and searches the databases the view already holds. Removing games from
+  the result is not part of a saved stack, because those games belong to one
+  database, so it is left out when the stack is saved.
   </p>
   <p>
   <b>Databases</b> opens the database list on the view's membership: the same

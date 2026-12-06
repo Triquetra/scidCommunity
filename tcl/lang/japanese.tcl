@@ -2825,3 +2825,22 @@ set tips(A) {
     オプション メニューの該当するエントリをチェックすると、Windows をドッキングできます。タブは、あるノートブックから別のノートブックにドラッグ アンド ドロップでき、タブ ウィジェットを右クリックしてレイアウトできます。
   }
 }
+
+# ====== TODO To be translated ======
+translate A StackPresets {Presets}
+# ====== TODO To be translated ======
+translate A StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate A StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate A StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate A StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate A StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate A StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate A StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate A StackPresetDeleteAsk {Delete the preset %s?}

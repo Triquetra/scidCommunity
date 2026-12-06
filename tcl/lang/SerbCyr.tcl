@@ -2868,3 +2868,22 @@ set tips(J) {
     Виндовс се може усидрити тако што ћете проверити одговарајући унос у менију опција. Картице се могу превући и спустити из једне бележнице у другу и распоредити десним кликом на виџет картице.
   }
 }
+
+# ====== TODO To be translated ======
+translate J StackPresets {Presets}
+# ====== TODO To be translated ======
+translate J StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate J StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate J StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate J StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate J StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate J StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate J StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate J StackPresetDeleteAsk {Delete the preset %s?}

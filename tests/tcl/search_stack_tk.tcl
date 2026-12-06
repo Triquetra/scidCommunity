@@ -132,6 +132,12 @@ frame .w.strip
 pack .w.strip -fill x -side top
 button .w.strip.edit -text "Edit stack..."
 pack .w.strip.edit -side right -padx 6 -pady 2
+# The presets control, as the window builds it: a menu whose entries are made
+# when it is posted.
+menubutton .w.strip.presets -text "Presets \u25be" -direction below
+menu .w.strip.presets.menu -tearoff 0 -postcommand [list ::merged::PresetMenu .w]
+.w.strip.presets configure -menu .w.strip.presets.menu
+pack .w.strip.presets -side right -padx {0 4} -pady 2
 label .w.strip.more -text "" -bd 1 -relief solid -padx 6 -pady 1
 dict set ::merged::views $setId .w
 bind .w.strip <Configure> [list ::merged::FitStrip .w]
@@ -162,6 +168,36 @@ scan [$strip.more cget -text] "\u2026 %d earlier" hidden
 check "the count is the steps that are not shown" \
     [expr {$hidden > 0 && $hidden < 6}] 1
 check "Edit stack is still on the line" [expr {[winfo ismapped $strip.edit]}] 1
+
+puts "\n== saved stacks are offered on the strip =="
+# Save the stack this view shows, then fill the menu: the name is there, and
+# choosing it puts that stack back on the set.
+checkEq "no preset is offered before one is saved" [::stack::PresetNames] {}
+::stack::PresetSave "Long chain" $setId
+checkEq "the saved stack is listed" [::stack::PresetNames] [list "Long chain"]
+::merged::PresetMenu .w
+set m .w.strip.presets.menu
+set labels {}
+set last [$m index end]
+if {$last ne ""} {
+    for {set i 0} {$i <= $last} {incr i} {
+        # A separator has no label; the names and the acts do.
+        if {[catch {$m entrycget $i -label} lbl]} { continue }
+        lappend labels $lbl
+    }
+}
+checkEq "the menu offers the saved stack" [lsearch -exact $labels "Long chain"] 0
+check "and the act that saves one" \
+    [expr {[lsearch -exact $labels [::tr StackPresetSave]] >= 0}] 1
+check "and the act that manages them" \
+    [expr {[lsearch -exact $labels [::tr StackPresetManage]] >= 0}] 1
+
+# The entry applies that preset to this view: the replay itself is the app
+# harness's to prove, and the command it would run is this.
+checkEq "choosing it applies that preset to this view" \
+    [$m entrycget 0 -command] [list ::merged::ApplyPreset .w "Long chain"]
+::stack::PresetDelete "Long chain"
+checkEq "and a deleted preset is no longer offered" [::stack::PresetNames] {}
 
 puts "\n== a wider window shows more of the chain =="
 wm geometry .w 1400x200

@@ -2828,3 +2828,22 @@ set tips(V) {
     ניתן לעגן את Windows על ידי סימון הערך הרלוונטי בתפריט האפשרויות. ניתן לגרור ולשחרר כרטיסיות ממחברת אחת לאחרת ולפרוס אותן על ידי לחיצה ימנית על ווידג'ט הכרטיסיות.
   }
 }
+
+# ====== TODO To be translated ======
+translate V StackPresets {Presets}
+# ====== TODO To be translated ======
+translate V StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate V StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate V StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate V StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate V StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate V StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate V StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate V StackPresetDeleteAsk {Delete the preset %s?}

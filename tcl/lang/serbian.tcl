@@ -3570,3 +3570,21 @@ translate Y MergedStaleDatabase {A database in this list was closed. Search agai
 translate Y MergedFlagFailed {%s of %s games could not be changed: %s}
 # ====== TODO To be translated ======
 translate Y SearchSetName {View %s · %s}
+# ====== TODO To be translated ======
+translate Y StackPresets {Presets}
+# ====== TODO To be translated ======
+translate Y StackPresetNone {No presets saved yet}
+# ====== TODO To be translated ======
+translate Y StackPresetSave {Save this stack as a preset…}
+# ====== TODO To be translated ======
+translate Y StackPresetManage {Manage presets…}
+# ====== TODO To be translated ======
+translate Y StackPresetName {Preset name:}
+# ====== TODO To be translated ======
+translate Y StackPresetReplace {A preset named %s exists. Replace it?}
+# ====== TODO To be translated ======
+translate Y StackPresetDropped {%s removed-games steps will not be saved: they name games in this database.}
+# ====== TODO To be translated ======
+translate Y StackPresetHint {Applying a preset replaces this view's stack; the databases stay what they are.}
+# ====== TODO To be translated ======
+translate Y StackPresetDeleteAsk {Delete the preset %s?}
