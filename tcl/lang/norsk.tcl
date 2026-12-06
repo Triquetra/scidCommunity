@@ -1746,6 +1746,7 @@ translate O MergedStaleDatabase {A database in this list was closed. Search agai
 translate O MergedFlagFailed {%s of %s games could not be changed: %s}
 translate O SearchSetName {View %s · %s}
 translate O DBPresetReplace {En forhåndsinnstilling med dette navnet finnes — Lagre erstatter den.}
+# ====== TODO To be translated ======
 translate O DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate O DBPresetDelete {Vil du slette forhåndsinnstillingen "%s"?}
 translate O SearchResultGone {Partiet dette resultatet kommer fra, finnes ikke lenger i den databasen.}
