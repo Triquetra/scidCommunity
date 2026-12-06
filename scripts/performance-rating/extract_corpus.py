@@ -66,7 +66,24 @@ class Headless:
 GOOD_RESULTS = {"1-0", "0-1", "=-="}
 
 
-def allocate(counts, count):
+# The seven bands the review's level words name (tcl/tools/review_coach.tcl,
+# ::reviewcoach::levelBand). The study samples each band on purpose, one stratum
+# per band, so the fitted table describes the population the words describe. A
+# PGN rating of 0 means "no rating": there is no rated game below 800 in
+# caissabase, and an unrated game has no ground truth to fit against, so the
+# beginner stratum starts at 1. An empty stratum is reported, not filled.
+LADDER = [
+    ("beginner", 1, 799),
+    ("improver", 800, 1199),
+    ("club", 1200, 1599),
+    ("advanced", 1600, 1999),
+    ("expert", 2000, 2199),
+    ("master", 2200, 2400),
+    ("grandmaster", 2401, 4000),
+]
+
+
+def allocate(counts, count, equal=False):
     """Games per band for a --count sample over the populated bands.
 
     Damped proportional allocation: full proportionality would put almost the
@@ -86,6 +103,16 @@ def allocate(counts, count):
         raise SystemExit(f"--count {count} cannot cover {len(live)} populated "
                          f"bands at the floor of {FLOOR} games each "
                          f"(needs at least {FLOOR * len(live)})")
+    if equal:
+        # One stratum per band, the same number of games in each. A band with
+        # fewer games than the quota simply contributes all of them; the
+        # shortfall refill leaves the balance to the bands that can fill it.
+        base, spare = divmod(count, len(live))
+        alloc = {b: base for b, _ in live}
+        for i, (b, _) in enumerate(live):
+            if i < spare:
+                alloc[b] += 1
+        return alloc, live
     weights = [c ** 0.5 for _, c in live]
     wsum = sum(weights)
     alloc, spare = {}, count
@@ -120,51 +147,60 @@ def main():
     ap.add_argument("--out", default="data/corpus.json")
     ap.add_argument("--probe", action="store_true",
                     help="print per-band counts and exit without sampling")
+    ap.add_argument("--ladder", action="store_true",
+                    help="sample the seven bands of the review's level words, "
+                         "one equal-sized stratum per populated band")
+    ap.add_argument("--per-band", type=int, default=60,
+                    help="with --ladder: games to draw from each populated band")
     args = ap.parse_args()
 
     length = f"{args.min_plies} 400"
-    # 100-point bands over [--lo, --hi]; the last band is cut at --hi so the
-    # search never asks for a rating the caller excluded.
-    bands = [(lo, min(lo + 99, args.hi))
-             for lo in range(args.lo, args.hi + 1, 100)]
+    if args.ladder:
+        bands = [(name, lo, hi) for name, lo, hi in LADDER]
+    else:
+        # 100-point bands over [--lo, --hi]; the last band is cut at --hi so the
+        # search never asks for a rating the caller excluded.
+        bands = [(f"{lo}-{min(lo + 99, args.hi)}", lo, min(lo + 99, args.hi))
+                 for lo in range(args.lo, args.hi + 1, 100)]
 
     h = Headless(args.scid)
     handle = h.call("db_open", path=args.db, type="SCID4", readonly=True)["handle"]
     print(h.call("db_info", handle=handle), file=sys.stderr)
 
     counts, ids_by_band, capped = OrderedDict(), {}, []
-    for lo, hi in bands:
+    for key, lo, hi in bands:
         res = h.call("db_search", handle=handle,
                      welo=f"{lo} {hi}", belo=f"{lo} {hi}", length=length)
         ids = res.get("matches") or []
-        counts[(lo, hi)] = res["count"]
-        ids_by_band[(lo, hi)] = ids
+        counts[key] = res["count"]
+        ids_by_band[key] = ids
         if res["count"] > len(ids):
             # The search reports the true count but returns at most 10,000 ids
             # (src/api_headless.cpp), so a band this large is sampled from the
             # part of it the search yields. Recorded in the corpus rather than
             # left as an invisible bias.
-            capped.append((lo, hi))
-            print(f"band {lo}-{hi}: {res['count']} matches, only the first "
+            capped.append(key)
+            print(f"band {key}: {res['count']} matches, only the first "
                   f"{len(ids)} are reachable through the API; the sample from "
                   f"this band is drawn from those", file=sys.stderr)
-        print(f"band {lo}-{hi}: {res['count']} games, {len(ids)} ids listed",
+        print(f"band {key}: {res['count']} games, {len(ids)} ids listed",
               file=sys.stderr)
 
     if args.probe:
         total = sum(counts.values())
-        print(json.dumps({"bands": {f"{lo}-{hi}": c for (lo, hi), c in counts.items()},
-                          "total": total}, indent=1))
+        print(json.dumps({"bands": dict(counts), "total": total}, indent=1))
         h.close()
         return
 
-    alloc, live = allocate(counts, args.count)
+    total = sum(1 for c in counts.values() if c > 0)
+    count = args.per_band * total if args.ladder else args.count
+    alloc, live = allocate(counts, count, equal=args.ladder)
 
     rng = random.Random(args.seed)
     games, picked = [], set()
     shortfall = 0
-    for (lo, hi), n in alloc.items():
-        ids = list(ids_by_band[(lo, hi)])
+    for key, n in alloc.items():
+        ids = list(ids_by_band[key])
         rng.shuffle(ids)
         got = 0
         for gid in ids:
@@ -177,13 +213,13 @@ def main():
             if md["result"] not in GOOD_RESULTS:
                 continue  # the search cannot filter on result; drop and refill
             picked.add(gid)
-            games.append({"id": gid, "band": f"{lo}-{hi}", "metadata": md,
+            games.append({"id": gid, "band": key, "metadata": md,
                           "pgn": g["pgn"]})
             got += 1
             if len(games) % 100 == 0:
                 print("fetched", len(games), file=sys.stderr, flush=True)
         shortfall += n - got
-        print(f"band {lo}-{hi}: {got}/{n}", file=sys.stderr, flush=True)
+        print(f"band {key}: {got}/{n}", file=sys.stderr, flush=True)
 
     # Refill any shortfall from bands that still have unseen ids, largest first.
     if shortfall > 0:
@@ -203,7 +239,7 @@ def main():
                 if md["result"] not in GOOD_RESULTS:
                     continue
                 picked.add(gid)
-                games.append({"id": gid, "band": f"{band[0]}-{band[1]}",
+                games.append({"id": gid, "band": band,
                               "metadata": md, "pgn": g["pgn"]})
                 shortfall -= 1
     h.close()
@@ -211,14 +247,19 @@ def main():
 
     payload = {
         "source": args.db,
-        "selection": {"welo": f"{args.lo} {args.hi}", "belo": f"{args.lo} {args.hi}",
-                      "length": length, "results": sorted(GOOD_RESULTS)},
-        "bands": {f"{lo}-{hi}": c for (lo, hi), c in counts.items()},
-        "allocation": {f"{lo}-{hi}": n for (lo, hi), n in alloc.items()},
+        "selection": {"welo": (f"{LADDER[0][1]} {LADDER[-1][2]}" if args.ladder
+                               else f"{args.lo} {args.hi}"),
+                      "belo": (f"{LADDER[0][1]} {LADDER[-1][2]}" if args.ladder
+                               else f"{args.lo} {args.hi}"),
+                      "length": length, "results": sorted(GOOD_RESULTS),
+                      "stratified": ("seven review bands" if args.ladder
+                                     else "100-point rating bands")},
+        "bands": dict(counts),
+        "allocation": dict(alloc),
         # Bands whose search yields more matches than the API returns ids for:
         # their sample comes from the ids the search returned, not from the
         # whole band. Empty for a database small enough to list every match.
-        "capped": [f"{lo}-{hi}" for lo, hi in capped],
+        "capped": list(capped),
         "seed": args.seed,
         "games": games,
     }
