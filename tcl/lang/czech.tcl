@@ -1214,6 +1214,8 @@ translate C ReviewMoveWait {Čekat na hloubku prohlídky}
 translate C ReviewMovetime {Časový limit (ms)}
 translate C ReviewCloudEval {Cloud pre-pass}
 translate C ReviewEstimatedRating {výkonnostní hodnocení (z této partie)}
+translate C ReviewEstimatedRatingBelow {pod ≈%s}
+translate C ReviewLevelOrWeaker {nebo slabší}
 translate C ReviewOpeningMoves {Otevírací pohyby}
 translate C ReviewFromPreset {%s (z předvolby motoru)}
 translate C ReviewProgress {Prohlíží se pozice %s z %s}

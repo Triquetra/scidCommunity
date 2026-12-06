@@ -89,6 +89,15 @@ proc ::reviewcoach::levelBand {elo} {
     return "grandmaster"
 }
 
+# The band as a phrase. A side reading at the report's floor is a BOUND, not a
+# measurement -- the game gave away more than any calibrated game did -- so the
+# band it would sit in is the strongest level the play is consistent with:
+# "improver or weaker", never a flat "improver".
+proc ::reviewcoach::_bandName {band measured} {
+    if {$measured} { return $band }
+    return "$band [::reviewreport::phrase ReviewLevelOrWeaker {or weaker}]"
+}
+
 # The coaching figures, from the mover's point of view. The model never sees
 # these as numbers; they weight and select what the FACTS describe.
 proc ::reviewcoach::_cpSwing {m} {
@@ -287,7 +296,10 @@ proc ::reviewcoach::summaryFacts {moves game} {
     set bw [levelBand [dict get $w rating]]
     set bb [levelBand [dict get $b rating]]
     if {$bw ne "" && $bb ne ""} {
-        lappend lines "measured level: White $bw, Black $bb"
+        set mw 1 ; set mb 1
+        catch { set mw [dict get $w ratingMeasured] }
+        catch { set mb [dict get $b ratingMeasured] }
+        lappend lines "measured level: White [_bandName $bw $mw], Black [_bandName $bb $mb]"
         lappend lines "the weaker side: [expr {[dict get $w rating] >= [dict get $b rating] ? "Black" : "White"}]"
     }
     set res ""

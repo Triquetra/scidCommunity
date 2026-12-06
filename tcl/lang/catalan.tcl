@@ -1235,6 +1235,8 @@ translate K ReviewMoveWait {Espera la profunditat de la revisió}
 translate K ReviewMovetime {Límit de temps (ms)}
 translate K ReviewCloudEval {Cloud pre-pass}
 translate K ReviewEstimatedRating {valoració de rendiment (d'aquesta partida)}
+translate K ReviewEstimatedRatingBelow {per sota de ≈%s}
+translate K ReviewLevelOrWeaker {o més feble}
 translate K ReviewOpeningMoves {Moviments d'obertura}
 translate K ReviewFromPreset {%s (del perfil del motor)}
 translate K ReviewProgress {S'està revisant la posició %s de %s}

@@ -34,34 +34,43 @@
 #
 # Outside the fitted range the table clamps at its ends: the loss axis starts at
 # a game that gave away nothing and ends where the fitted values stop moving.
+# A clamp is not a measurement, so the module also says where the fitted range
+# is (`range`, `measured`): the report prints a number inside it and a bound
+# outside it, instead of asserting the last row's rating for a game the corpus
+# never saw.
 
 namespace eval ::perfrating {
     # {expected-score loss per move, rating}: non-increasing in the loss.
     #
-    # Fitted on 500 KingBase2018 games, both players rated 2001-2855, at least
-    # 40 plies, one evaluation per position with Stockfish 19 at movetime 150,
-    # MultiPV 1, 1 thread, 16 MB hash -- 1000 player-games -- by isotonic
-    # regression on player-disjoint 5-fold splits, averaged over 10 repeats,
-    # rounded to the display's 25 and re-monotonised. Held out: MAE 164.3 for
-    # this statistic against 378.2 for ::reviewreport::estimateElo on the same
-    # folds. docs/performance-rating.md carries the corpus, the folds and the
-    # table of comparisons. The database holds no both-rated game under 2000
-    # inside the selection, so the table's ends are where the corpus ends:
-    # outside them it clamps.
+    # Fitted on 500 caissabase_2022_12_24 games, both players inside the same
+    # 100-point band (900-2899), at least 40 plies, one evaluation per position
+    # with Stockfish 19 at movetime 150, MultiPV 1, 1 thread, 16 MB hash -- 1000
+    # player-games -- by isotonic regression on player-disjoint 5-fold splits,
+    # averaged over 10 repeats, rounded to the display's 25 and re-monotonised.
+    # Held out: MAE 311.3 for this statistic against 463.1 for
+    # ::reviewreport::estimateElo on the same folds. docs/performance-rating.md
+    # carries the corpus, the folds and the table of comparisons.
+    #
+    # The corpus reaches down to 900-rated games (the lowest band with data is
+    # 900-999, two games; the 1000-1099 band has 94), so the fitted range starts
+    # at its bottom row rather than at a floor inherited from a stronger
+    # population. It is still a clamp below that row, and the report says so.
     variable TABLE {
-        {0.0000 2725}
-        {0.0025 2625}
-        {0.0050 2475}
-        {0.0075 2475}
-        {0.0100 2450}
-        {0.0125 2400}
-        {0.0150 2375}
-        {0.0200 2375}
-        {0.0250 2350}
-        {0.0300 2275}
-        {0.0400 2275}
-        {0.0500 2250}
-        {0.0600 2100}
+        {0.0000 2500}
+        {0.0025 2500}
+        {0.0050 2425}
+        {0.0075 2425}
+        {0.0100 2300}
+        {0.0125 2300}
+        {0.0150 2300}
+        {0.0200 2200}
+        {0.0250 2150}
+        {0.0300 2150}
+        {0.0400 2050}
+        {0.0500 1700}
+        {0.0600 1700}
+        {0.0800 1475}
+        {0.1000 925}
     }
     # Displayed at the table's own resolution: a rating to the nearest 25.
     variable BIN 25
@@ -109,6 +118,25 @@ proc ::perfrating::tableMonotone {} {
         set last $y
     }
     return 1
+}
+
+# The ratings at the table's two ends: the range the corpus measured. Anything
+# outside it is a clamp, not an interpolation between measured rows.
+proc ::perfrating::range {} {
+    variable TABLE
+    return [list [lindex [lindex $TABLE end] 1] [lindex [lindex $TABLE 0] 1]]
+}
+
+# Whether a loss per move was measured by the corpus: the table read at this
+# value is an interpolation between its rows rather than its last row repeated.
+# Above the top row the answer is yes -- the top row IS the fitted answer for a
+# game that gave away nothing, and a negative figure there is search noise, not
+# a better-than-perfect game. Below the last row the table can only say "at
+# least this bad", and the report words the number that way.
+proc ::perfrating::measured {eslPerMove} {
+    variable TABLE
+    set x [expr {double($eslPerMove)}]
+    return [expr {$x <= [lindex [lindex $TABLE end] 0]}]
 }
 
 # The moves of one side that carry an evaluation. A ply the pass has no verdict
@@ -238,10 +266,22 @@ proc ::perfrating::estimate {eslPerMove} {
     return [expr {round($y / $BIN) * $BIN}]
 }
 
+# Everything the report needs about one side's play: the rating, the loss per
+# move it was read at, and whether that reading was measured or clamped. The
+# report decides how to word the number from `measured`; it never recomputes the
+# figure, so there is still exactly one estimate per player.
+proc ::perfrating::detailFor {moves side} {
+    set n [llength [pairs $moves $side]]
+    if {$n == 0} {
+        return [dict create rating "" esl "" moves 0 measured 0 range [range]]
+    }
+    set per [expr {[esl $moves $side] / $n}]
+    return [dict create rating [estimate $per] esl $per moves $n \
+        measured [measured $per] range [range]]
+}
+
 # The rating this side's play suggests, or "" when the pass measured none of
 # its moves.
 proc ::perfrating::estimateFor {moves side} {
-    set n [llength [pairs $moves $side]]
-    if {$n == 0} { return "" }
-    return [estimate [expr {[esl $moves $side] / $n}]]
+    return [dict get [detailFor $moves $side] rating]
 }

@@ -1222,6 +1222,8 @@ translate B ReviewMoveWait {Aguardar a profundidade da análise}
 translate B ReviewMovetime {Limite de tempo (ms)}
 translate B ReviewCloudEval {Avaliador online}
 translate B ReviewEstimatedRating {avaliação de desempenho (desta partida)}
+translate B ReviewEstimatedRatingBelow {abaixo de ≈%s}
+translate B ReviewLevelOrWeaker {ou mais fraco}
 translate B ReviewOpeningMoves {Movimentos de abertura}
 translate B ReviewFromPreset {%s (do perfil do motor)}
 translate B ReviewProgress {Analisando posição %s de %s}

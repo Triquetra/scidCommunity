@@ -1250,6 +1250,8 @@ translate J ReviewMoveWait {Чекај дубину прегледа}
 translate J ReviewMovetime {Временско ограничење (ms)}
 translate J ReviewCloudEval {Cloud pre-pass}
 translate J ReviewEstimatedRating {процена учинка (из ове партије)}
+translate J ReviewEstimatedRatingBelow {испод ≈%s}
+translate J ReviewLevelOrWeaker {или слабије}
 translate J ReviewOpeningMoves {Отварање потеза}
 translate J ReviewFromPreset {%s (из профила мотора)}
 translate J ReviewProgress {Преглед позиције %s од %s}

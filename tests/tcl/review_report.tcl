@@ -551,18 +551,38 @@ check "a rating line for each side" \
 check "the accuracy+ACPL estimate is gone, not beside it" \
     [expr {[string first "estimated Elo" $text] < 0}]
 # One figure for one player: the number the header prints is that side's own
-# accuracy+ACPL estimate, which is what the coach's level band reads. A report
-# that printed the calibration table's number beside a level named from the
-# curve showed "≈2400" and "club player" for the same player in one review.
+# row of the calibration table, which is what the coach's level band reads. A
+# report that printed the calibration table's number beside a level named from
+# another curve showed "≈2400" and "club player" for the same player in one
+# review.
 set wsum [::reviewreport::sideSummary $moves white]
 set bsum [::reviewreport::sideSummary $moves black]
 set printed [lmap {_ r} [regexp -all -inline {≈([0-9]+)} $text] { string trim $r }]
 checkEq "the header prints the estimate for each side's own figures" \
     $printed [list [dict get $wsum rating] [dict get $bsum rating]]
-checkEq "and that is that side's accuracy+ACPL estimate, not a table row" \
-    [dict get $wsum rating] \
-    [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]
+checkEq "and that is the table read at that side's own play, not a curve" \
+    [dict get $wsum rating] [::perfrating::estimateFor $moves white]
 check "the block carries no band" [expr {[string first "±" $text] < 0}]
+
+# A game worse than any calibrated game: the floor is printed as a bound, not as
+# a rating. The number is still the one figure `rating` carries -- the header
+# only words it as what it is.
+set awful [lmap m $moves {
+    set side [expr {[dict get $m ply] % 2 ? "white" : "black"}]
+    if {$side eq "white"} {
+        dict merge $m [list eval_before_white 1000 eval_after_white -1000]
+    } else {
+        dict merge $m [list eval_before_white -1000 eval_after_white 1000]
+    }
+}]
+set asum [::reviewreport::sideSummary $awful white]
+check "a side worse than the calibration reports no measured rating" \
+    [expr {[dict get $asum ratingMeasured] == 0}]
+set atext [::reviewreport::headerText $awful]
+check "and its line states the floor as a bound" \
+    [expr {[regexp {performance rating \(from this game\): below ≈[0-9]+} $atext] \
+        && [string first "performance rating (from this game): ≈" $atext] < 0}] \
+    [regexp -all -inline {performance rating[^\n]*} $atext]
 
 # Nothing derived from the internal statistic reaches the reader: no loss
 # figure, no kept percentage, no estimate-minus-actual.

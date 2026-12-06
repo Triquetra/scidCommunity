@@ -50,6 +50,10 @@ def main():
     cur_mae = s["aggregate"]["current"]["mae"]
     stop_passes = winner_mae < cur_mae and esl_mae < cur_mae
 
+    def pairable(k):
+        """ESL's mean MAE advantage over candidate k, in Elo (positive = better)."""
+        return -s["eslMinus"][k]["mean"]
+
     L = []
     A = L.append
     A("# ESL performance-rating calibration study")
@@ -81,7 +85,8 @@ def main():
     A("|---|---|")
     A("| Statistic | ESL = `sum over the player's own moves of "
       "max(0, E(best) - E(after))`, `E = ::accuracy::winPercent/100` |")
-    A(f"| Corpus | KingBase2018, {len(corpus['games'])} games, both ratings "
+    A(f"| Corpus | {corpus['source'].split('/')[-1]}, "
+      f"{len(corpus['games'])} games, both ratings "
       f"present, >= 40 plies, decided and drawn, spread over the 100-point "
       f"rating bands |")
     A("| Split | player-disjoint grouped 5-fold, 10 repeats; every candidate sees "
@@ -107,9 +112,10 @@ def main():
     A("- bands with both-rated games (db counts): " + bands)
     A("- allocation across bands: "
       + " ".join(f"{k}:{v}" for k, v in corpus["allocation"].items()))
-    A("- the database holds no both-rated game below 2000 inside this "
-      "selection, so the fitted range is 2000-2855 and the table clamps at "
-      "both ends.")
+    A(f"- the lowest populated band in this selection is "
+      f"{min((k for k, v in corpus['bands'].items() if v), key=lambda k: int(k.split('-')[0]))}; "
+      f"the fitted range is {s['tableRange'][0]}-{s['tableRange'][1]} and the "
+      f"table clamps outside it.")
     A("")
     A("## 3. What ran, and that it reproduces")
     A("")
@@ -186,7 +192,7 @@ def main():
       f"player-disjoint split: ESL per move *plus the opponent's rating* takes "
       f"held-out MAE from {cov['eslMae']:.1f} to {cov['covariateMae']:.1f} "
       f"({cov['deltaMae']:+.1f}, sd {cov['deltaSd']:.2f}; coefficient on "
-      f"opponent rating {cov['oppCoef']:.3f}). KingBase pairs players by "
+      f"opponent rating {cov['oppCoef']:.3f}). The corpus pairs players by "
       "rating, so the opponent's number is almost the player's number, and a "
       "moves-only estimate has to carry all of the error. That is the design's "
       "own rule -- no opponent rating at runtime -- and this is what it costs. "
@@ -248,20 +254,30 @@ def main():
       f"corpus mean; Pearson r with rating is {diag['corr']['eslPerMove']['pearson']:+.3f} "
       "(r^2 = "
       f"{diag['corr']['eslPerMove']['pearson'] ** 2:.3f}). A per-game number "
-      "with a held-out MAE of 164 is a weak hint, not a measurement of the "
-      "player, and the display must not imply otherwise.")
-    A("2. **ESL is not better than the alternatives.** ACPL is 1.3 Elo better on "
-      "the full corpus (ESL wins 0/10 repeats) and level at depth 18; Lichess "
-      "accuracy is 0.8 Elo worse (ESL 10/10). The pinned rationale for ESL -- "
+      f"with a held-out MAE of {esl_mae:.0f} is a weak hint, not a measurement "
+      "of the player, and the display must not imply otherwise.")
+    A("2. **ESL is not better than the alternatives.** "
+      f"ACPL is {-pairable('acpl'):.1f} Elo better on the full corpus "
+      f"(ESL wins {s['eslMinus']['acpl']['wins']}/{s['eslMinus']['acpl']['of']} "
+      f"repeats); Lichess accuracy is {-pairable('lichess'):.1f} Elo better "
+      f"(ESL wins {s['eslMinus']['lichess']['wins']}/"
+      f"{s['eslMinus']['lichess']['of']}). The pinned rationale for ESL -- "
       "that accuracy's exponential damps the tail that separates players -- is "
       "not visible in the held-out error at this corpus and budget. ESL was "
       "kept because the design pinned it, not because it won.")
+    mid = [row[k]["gain"] for row in q["rows"] if row["quartile"] in (2, 3)
+           for k, _ in CANDIDATES]
     A("3. **The middle of the population is not improved.** In opponent "
-      "quartiles 2 and 3 every candidate is 5-9 Elo MAE *worse* than a constant. "
-      "The gain is entirely in the tails.")
-    A("4. **One game is not a rating.** The fitted table spans 2725 down to "
-      "2100 over the central 80% of ESL values; at the display's 25 that is "
-      "five distinct numbers for four fifths of the corpus.")
+      "quartiles 2 and 3 the candidates sit "
+      f"{min(mid):+.1f} to {max(mid):+.1f} Elo against a constant predictor "
+      f"({sum(1 for g in mid if g < 0)}/{len(mid)} comparisons worse). "
+      "The gain is in the tails.")
+    A(f"4. **One game is not a rating.** The fitted table spans "
+      f"{s['tableRange'][1]} down to {s['tableRange'][0]}. The corpus's own "
+      f"10-90% range of ESL per move is "
+      f"{s['quantiles']['eslPerMove']['p10']:.4f}-"
+      f"{s['quantiles']['eslPerMove']['p90']:.4f}, i.e. most games read within "
+      "a handful of the display's 25-point bins.")
     A("5. **The table is tied to the pass budget.** It is fitted at movetime "
       "150 ms with 1 thread / 16 MB. A review pass run at another budget moves "
       "the ESL scale (section 6) and the estimate with it.")

@@ -1248,6 +1248,8 @@ translate U ReviewMoveWait {Odota tarkastuksen syvyyttä}
 translate U ReviewMovetime {Aikaraja (ms)}
 translate U ReviewCloudEval {Cloud pre-pass}
 translate U ReviewEstimatedRating {suoritustaso (tästä pelistä)}
+translate U ReviewEstimatedRatingBelow {alle ≈%s}
+translate U ReviewLevelOrWeaker {tai heikompi}
 translate U ReviewOpeningMoves {Avausliikkeet}
 translate U ReviewFromPreset {%s (moottorin asetuksista)}
 translate U ReviewProgress {Tarkastetaan asemaa %s / %s}

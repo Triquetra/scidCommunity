@@ -1250,6 +1250,8 @@ translate A ReviewMoveWait {検討の深さを待つ}
 translate A ReviewMovetime {時間制限 (ms)}
 translate A ReviewCloudEval {Cloud pre-pass}
 translate A ReviewEstimatedRating {パフォーマンス評価（この対局から）}
+translate A ReviewEstimatedRatingBelow {≈%s 未満}
+translate A ReviewLevelOrWeaker {またはそれ以下}
 translate A ReviewOpeningMoves {オープニングムーブ}
 translate A ReviewFromPreset {%s（エンジンのプリセット）}
 translate A ReviewProgress {局面 %s / %s を検討中}

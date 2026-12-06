@@ -77,6 +77,18 @@ checkEq "a hopeless game clamps to the table's bottom" \
 checkEq "a negative loss is not a better-than-perfect game" \
     [::perfrating::estimate -0.5] $firstY
 
+# The measured range. The table repeats its last row below the corpus's worst
+# game, and a repeated row is a clamp, not a measurement, so the module states
+# where the corpus ends and the report words the number accordingly.
+lassign [::perfrating::range] rangeLo rangeHi
+check "the stated range is the table's own two ends" \
+    [expr {$rangeLo == $lastY && $rangeHi == $firstY}] \
+    "range [list $rangeLo $rangeHi], rows $firstY..$lastY"
+check "the corpus reaches the club band" [expr {$rangeLo < 1400}] $rangeLo
+check "the worst measured game is a measurement" [::perfrating::measured $lastX]
+check "a game worse than that one is not" \
+    [expr {![::perfrating::measured [expr {$lastX * 2}]]}]
+
 set mono 1
 set rounded 1
 set prev 100000
@@ -245,6 +257,26 @@ check "a side with no measured move has no estimate" \
 # is the table's, not a curve's.
 checkEq "a game with no loss gets the table's top rating" \
     [::perfrating::estimateFor $flat white] [::perfrating::estimate 0.01]
+
+# The detail the report words the number from. A game worse than every
+# calibrated game carries the floor and says so: one figure, printed as a bound
+# rather than as a rating the corpus never measured.
+set awful {}
+for {set ply 1} {$ply <= 20} {incr ply} {
+    set side [expr {$ply % 2 ? "white" : "black"}]
+    if {$side eq "white"} {
+        lappend awful [dict create ply $ply side $side cp_loss 2000 \
+            eval_before_white 1000 eval_after_white -1000]
+    } else {
+        lappend awful [dict create ply $ply side $side cp_loss 2000 \
+            eval_before_white -1000 eval_after_white 1000]
+    }
+}
+set det [::perfrating::detailFor $awful white]
+checkEq "a game worse than the corpus reads at the floor" \
+    [dict get $det rating] $rangeLo
+check "and the detail says the floor is not a measurement" \
+    [expr {[dict get $det measured] == 0}] [dict get $det measured]
 
 puts ""
 if {$fails} {

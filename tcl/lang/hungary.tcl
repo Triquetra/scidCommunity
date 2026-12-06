@@ -1217,6 +1217,8 @@ translate H ReviewMoveWait {Várás az áttekintés mélységére}
 translate H ReviewMovetime {Időkorlát (ms)}
 translate H ReviewCloudEval {Cloud pre-pass}
 translate H ReviewEstimatedRating {teljesítményértékelés (ebből a játszmából)}
+translate H ReviewEstimatedRatingBelow {≈%s alatt}
+translate H ReviewLevelOrWeaker {vagy gyengébb}
 translate H ReviewOpeningMoves {Nyitási mozdulatok}
 translate H ReviewFromPreset {%s (a motorprofilból)}
 translate H ReviewProgress {Áttekintés: %s. pozíció / %s}

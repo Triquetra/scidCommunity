@@ -1210,6 +1210,8 @@ translate Q ReviewMoveWait {Чекати глибину огляду}
 translate Q ReviewMovetime {Обмеження часу (ms)}
 translate Q ReviewCloudEval {Cloud pre-pass}
 translate Q ReviewEstimatedRating {оцінка рівня гри (за цією партією)}
+translate Q ReviewEstimatedRatingBelow {нижче ≈%s}
+translate Q ReviewLevelOrWeaker {або слабше}
 translate Q ReviewOpeningMoves {Розкриття ходів}
 translate Q ReviewFromPreset {%s (з профілю двигуна)}
 translate Q ReviewProgress {Огляд позиції %s з %s}

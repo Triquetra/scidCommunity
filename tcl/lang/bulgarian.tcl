@@ -1250,6 +1250,8 @@ translate g ReviewMoveWait {Изчакай дълбочината на прег�
 translate g ReviewMovetime {Ограничение на времето (ms)}
 translate g ReviewCloudEval {Cloud pre-pass}
 translate g ReviewEstimatedRating {оценка на представянето (от тази партия)}
+translate g ReviewEstimatedRatingBelow {под ≈%s}
+translate g ReviewLevelOrWeaker {или по-слаб}
 translate g ReviewOpeningMoves {Начални ходове}
 translate g ReviewFromPreset {%s (от профила на машината)}
 translate g ReviewProgress {Преглед на позиция %s от %s}

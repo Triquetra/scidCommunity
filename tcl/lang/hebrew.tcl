@@ -1210,6 +1210,8 @@ translate V ReviewMoveWait {המתן לעומק הסקירה}
 translate V ReviewMovetime {מגבלת זמן (ms)}
 translate V ReviewCloudEval {Cloud pre-pass}
 translate V ReviewEstimatedRating {הערכת ביצוע (ממשחק זה)}
+translate V ReviewEstimatedRatingBelow {מתחת ל≈%s}
+translate V ReviewLevelOrWeaker {או חלש יותר}
 translate V ReviewOpeningMoves {מהלכי פתיחה}
 translate V ReviewFromPreset {%s (מהגדרות המנוע)}
 translate V ReviewProgress {סוקר עמדה %s מתוך %s}
