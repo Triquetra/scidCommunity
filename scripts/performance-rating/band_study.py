@@ -159,6 +159,15 @@ def candidates_for(own, score):
     return out
 
 
+# Adjacent 400-Elo windows, as the card asks: P(game from the higher band looks
+# stronger) is a coin flip at 0.50 and has to reach about 0.65 before a finer
+# rung is worth anything. The expert band is pooled with master here because the
+# ladder's 200-point expert stratum is too narrow to be a "400-Elo band".
+PAIRS = [("800\u20131199", 800, 1199, "1200\u20131599", 1200, 1599),
+         ("1200\u20131599", 1200, 1599, "1600\u20131999", 1600, 1999),
+         ("1600\u20131999", 1600, 1999, "2000\u20132399", 2000, 2399),
+         ("2000\u20132399", 2000, 2399, "2400+", 2400, 4000)]
+
 CANDIDATES = [
     ("eslPerMove", "ESL per move", "loss"),
     ("acpl", "ACPL", "loss"),
@@ -247,11 +256,73 @@ def cluster_ci(rows, key, reps=BOOT, seed=11):
             float(np.percentile(meds, 2.5)), float(np.percentile(meds, 97.5)))
 
 
-def isotonic_mae(train, test, key, increasing):
-    kx, ky = pava([r[key] for r in train], [r["elo"] for r in train],
-                  increasing=increasing)
-    est = predict(kx, ky, [r[key] for r in test])
-    return float(np.mean(np.abs(est - np.array([r["elo"] for r in test]))))
+def auc(stronger_a, weaker_b):
+    """P(a looks at least as strong as b) + half the ties, with a from the
+    higher band. 0.50 is a coin flip; 1.0 is perfect separation."""
+    a = np.asarray(stronger_a, dtype=float)
+    b = np.asarray(weaker_b, dtype=float)
+    a = a[np.isfinite(a)]
+    b = b[np.isfinite(b)]
+    if not len(a) or not len(b):
+        return None
+    diff = a[:, None] - b[None, :]
+    return float((diff > 0).mean() + 0.5 * (diff == 0).mean())
+
+
+def auc_pair(rows, lo, hi, up_lo, up_hi, key, kind, reps=BOOT, seed=13):
+    """Cluster bootstrap of the adjacent-band AUC, resampling players in each
+    band independently (a player is not in both bands by construction)."""
+    def side(a, b):
+        sub = [r for r in rows if a <= r["elo"] <= b and r[key] == r[key]]
+        by = {}
+        for r in sub:
+            by.setdefault(r["player"], []).append(r[key])
+        return by
+
+    lo_by, hi_by = side(lo, hi), side(up_lo, up_hi)
+    if not lo_by or not hi_by:
+        return None
+    lo_vals = [v for vs in lo_by.values() for v in vs]
+    hi_vals = [v for vs in hi_by.values() for v in vs]
+    lo_players, hi_players = list(lo_by), list(hi_by)
+    # orientation: for a loss statistic the higher band should have the smaller
+    # value, so the AUC is computed on negated values; for a gain statistic on
+    # the values themselves. Ties are half credit either way.
+    sign = -1.0 if kind == "loss" else 1.0
+    point = auc([sign * v for v in hi_vals], [sign * v for v in lo_vals])
+    rng = np.random.default_rng(seed)
+    boots = []
+    for _ in range(reps):
+        hl = [v for i in rng.integers(0, len(hi_players), len(hi_players))
+              for v in hi_by[hi_players[i]]]
+        ll = [v for i in rng.integers(0, len(lo_players), len(lo_players))
+              for v in lo_by[lo_players[i]]]
+        boots.append(auc([sign * v for v in hl], [sign * v for v in ll]))
+    return {"auc": point, "nLow": len(lo_vals), "nHigh": len(hi_vals),
+            "ci": [float(np.percentile(boots, 2.5)),
+                   float(np.percentile(boots, 97.5))]}
+
+
+def calibration(est, act):
+    """Per predicted rung: median(predicted - actual). Also the achieved error."""
+    est = np.asarray(est, dtype=float)
+    act = np.asarray(act, dtype=float)
+    err = est - act
+    out = {"n": len(err),
+           "bias": float(np.median(err)),
+           "medianAbs": float(np.median(np.abs(err))),
+           "p90Abs": float(np.percentile(np.abs(err), 90)),
+           "byPredicted": [], "byActual": []}
+    for name, lo, hi in BANDS:
+        m = (est >= lo) & (est <= hi)
+        if m.any():
+            out["byPredicted"].append({"band": name, "n": int(m.sum()),
+                                       "median": float(np.median(err[m]))})
+        m = (act >= lo) & (act <= hi)
+        if m.any():
+            out["byActual"].append({"band": name, "n": int(m.sum()),
+                                    "median": float(np.median(err[m]))})
+    return out
 
 
 def heldout_univariate(rows, key, reps=5):
@@ -541,6 +612,28 @@ def main():
                     key=lambda t: t["heldoutMae"])
     top = [t["key"] for t in ranked[:args.topk]]
 
+    # ── adjacent-band separation (§7) ────────────────────────────────────
+    # P(a game from the higher band looks stronger), 0.50 = coin flip, 0.65 is
+    # the bar the card sets before finer rungs are worth anything. 200 cluster
+    # bootstrap resamples is enough for a ±0.04 interval at n = 120 per side,
+    # and keeps the whole table to seconds.
+    pairs = {}
+    for k, label, kind in CANDIDATES:
+        recs = []
+        for lo_name, lo, hi, hi_name, up_lo, up_hi in PAIRS:
+            r = auc_pair(rows, lo, hi, up_lo, up_hi, k, kind, reps=200)
+            recs.append(dict(lo=lo_name, hi=hi_name, **(r or {"auc": None, "ci": None,
+                                                              "nLow": 0, "nHigh": 0})))
+        pairs[k] = recs
+    print("\nadjacent-band separation (AUC; 0.50 = coin flip, 0.65 = the bar)")
+    print("statistic            " + "  ".join(f"{lo}v{hi}" for lo, _, _, hi, _, _ in PAIRS))
+    for k, label, _ in CANDIDATES:
+        cells = []
+        for rec in pairs[k]:
+            cells.append(f"{rec['auc']:.2f}[{rec['ci'][0]:.2f},{rec['ci'][1]:.2f}]"
+                         if rec["auc"] is not None else "   n/a   ")
+        print(f"{k:20s} " + " ".join(cells))
+
     # ── held-out folds: composite + per-rung lookup ──────────────────────
     sweep = []
     for k in (1, 2, 3, 4, 6, 8):
@@ -576,6 +669,7 @@ def main():
         "eco": eco,
         "bands": bands,
         "candidates": table,
+        "pairs": pairs,
         "topKeys": top,
         "compositeSweep": [{kk: v for kk, v in s.items()
                             if kk not in ("bandRows", "rungRows", "gaps", "pooled")}

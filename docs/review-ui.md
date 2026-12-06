@@ -714,6 +714,14 @@ pre-registered rule (docs/performance-rating.md) therefore keeps the curve as th
 display. The table, its measured range and its floor machinery stay in the
 module as the study's result; nothing in the report reads them.
 
+The bottom of the scale has now been measured as well, because caissabase has no
+rated game below 800: 300 Lichess games with both players under 800 read a median
+688 on their own scale, while the curve says 1086 — an over-claim of 410 Elo, and
+a third of those games named club players. The Lichess 1200–1599 seam scores
+22 ACPL worse than caissabase's 1200–1599, so the two scales are not poolable and
+no re-fit was made from them; the display is unchanged. The numbers are in
+[`performance-rating.md`](performance-rating.md).
+
 ```
   White performance rating (from this game): ≈2048
 ```
