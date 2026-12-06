@@ -247,6 +247,49 @@ loss rate (which predicts nothing) is between 406 and 454 Elo, against a constan
 predictor's 441.8: one game's moves simply do not carry a rating to within a
 band.
 
+### Adjacent-band separation
+
+The rank correlation is one way to ask the question; the card's own test is
+direct. For each candidate and each adjacent 400-Elo pair, P(the game from the
+higher band looks stronger) over player-games, clustered by player and
+bootstrapped (200 resamples per pair). 0.50 is a coin flip; a statistic has to
+reach about 0.65 before finer rungs are worth anything. Intervals are about
+±0.04 at n = 120 player-games per side and are in
+`data/band-study-150ms.json` under `pairs`.
+
+| statistic | 800–1199 v 1200–1599 | 1200–1599 v 1600–1999 | 1600–1999 v 2000–2399 | 2000–2399 v 2400+ |
+|---|---|---|---|---|
+| opening loss (1–10) | **0.63** | **0.66** | 0.48 | 0.60 |
+| own move of first ≥0.05 loss | 0.60 | 0.59 | 0.49 | 0.64 |
+| ACPL | 0.58 | 0.54 | 0.51 | **0.67** |
+| opening share of total loss | 0.60 | 0.58 | 0.51 | 0.47 |
+| ESL per move | 0.55 | 0.56 | 0.48 | **0.67** |
+| middlegame loss (11–30) | 0.58 | 0.51 | 0.51 | **0.66** |
+| dispersion: p99 | 0.55 | 0.60 | 0.45 | 0.64 |
+| Lichess accuracy | 0.56 | 0.57 | 0.47 | **0.66** |
+| dispersion: sd | 0.56 | 0.59 | 0.45 | **0.66** |
+| conversion | 0.50 | 0.49 | 0.53 | 0.47 |
+| dispersion: max | 0.54 | 0.60 | 0.45 | 0.64 |
+| moves-only: piece moves after 15 | 0.55 | 0.58 | 0.48 | 0.53 |
+| dispersion: p90 | 0.56 | 0.50 | 0.49 | **0.67** |
+| worst 5-move collapse | 0.53 | 0.61 | 0.44 | **0.65** |
+| rate of ≥0.10 losses | 0.54 | 0.54 | 0.48 | **0.65** |
+| moves-only: capture rate | 0.43 | 0.47 | 0.52 | 0.47 |
+| endgame loss (31+) | 0.46 | 0.51 | 0.45 | 0.54 |
+| moves-only: check rate | 0.45 | 0.44 | 0.55 | 0.48 |
+| moves-only: quiet-move rate | 0.57 | 0.53 | 0.45 | 0.56 |
+| moves-only: pawn-move rate | 0.54 | 0.51 | 0.49 | 0.42 |
+| moves-only: castling move | 0.52 | 0.43 | 0.51 | 0.55 |
+| rate of ≥0.20 losses | 0.54 | 0.57 | 0.47 | 0.60 |
+| rate of ≥0.50 losses | 0.52 | 0.50 | 0.51 | 0.51 |
+
+The headline is the middle of the ladder: **between 1600 and 2399 no statistic
+separates the adjacent bands** — every AUC is 0.42–0.55, i.e. a coin flip. The
+two lowest pairs are the only place a statistic clears 0.60: opening loss at
+0.63 and 0.66, with the ply of the first ≥0.05 loss just behind. At the top
+(2400+), most evaluation statistics reach 0.64–0.67, which is why a table can
+order the ends of the scale and cannot order its middle.
+
 ### Folds and baselines
 
 Player-disjoint: a player appears in exactly one test fold, and the whole
@@ -406,6 +449,68 @@ budget question within the range the app could pay — the statistic is flat in
 club play at all three, and the finding that a 150 ms pass cannot rate club-level
 play is not an artefact of the 150 ms.
 
+### The bottom of the ladder: Lichess beginners
+
+caissabase holds no rated game with both players under 800 — every such game in
+that base is unrated — so everything above says nothing about the bottom rung.
+The shipped curve is a fixed hand-written ladder with no fitted parameters, so
+an empty band cannot bias it; what the empty band costs is evidence, and this
+section buys it.
+
+**Corpus.** One month of the Lichess standard rated dump (`2026-11`, 30.9 GB
+compressed), streamed through `zstd -dc`, never extracted
+(`lichess_corpus.py`). The scan covered the first 7,428,748 games of the dump
+(it is chronological), and a uniform reservoir over them kept 300 games with
+both players under 800 and 300 with both 1200–1599. Standard, rated, decided,
+at least 40 plies, base of at least 180 s — bullet is excluded because at
+150 ms per position the engine would be measuring the clock — and no provisional
+("?") ratings. That is 600 games, 1,200 player-games, 589 beginner players.
+Every row carries `source: lichess`, the month, the game id and both Lichess
+ratings.
+
+| band | games | player-games | median rating | ESL/move [95% CI] | ACPL [95% CI] | accuracy % [95% CI] | opening loss | first ≥0.05 loss |
+|---|---|---|---|---|---|---|---|---|
+| Lichess beginner (< 800) | 300 | 600 | 688 (400–799) | 0.0530 [0.0493, 0.0569] | 79.9 [77.5, 83.0] | 64.1 [61.8, 65.9] | 0.062 [0.059, 0.066] | own move 4 |
+| Lichess seam (1200–1599) | 300 | 600 | 1422 (1202–1599) | 0.0417 [0.0402, 0.0447] | 56.6 [54.4, 58.2] | 74.3 [73.3, 75.7] | 0.029 [0.027, 0.031] | own move 6 |
+| caissabase 1200–1599 | 60 | 120 | 1439 | 0.0242 [0.0210, 0.0260] | 33.9 [32.3, 35.9] | 86.7 [84.7, 88.0] | 0.012 [0.011, 0.014] | own move 11 |
+
+**The seam does not hold, so the sources are not pooled.** At the same nominal
+1200–1599 rating the two corpora are not playing the same game: ACPL 56.6
+against 33.9 (+22.7, 95% CI +19.3 to +25.4), accuracy 74.3 against 86.7 (−12.4,
+−14.2 to −9.7), ESL/move 0.0417 against 0.0242, the first ≥0.05 loss five moves
+earlier. Restricting Lichess to rapid (base ≥ 600 s, 158 player-games) moves it
+barely: ACPL 55.2, accuracy 73.1, median rating 1453 — so it is not a blitz
+artefact. Lichess is Glicko-2 on a server pool and caissabase is OTB tournament
+play; the two scales cannot be assumed equal, and nothing here pools them. The
+Lichess numbers below are therefore on the Lichess scale, and they are used for
+the bottom band only — the band caissabase cannot supply at all.
+
+**What the curve says at the bottom.** For the 600 beginner player-games the
+curve's median figure is **1086 against a median Lichess rating of 688: an
+over-claim of +410 Elo**, median |error| 410, p90 808. The rung the words would
+name: 83 games "beginner" (13.8%), 300 "improver" (50.0%), 186 "club player"
+(30.9%), 22 "advanced club player" (3.7%), 9 "expert" or higher (1.5%). So
+"beginner" is reachable — the curve is not pinned to a floor — but the typical
+real beginner is named an improver, and almost a third are named club players.
+The rapid-only slice is the same picture (+456). At the Lichess seam the curve
+reads 1332 against 1422 (−90), so on the Lichess scale the curve is roughly
+right at 1400 and over-claims as the play worsens — the bottom is where the
+compression bites. This is the same defect the curve shows on the ladder's own
+corpus, where it reads 1565 for the improver band's median 1132; it is not a
+separate bottom-segment bug.
+
+**What a reshape would take — proposed, not applied.** At the measured beginner
+median (ACPL 79.9, accuracy 64.1, Lichess 688) the ladder would have to return
+**708** where it now returns 1101 (−393). The Lichess seam (ACPL 56.6) is
+already close (1334 against 1422), so a bottom-only reshape would leave ACPL
+≤ 57 alone and steepen below it: 57–80 → 1330…700, 80–100 → 700…300, and the
+300 floor from ACPL 100. That maps the measured beginner point to ≈700 and
+keeps the seam where it is. Its costs are real: every game at ACPL ≥ 100 would
+read the floor, and the ladder would still over-claim in 800–1600 on
+caissabase's own scale, where it reads 1565 for the improver band's 1132 and
+1650 for club's 1439. The edit moves the contradiction rather than removing it.
+It is not applied; the curve in the module is unchanged.
+
 ### The table
 
 `::perfrating::TABLE`, in the module, is the isotonic fit on all 720 player-games
@@ -462,12 +567,15 @@ would change the module's contract, and it is not the display. It lives in
 
 `scripts/performance-rating/README.md` has the commands: the seven-band corpus,
 the engine pass, features, the five-candidate fit, the 23-candidate band study
-with the per-band intervals and the ship criterion, the depth comparison and the
+with the per-band intervals, the adjacent-band separation and the ship criterion,
+the depth comparison, the Lichess beginner corpus and its seam check, and the
 report. `fit_calibration.py` prints the table that goes into
 `tcl/tools/perf_rating.tcl`; the module holds rows, never coefficients, so a
 re-fit replaces data and nothing else. `band_study.py` writes the candidate
-table, the composite sweep and the per-rung lookup; `report.py` reads the JSON
-artefacts and writes `data/REPORT.md`.
+table, the adjacency matrix, the composite sweep and the per-rung lookup;
+`lichess_corpus.py` streams the Lichess dump and writes the beginner and seam
+corpus, and `lichess_beginner.py` writes the beginner medians and the curve's
+over-claim; `report.py` reads the JSON artefacts and writes `data/REPORT.md`.
 
 ## Tests
 

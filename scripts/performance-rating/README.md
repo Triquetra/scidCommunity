@@ -51,6 +51,29 @@ any fit; then, per candidate, the seven band medians, the Spearman trend inside
 composite sweep and the verdict into `REPORT.md`.
 
 ```sh
+# 1c. the empty bottom band: beginners from one month of the Lichess dump.
+#     Streamed through zstd (no extraction); the script keeps a uniform
+#     reservoir of both-under-800 games and a 1200-1599 seam slice, with the
+#     Lichess rating and month recorded on every row.
+curl -s https://database.lichess.org/standard/lichess_db_standard_rated_2026-11.pgn.zst \
+    | zstd -dc | python3 lichess_corpus.py --month 2026-11 --max-seconds 1200 \
+        --out data/corpus-lichess.json
+
+python3 engine_pass.py --engine /path/to/stockfish \
+    --corpus data/corpus-lichess.json --movetime 0.15 --workers 10 --hash 16 \
+    --out data/evals-lichess.jsonl
+
+python3 features.py --evals data/evals-lichess.jsonl \
+    --corpus data/corpus-lichess.json \
+    --accuracy-tcl /path/to/scidCommunity/tcl/tools/accuracy.tcl \
+    --out data/features-lichess.json
+
+# the beginner medians, the seam against caissabase's own 1200-1599 band, and
+# what the shipped curve predicts for those games
+python3 lichess_beginner.py --out data/lichess-beginner.json
+```
+
+```sh
 # 1b. the older 100-point-band sample (KingBase2018, 500 games both 2001-2855)
 python3 extract_corpus.py --scid /path/to/scidCommunity --db /path/to/KingBase2018.si4 \
     --count 500 --seed 20261103 --lo 1200 --hi 2900 --min-plies 40 \
