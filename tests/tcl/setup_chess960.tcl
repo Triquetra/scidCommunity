@@ -11,7 +11,9 @@ source [file join $root tcl start.tcl]
 set ::autoLoadBases {}
 
 set fails 0
+set checks 0
 proc check {label cond} {
+    incr ::checks
     if {[uplevel 1 [list expr $cond]]} { puts "  ok   $label" } else { incr ::fails; puts "  FAIL $label" }
 }
 
@@ -58,5 +60,7 @@ check "out of range leaves the board alone" {[lindex $::setupFen 0] ne ""}
 
 destroy $w
 check "trace removed with the dialog" {[trace info variable ::setupFen] eq ""}
-puts "$fails failure(s)"
+# The count line every other harness prints: a summary that carries only the
+# failures cannot be told from a harness that never ran a check.
+puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]
