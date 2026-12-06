@@ -59,6 +59,12 @@ band from the same key, so the number and the words cannot contradict each other
 The curve is defined over 300–2900, so it has no floor that a beginner's game can
 be pinned to.
 
+The card that produced this study ended in the owner's decision, recorded in full
+under [the bottom of the ladder](#the-bottom-of-the-ladder-lichess-beginners):
+keep the curve, no reshape of its bottom, no downward correction, and the printed
+form — a stated interval — waits for the ridge estimator. So the line stays one
+bare figure per side today, and the words are read from that same figure.
+
 The table in `tcl/tools/perf_rating.tcl` was refitted for this card on a corpus
 sampled from each of the review's seven bands, and the card's study then asked
 whether *any* statistic measured at the review's budget orders those bands. Two
@@ -499,7 +505,7 @@ compression bites. This is the same defect the curve shows on the ladder's own
 corpus, where it reads 1565 for the improver band's median 1132; it is not a
 separate bottom-segment bug.
 
-**What a reshape would take — proposed, not applied.** At the measured beginner
+**What a reshape would take, and why it was not applied.** At the measured beginner
 median (ACPL 79.9, accuracy 64.1, Lichess 688) the ladder would have to return
 **708** where it now returns 1101 (−393). The Lichess seam (ACPL 56.6) is
 already close (1334 against 1422), so a bottom-only reshape would leave ACPL
@@ -510,6 +516,27 @@ read the floor, and the ladder would still over-claim in 800–1600 on
 caissabase's own scale, where it reads 1565 for the improver band's 1132 and
 1650 for club's 1439. The edit moves the contradiction rather than removing it.
 It is not applied; the curve in the module is unchanged.
+
+**The decision (owner, 2026-12-06): no reshape, no downward correction, and no
+interval display yet.** The arithmetic above is kept as the measurement, not as
+pending work.
+
+* The reshape is declined on mechanism rather than on arithmetic: it bakes a
+  Glicko-2↔OTB offset into a curve the app uses on over-the-board games, floors
+  every game at ACPL ≥ 100 at 300, and leaves the 800–1600 over-claim — 1565 read
+  for a 1132 median band — untouched.
+* A rule that lowers the number when the play looks weak is declined too. The
+  curve's error is asymmetric — +370 below 1200, −450 above 2400 — so a
+  one-directional correction doubles the error at the top and would name a
+  2600-rated player's game "advanced club player".
+* The interval display is accepted in principle and lands with the ridge
+  estimator, where the interval is that estimator's own residual spread rather
+  than a figure attached to this curve; that work also reports the ridge's
+  bottom-end over-claim on these same 600 Lichess games as an out-of-sample check
+  (they cannot train it, they can audit it).
+
+Until that lands the printed figure is unchanged, one per side, and it states no
+range.
 
 ### The table
 
