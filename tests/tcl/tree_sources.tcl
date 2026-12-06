@@ -320,8 +320,11 @@ if {[winfo exists $treeWin]} {
     check "the tree window says how many games reached the position" \
         [expr {[string first "4 of 4" [$treeWin.foot.status cget -text]] >= 0}] \
         [$treeWin.foot.status cget -text]
-    # A source replaced in place redraws the open window.
-    ::searchsets::AddSource $setMain $B $fb
+    # A source replaced in place redraws the open window. The filter it held when
+    # it was replaced a moment ago has been given back, so this is a fresh one.
+    set fbAgain [sc_filter new $B]
+    sc_filter reset $B $fbAgain full
+    ::searchsets::AddSource $setMain $B $fbAgain
     update
     check "the open window redrew with the new sources" \
         [expr {[string first "8 of 9" [$treeWin.foot.status cget -text]] >= 0}] \

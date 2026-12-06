@@ -1637,6 +1637,7 @@ translate d MergedStaleDatabase {A database in this list was closed. Search agai
 translate d MergedFlagFailed {%s of %s games could not be changed: %s}
 translate d SearchSetName {View %s · %s}
 translate d DBPresetReplace {Der findes en forudindstilling med dette navn — Gem erstatter den.}
+# ====== TODO To be translated ======
 translate d DBPresetHint {Prefilled from the selected databases; edit the name to save a second preset over the same databases.}
 translate d DBPresetDelete {Vil du slette forudindstillingen "%s"?}
 translate d SearchResultGone {Partiet, som dette resultat kommer fra, findes ikke længere i den database.}
