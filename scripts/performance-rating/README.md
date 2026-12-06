@@ -144,13 +144,26 @@ python3 report.py --band-study data/band-study-150ms.json \
     --study data/study-ladder.json --corpus data/corpus-ladder.json \
     --depth data/band-study-150ms-100.json,data/band-study-300ms.json,data/band-study-depth18.json \
     --out data/REPORT.md
+
+# 1d. the estimator that ships: a plain ridge over five per-game features, at
+#     k = 5 and k = 8, on the same player-disjoint folds, plus the out-of-sample
+#     audit on the 600 Lichess beginner player-games. --tcl prints the data block
+#     and nothing else, so a re-fit touches tcl/tools/perf_rating.tcl's data only.
+python3 ridge.py --evals data/evals-ladder.jsonl --corpus data/corpus-ladder.json \
+    --features data/features-ladder.json \
+    --lichess-evals data/evals-lichess.jsonl --lichess-corpus data/corpus-lichess.json \
+    --lichess-features data/features-lichess.json \
+    --out data/ridge-150ms.json --tcl
 ```
 
 `fit_calibration.py` prints the held-out MAE, bias and RMSE of ESL per move
 against ACPL, Lichess accuracy, the report's accuracy+ACPL curve and the ESL +
 decisive-error hybrid, plus the opponent-quartile table and the table it fits.
-Its `table` output is what gets pasted into `tcl/tools/perf_rating.tcl` — the
-module holds rows, never coefficients, so a re-fit replaces data and nothing
+`ridge.py` fits the estimator that ships — the five-feature plain ridge at k = 5
+and k = 8 — reports the held-out MAE, the calibration table by predicted rung,
+the achieved interval and the Lichess audit, and prints the data block that goes
+into `tcl/tools/perf_rating.tcl`. The module holds weights and the training
+mean/sd, never a second implementation, so a re-fit replaces data and nothing
 else.
 
 The run's own artefacts (corpus, eval records, features, studies, `REPORT.md`)

@@ -46,65 +46,42 @@ two alternatives it rejects are rejected by arithmetic, not taste:
   so `0.05 → 0.03` scores as a 60% collapse when 0.02 of expected score was at
   stake. The test file pins that case: 0.02 given away, not a ratio.
 
-`::perfrating::keptPercent` — `100·ΣE_after / ΣE_best`, a ratio of sums — is the
-statistic's own quality check and exists for the calibration. The report does
-not print it, and neither does anything else.
+`::perfrating::esl` is the sum the loss features average, over the per-move
+series those features are built from. The ratio-of-sums quality check that used
+to sit beside it (`keptPercent`) had one consumer — the ESL table's calibration —
+and went with the table.
 
 ## Display
 
-**The report prints the accuracy+ACPL curve (`estimateElo`), not the calibrated
-table.** There is one figure per side and one name for it: `sideSummary` returns
-`rating`, the header prints it, and `::reviewcoach::summaryFacts` names the level
-band from the same key, so the number and the words cannot contradict each other.
-The curve is defined over 300–2900, so it has no floor that a beginner's game can
-be pinned to.
+**The report prints one figure per side, read off the fitted estimator below.**
+There is one name for it: `sideSummary` returns `rating`, the header prints it,
+and `::reviewcoach::summaryFacts` names the level band from the same key, so the
+number and the words cannot contradict each other.
 
-The card that produced this study ended in the owner's decision, recorded in full
-under [the bottom of the ladder](#the-bottom-of-the-ladder-lichess-beginners):
-keep the curve, no reshape of its bottom, no downward correction, and the printed
-form — a stated interval — waits for the ridge estimator. So the line stays one
-bare figure per side today, and the words are read from that same figure.
+The estimator is the study's one surviving candidate: a **plain ridge over five
+per-player-game features**, one global weight set, no curve input. The
+accuracy+ACPL curve it replaces scored 454.2 MAE on the same player-disjoint
+folds; the ridge scores 396.6 (the section *The estimator that ships* below).
+The seven-band rung table and the earlier ESL-only table are gone from the
+module — a fit that reads a plateau across the middle of the scale was the defect
+this work exists to remove, and neither is what a reader is shown.
 
-The table in `tcl/tools/perf_rating.tcl` was refitted for this card on a corpus
-sampled from each of the review's seven bands, and the card's study then asked
-whether *any* statistic measured at the review's budget orders those bands. Two
-fits went through the pre-registered rule on player-disjoint held-out folds over
-the same corpus:
+The figure is a description with a measured width: the estimator's own held-out
+residuals are 377 Elo at the median absolute error and 753 at the 90th
+percentile. That interval is in the module (`::perfrating::interval`,
+`::perfrating::range`, `::perfrating::detailFor`) and **nothing prints it**. The
+printed form is the one decision still open: rung words as the headline with the
+number rounded to 100 and the interval beside it (recommended), the interval
+beside the number as it is today, or no display change. The line stays one bare
+figure per side until that is settled, and the number itself is the ridge's.
 
-* **ESL per move alone, isotonic** — the previous study's design. Condition (a)
-  passes (429.2 against 454.2 for the curve); condition (b) fails, because the
-  band medians are a plateau of 1860–1952 with adjacent gaps of +45, +25, −12,
-  −2, +35 Elo.
-* **The best composite, read through a per-rung table** — this card's design.
-  Twenty-three candidate statistics were tested; the composite of the eight best
-  was mapped by one mean composite per populated band. Condition (a) fails
-  (491.8 against 454.2, and worse than the 441.8 of a constant), and condition
-  (b) fails on one step: the composite's own band means run improver 1719 <
-  club 1848 < **expert 1906 < advanced 1918** < master 1944 < grandmaster 2026,
-  so the expert stratum sits below the advanced one.
-
-A table that reads the same number for a club game and an advanced-club game —
-or a higher number for an advanced-club game than for an expert one — is the
-defect this card exists to remove. The curve stays the display and the table
-stays the study's result. `data/REPORT.md` in the run's workspace carries the
-whole study: every band's n and interval, all 23 candidates with their band
-medians and trend test, the composite sweep, and the depth comparison. The
-subsections below are its summary.
-
-The table remains in the module with the machinery that would make it honest if
-it ever ships: `::perfrating::range` returns the measured range, `measured` says
-whether a loss per move is inside it, and `detailFor` hands a caller the rating,
-the loss and that answer together. Anything that prints the table must print a
-number outside the measured range as a bound, never as a rating the corpus did
-not see. The report reads none of it today.
-
-The statistic is computed the way the calibration computed it: for each move, the
-evaluation before it and an independent evaluation of the position it reaches —
-the pass's own search of the next ply, not the current search's ranked score for
-the move. A pass that runs inside an opening book does not search those plies, so
-they carry no evaluation and are not counted; with a book configured the line is
-therefore read over fewer moves than the fit saw. Searching book plies only to
-rate them would give away the book.
+The features are computed the way the calibration computed them: for each move,
+the evaluation before it and an independent evaluation of the position it reaches
+— the pass's own search of the next ply, not the current search's ranked score
+for the move. A pass that runs inside an opening book does not search those
+plies, so they carry no evaluation and are not counted; with a book configured
+the features are read over fewer moves than the fit saw. Searching book plies
+only to rate them would give away the book.
 
 ## The calibration
 
@@ -397,7 +374,7 @@ The per-rung table gets four of the five steps right and by a wide margin, and
 inverts the fifth by 195 Elo — advanced club player reads *above* expert. It
 also costs 37 Elo of held-out accuracy against the curve, and 50 against a
 constant. **Condition (a) fails and condition (b) fails.** The table is not the
-display; the curve stays.
+display; the curve stayed for that card, and the ridge below is what replaces it.
 
 Why one step inverts is visible in the statistic, not only in the fit. The expert
 band (2000–2199) is a narrow 200-point band whose games the engine scores like
@@ -538,53 +515,176 @@ pending work.
 Until that lands the printed figure is unchanged, one per side, and it states no
 range.
 
-### The table
+### The estimator that ships: ridge, k = 5
 
-`::perfrating::TABLE`, in the module, is the isotonic fit on all 720 player-games
-read at a grid, rounded to 25 and re-monotonised:
+The study's one surviving candidate, measured on the same 720 player-games and
+the same player-disjoint folds (`scripts/performance-rating/ridge.py`,
+`data/ridge-150ms.json`). Player-disjoint 5-fold, three repeats, the penalty
+chosen on inner folds of the training rows only, features z-scored on the
+training rows. Held-out predictions are pooled across repeats.
 
-| ESL per move | rating |
+| estimator | held-out MAE |
 |---|---|
-| 0.0000 | 2350 |
-| 0.0025 | 2350 |
-| 0.0050 | 2250 |
-| 0.0075 | 2000 |
-| 0.0100 | 2000 |
-| 0.0125 | 2000 |
-| 0.0150 | 1950 |
-| 0.0200 | 1925 |
-| 0.0250 | 1850 |
-| 0.0300 | 1750 |
-| 0.0400 | 1750 |
-| 0.0500 | 1650 |
-| 0.0600 | 1650 |
-| 0.0800 | 1275 |
-| 0.1000 | 1150 |
+| constant (training-fold mean) | 442.0 |
+| today's curve (`estimateElo`) | 454.2 |
+| **ridge, k = 5** | **396.6** |
+| ridge, k = 8 | 392.6 |
 
-Between rows the lookup interpolates; outside them it clamps, and the module
-states the measured range (1150–2350) so a caller can word an outside number as
-a bound. The corpus's own 10–90% range of ESL per move is 0.0099–0.0405, i.e.
-most games read the middle of the table — the plateau in the band medians.
+Per repeat the k = 5 fit scores 395.7, 395.4 and 398.6 — the fold draw does not
+move it. The penalty is nearly inert at this sample size: fixed at α = 1 the
+held-out MAE is 396.5, at α = 8 it is 396.8, at α = 32 it is 397.9, and the
+inner folds pick the grid's floor (α = 0.05). It is a shrunk line, but at 720
+rows it is effectively least squares, and a larger corpus is free to move the
+penalty.
 
-The per-rung composite table is a study result and is not in the module: its
-input is a composite score, not ESL per move, so putting it in `::perfrating`
-would change the module's contract, and it is not the display. It lives in
-`data/band-study-150ms.json` until the owner decides whether it should.
+**k = 5 ships, not k = 8.** The eighth feature set buys 4.0 Elo of MAE (1.0%) and
+costs a collinear pair: with the opening share of total loss in the model, the
+opening-loss coefficient moves from −129 to −14, i.e. the two features split one
+signal between them and a re-fit on a new corpus would move both. The card's rule
+was to prefer k = 5 unless k = 8 is as cheap to maintain; a pair whose
+coefficients trade places is not.
+
+The weights, as they sit in `tcl/tools/perf_rating.tcl` (`mean` and `sd` are the
+training corpus's, so the line is read on standardised features):
+
+| feature | coefficient | mean | sd |
+|---|---|---|---|
+| opening loss, own moves 1–10 | −129.19 | 0.013041 | 0.011030 |
+| ACPL (capped at 300) | −115.08 | 32.814537 | 15.757859 |
+| piece moves after move 15 | +53.85 | 0.648017 | 0.155436 |
+| rate of ≥ 0.10 losses | +118.49 | 0.056787 | 0.045638 |
+| middlegame loss, own moves 11–30 | −92.17 | 0.028761 | 0.017757 |
+| intercept | 1893.46 | | |
+
+Opening loss, ACPL and middlegame loss push the rating down and the piece rate
+pushes it up, as expected. The positive sign on the rate of ≥ 0.10 losses is
+**not** a claim that giving away big losses is good: with ACPL in the model, that
+rate is a dispersion term — the same total loss spread over more moves reads
+higher than one collapse — and on its own it is a loss feature like the others.
+
+#### Calibration by predicted rung
+
+Held-out predictions grouped by the band the *prediction* falls in; `bias` is the
+median predicted minus actual rating in that group.
+
+| predicted rung | n | median predicted | median actual | bias | median \|error\| | p90 |
+|---|---|---|---|---|---|---|
+| beginner | 0 | — | — | — | — | — |
+| improver | 15 | 1128 | 1181 | −159 | 159 | 1024 |
+| club player | 183 | 1488 | 1318 | +146 | 354 | 879 |
+| advanced club player | 1238 | 1860 | 1909 | −24 | 416 | 750 |
+| expert | 636 | 2073 | 2185 | −92 | 317 | 731 |
+| master | 83 | 2238 | 2440 | −180 | 230 | 457 |
+| grandmaster | 0 | — | — | — | — | — |
+
+Two structural facts follow from the same table:
+
+* **The line cannot reach the ladder's ends.** Its held-out predictions span
+  820–2319: no game, however clean, is predicted inside the beginner band, and
+  none inside the grandmaster band. Even the best case the line can express — no
+  loss at all, a piece on every late move — lands in the 2400s
+  (`tests/tcl/perf_rating.tcl` pins it).
+* **The bias is not one-directional.** It is +146 in the club rung and −180 in
+  the master rung, which is why no single downward or upward shift is a fix.
+
+#### What the report prints, before and after
+
+Median held-out prediction per *actual* band, the curve against the ridge on the
+same rows. This is the diff a reader sees: the number changes, the format does
+not.
+
+| actual band | n | actual median | curve | ridge | curve MAE | ridge MAE |
+|---|---|---|---|---|---|---|
+| improver | 360 | 1132 | 1565 | 1762 | 539 | 622 |
+| club player | 360 | 1439 | 1650 | 1869 | 368 | 434 |
+| advanced club player | 360 | 1842 | 1740 | 1937 | 298 | 166 |
+| expert | 360 | 2118 | 1736 | 1931 | 430 | 219 |
+| master | 360 | 2295 | 1728 | 1938 | 543 | 377 |
+| grandmaster | 360 | 2578 | 2026 | 2018 | 546 | 563 |
+
+The ridge wins where the corpus is dense (advanced, expert, master — 166/219/377
+against 298/430/543) and loses at both ends: it over-claims the improver and club
+bands by more than the curve does, and it is level with the curve at grandmaster.
+On this corpus the curve's own compression is smaller at the bottom than the
+ridge's, because the curve at least reads a very inaccurate game as very
+inaccurate. Pooled over all bands the ridge is 57.6 Elo better; per band it is
+not uniformly better.
+
+#### The achieved interval
+
+From the shipped estimator's own held-out residuals, not from the curve:
+
+| | k = 5 | k = 8 |
+|---|---|---|
+| median \|error\| | **377** | 366 |
+| p90 \|error\| | **753** | 749 |
+| median signed error | −47 | −39 |
+
+The p90 is 753 Elo — wider than the expert and master rungs put together, and
+almost two club rungs. That is the honest width of a single game's evidence with
+these five features and no clock, and it is the reason the printed form is a
+question for the owner rather than a formatting detail.
+
+#### Out-of-sample audit: the 600 Lichess beginner games
+
+The 600 beginner player-games from
+[the bottom of the ladder](#the-bottom-of-the-ladder-lichess-beginners) never
+trained this model — they are a different population on a different rating scale
+— so they audit it, and they are the only data here from below 800.
+
+| | ridge (shipped weights) | curve |
+|---|---|---|
+| median actual rating | 688 | 688 |
+| median predicted | **1023** | 1086 |
+| over-claim | **+335** | +410 |
+| median \|error\| | **404** | 410 |
+| p90 \|error\| | 991 | 808 |
+| the words name | beginner 217 · improver 176 · club 125 · advanced 73 · expert 9 | beginner 83 · improver 300 · club 186 · advanced 22 · expert+ 9 |
+
+The ridge cuts the bottom-end over-claim from +410 to +335 and names three times
+as many of these games "beginner" as the curve does (36% against 14%), but its
+p90 error is wider (991 against 808) because the linear fit extrapolates harder
+on the worst play before the floor clamps it. The bottom is improved, not fixed:
+a typical real beginner still reads 335 Elo above their rating.
+
+### The weights in the module, and what is not there
+
+`::perfrating::WEIGHTS`, `INTERCEPT` and the interval data are the whole fit.
+There is no table left: the ESL table, the per-rung table and the machinery that
+read them (`estimate`, `table`, `tableMonotone`, `keptPercent`) are removed, and
+`tcl/tools/perf_rating.tcl` no longer holds a second implementation of anything —
+a re-fit replaces the data block and nothing else. `::perfrating::esl` and the
+per-move series stay because the features are built from them and the tests pin
+the arithmetic.
+
+The measured-range machinery §13 asked to land even though nothing reads it is
+here as the interval API: `::perfrating::interval` returns the two residual
+figures, `::perfrating::range` turns a rating into its low/high pair,
+`::perfrating::measured` answers whether the corpus covered that rating
+(400–2785: the lowest Lichess beginner game and the highest rated game in the
+fit), and `::perfrating::detailFor` hands a caller all of it at once. **The
+report reads none of it** — the display wiring is the decision below.
 
 ### What this number is worth
 
-* **Held-out MAE is 454 Elo for the shipped curve on this corpus**, 406 for the
-  best single statistic and 492 for the per-rung table, in a pool whose rating sd
-  is 507. The statistic explains about 6% of the variance in rating (r = −0.238
-  over the whole corpus for ESL per move). It is a description of the play, not
-  a measurement of the player. The report prints no confidence figure, and the
-  number must not be read as one.
+* **Held-out MAE is 396.6 Elo for the shipped ridge** on this corpus, against
+  454.2 for the curve it replaces and 442.0 for the best constant, in a pool
+  whose rating sd is 507. It is a description of the play, not a measurement of
+  the player. The report prints no confidence figure, and the number must not be
+  read as one.
+* **Its measured error is 377 Elo at the median, 753 at p90.** That is the width
+  the module carries and nothing prints.
+* **It is compressed at the ends.** Held-out predictions span 820–2319, so the
+  beginner and grandmaster rungs are not reachable at all and the words beside
+  the number will land in the middle bands. Exact-rung agreement on the corpus
+  is 19%, within one rung 56% — the same as the curve's 21% and 56%. The words
+  carry the level about as well as they did; the number carries it better.
 * **One game is not a rating.** The report says "performance rating (from this
   game)" for that reason: a player's own rating and this figure are different
   quantities, and the app never subtracts one from the other.
-* **The scale is tied to the budget.** Deeper evaluations raise both ACPL and
-  ESL on the same game, so a table fitted at one budget is not exactly right at
-  another. The table records the budget it came from.
+* **The scale is tied to the budget.** Deeper evaluations move both ACPL and the
+  loss features, so a fit made at one budget is not exactly right at another.
+  The module records the budget it came from.
 * **Opponent strength is not an input.** It is measurable and it matters, and
   the design withholds it; that is the price of a moves-only figure.
 * Book plies, unjudged plies and a side with no measured move are all handled
@@ -593,26 +693,29 @@ would change the module's contract, and it is not the display. It lives in
 ## Reproducing it
 
 `scripts/performance-rating/README.md` has the commands: the seven-band corpus,
-the engine pass, features, the five-candidate fit, the 23-candidate band study
-with the per-band intervals, the adjacent-band separation and the ship criterion,
-the depth comparison, the Lichess beginner corpus and its seam check, and the
-report. `fit_calibration.py` prints the table that goes into
-`tcl/tools/perf_rating.tcl`; the module holds rows, never coefficients, so a
-re-fit replaces data and nothing else. `band_study.py` writes the candidate
-table, the adjacency matrix, the composite sweep and the per-rung lookup;
-`lichess_corpus.py` streams the Lichess dump and writes the beginner and seam
-corpus, and `lichess_beginner.py` writes the beginner medians and the curve's
-over-claim; `report.py` reads the JSON artefacts and writes `data/REPORT.md`.
+the engine pass, features, the 23-candidate band study with the per-band
+intervals, the adjacent-band separation and the ship criterion, the depth
+comparison, the Lichess beginner corpus and its seam check, the ridge fit, and
+the report. `ridge.py` fits the shipped estimator and prints the data block that
+goes into `tcl/tools/perf_rating.tcl`; the module holds weights and the training
+mean/sd, never a second implementation, so a re-fit replaces data and nothing
+else. `band_study.py` writes the candidate table, the adjacency matrix, the
+composite sweep and the per-rung lookup; `lichess_corpus.py` streams the Lichess
+dump and writes the beginner and seam corpus, and `lichess_beginner.py` writes
+the beginner medians and the curve's over-claim; `report.py` reads the JSON
+artefacts and writes `data/REPORT.md`.
 
 ## Tests
 
-`tests/tcl/perf_rating.tcl` (31 checks) covers the table's shape and
-monotonicity, the lookup's interpolation, clamping and bin rounding, the stated
-measured range, the two games' ESL and accuracy arithmetic, the `0.05 → 0.03`
-case, the ratio of sums against the mean of ratios on a set containing a
-zero-`E_best` move, and the side attribution across holes and book plies.
-`tests/tcl/review_report.tcl` covers the block: one rating line per side, that
-figure being the accuracy+ACPL curve, no band, no clamped-floor wording, no
-expected-score figure, no kept percentage, and a byte-identical block when the
-moves carry ratings. `tests/tcl/review_coach.tcl` pins the seven band edges and
-checks that a badly played side is named at a level rather than as a bound.
+`tests/tcl/perf_rating.tcl` (45 checks) covers the fit's shape, that every
+weighted feature is one the module computes, the five features on constructed
+games (phase windows, the ≥ 0.10 rate, piece moves after 15, a feature the game
+could not measure), the line's direction and its clamping, the measured
+interval and the range/measured/detailFor machinery, and the statistic's own
+arithmetic: the two games' ESL and accuracy (95.60 for 0.40 given away, 80.39 for
+0.89), the `0.05 → 0.03` case as 0.02 rather than a ratio, and side attribution
+across holes and book plies. `tests/tcl/review_report.tcl` covers the block: one
+rating line per side, that figure being the fitted estimator and not the curve,
+no band, no expected-score figure, and a byte-identical block when the moves
+carry ratings. `tests/tcl/review_coach.tcl` pins the seven band edges and checks
+that a badly played side is named at a level rather than as a bound.

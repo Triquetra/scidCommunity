@@ -551,17 +551,21 @@ check "a rating line for each side" \
 check "the accuracy+ACPL estimate is gone, not beside it" \
     [expr {[string first "estimated Elo" $text] < 0}]
 # One figure for one player: the number the header prints is that side's own
-# accuracy+ACPL estimate, which is what the coach's level band reads. A report
-# that printed the calibration table's number beside a level named from the
-# curve showed "≈2400" and "club player" for the same player in one review.
+# performance rating from the fitted estimator, which is what the coach's level
+# band reads. A report that printed one estimator's number beside a level named
+# from another showed "≈2400" and "club player" for the same player in one
+# review.
 set wsum [::reviewreport::sideSummary $moves white]
 set bsum [::reviewreport::sideSummary $moves black]
 set printed [lmap {_ r} [regexp -all -inline {≈([0-9]+)} $text] { string trim $r }]
 checkEq "the header prints the estimate for each side's own figures" \
     $printed [list [dict get $wsum rating] [dict get $bsum rating]]
-checkEq "and that is that side's accuracy+ACPL estimate, not a table row" \
+checkEq "and that is the fitted estimator, not the accuracy+ACPL curve" \
     [dict get $wsum rating] \
-    [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]
+    [::perfrating::estimateFor $moves white]
+check "and the curve's number is not what it prints" \
+    [expr {[dict get $wsum rating] ne [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]}] \
+    [list [dict get $wsum rating] [::reviewreport::estimateElo [dict get $wsum accuracy] [dict get $wsum acpl]]]
 check "the block carries no band" [expr {[string first "±" $text] < 0}]
 
 # Nothing derived from the internal statistic reaches the reader: no loss

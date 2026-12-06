@@ -43,9 +43,20 @@ if {[llength [info commands ::accuracy::winPercent]] == 0} {
         if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
     }
 }
-# tcl/tools/perf_rating.tcl is not loaded here: its table is the calibration
-# study's result and no longer what the report prints (see `rating` in
-# ::reviewreport::sideSummary). Its own harness loads it.
+# tcl/tools/perf_rating.tcl carries the fitted estimator `rating` is read from
+# (a ridge over five per-game features); the module's data block is the fit, and
+# a re-fit replaces it. The configured directory is only joined when the global
+# exists, so a tclsh harness with no ::scidTclDir still finds the sibling file.
+if {[llength [info commands ::perfrating::estimateFor]] == 0} {
+    set _rrc_perf [list [file join [file dirname [info script]] perf_rating.tcl]]
+    if {[info exists ::scidTclDir]} {
+        set _rrc_perf [linsert $_rrc_perf 0 [file join $::scidTclDir tools perf_rating.tcl]]
+    }
+    foreach f $_rrc_perf {
+        if {[file exists $f]} { catch { source -encoding utf-8 $f } ; break }
+    }
+    unset _rrc_perf
+}
 if {[llength [info commands ::chessboard::fromFen]] == 0} {
     foreach f [list [file join $::scidTclDir utils chessboard.tcl] \
                    [file join [file dirname [info script]] .. utils chessboard.tcl]] {
@@ -587,14 +598,13 @@ proc ::reviewreport::sideSummary {moves side} {
     # One figure, under one name: `rating` is what the report prints and what the
     # coach's level band reads (`::reviewcoach::summaryFacts`), so a report cannot
     # show an estimate beside a level a different estimate named. It is the
-    # accuracy+ACPL curve for now - the same number the level bands were drawn
-    # on - because ::perfrating's table has no measured row below about 2100:
-    # its corpus is 500 games with both players rated 2001-2855, so a game at
-    # club level extrapolates to that floor and printed ≈2400 beside "club
-    # player". Recalibrating the table is its own piece of work, and until it
-    # lands the table is not what a reader is shown.
+    # fitted estimator in ::perfrating -- a ridge over the play itself (opening
+    # loss, ACPL, piece moves after move 15, the rate of big losses, middlegame
+    # loss), measured on player-disjoint folds at 396.6 MAE against 454.2 for the
+    # accuracy+ACPL curve it replaces (docs/performance-rating.md). A side the
+    # pass measured no move for has no rating, because it has no play to read.
     return [dict create accuracy $acc acpl $acpl tally $tally \
-        rating [estimateElo $acc $acpl]]
+        rating [::perfrating::estimateFor $moves $side]]
 }
 
 proc ::reviewreport::moveNumber {ply} {

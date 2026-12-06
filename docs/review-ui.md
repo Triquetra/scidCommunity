@@ -699,28 +699,33 @@ one line per side, and it is the **same estimate the coach's level band reads**:
 review that printed ≈2400 beside "club player" was reading two numbers for one
 player.
 
-It is the accuracy+ACPL estimate (`estimateElo`), and the recalibration study is
-why. The table in `tcl/tools/perf_rating.tcl` — expected-score loss per move,
-rows only, no coefficients — was refitted on a corpus sampled from each of the
-seven level bands, and two fits were then measured against a pre-registered rule
-on player-disjoint held-out folds. The single-statistic fit beats the curve's
-average error but reads a plateau across the middle of the scale; the per-rung
-fit of the best composite gets four of the five adjacent steps right and inverts
-the fifth (advanced club player above expert), and its average error is worse
-than a constant's. Either way a club game and an advanced-club game read the same
-or wrongly ordered level, so the words beside the number would name one level for
-two populations. That is the defect this figure exists to avoid, and the
-pre-registered rule (docs/performance-rating.md) therefore keeps the curve as the
-display. The table, its measured range and its floor machinery stay in the
-module as the study's result; nothing in the report reads them.
+It is a **plain ridge over five per-game features** — opening loss, ACPL, the
+share of piece moves after move 15, the rate of ≥ 0.10 losses, and middlegame
+loss — with one global weight set and no curve input. On player-disjoint held-out
+folds over the seven-band corpus it scores 396.6 MAE against 454.2 for the
+accuracy+ACPL curve it replaced, and its own held-out residuals put the figure's
+width at 377 Elo (median) and 753 (p90). That interval is in the module and
+nothing prints it yet: the printed form is one open decision (rung words with the
+number rounded to 100 and the interval beside it, the interval beside the number
+as it is today, or no display change), so the line stays one bare figure.
+`docs/performance-rating.md` carries the fit, the weights, the calibration table
+by predicted rung, and what the change does to the printed number band by band.
 
-The bottom of the scale has now been measured as well, because caissabase has no
-rated game below 800: 300 Lichess games with both players under 800 read a median
-688 on their own scale, while the curve says 1086 — an over-claim of 410 Elo, and
-a third of those games named club players. The Lichess 1200–1599 seam scores
-22 ACPL worse than caissabase's 1200–1599, so the two scales are not poolable and
-no re-fit was made from them; the display is unchanged. The numbers are in
-[`performance-rating.md`](performance-rating.md).
+The measurement is blunt about the words. The line's held-out predictions span
+820–2319, so it never names the beginner or grandmaster rung; the level it names
+is exactly right for 19% of games and within one rung for 56%, against the
+curve's 21% and 56%. The number carries the level better than the curve did; the
+words beside it carry it about the same. That is why the interval, not the
+rounding, is the part of the display that matters.
+
+The bottom of the scale was measured separately, because caissabase has no rated
+game below 800: 300 Lichess games with both players under 800 read a median 688
+on their own scale, while the curve says 1086 — an over-claim of 410 Elo, and a
+third of those games named club players. The fitted line, which never saw those
+games, reads 1023 for them: an over-claim of 335, and 36% named beginner. The
+Lichess 1200–1599 seam scores 22 ACPL worse than caissabase's 1200–1599, so the
+two scales are not poolable and nothing was re-fitted from them. The numbers are
+in [`performance-rating.md`](performance-rating.md).
 
 ```
   White performance rating (from this game): ≈2048
@@ -986,7 +991,7 @@ plain-text form.
 | `tcl/tools/review_annotate.tcl` | `::reviewannotate` - the two marks the review writer asks for: `writeTactical` (the T flag and its difficulty comment) and `openingMark` (the Annotator tag's opening entry) |
 | `tcl/tools/review_ui.tcl` | `::reviewui` — button state, the call a press makes, dialog values, the time cap's note, the status line |
 | `tcl/tools/review_report.tcl` | the deterministic report: accuracy, ACPL, the performance rating, key moments, and the phase split with the three-signal opening boundary |
-| `tcl/tools/perf_rating.tcl` | `::perfrating` — the calibration table (expected-score loss per move → rating), its lookup and clamping, and the expected-score arithmetic the fit is on |
+| `tcl/tools/perf_rating.tcl` | `::perfrating` — the fitted performance rating: the ridge's weights, the training mean/sd and intercept, the five per-game features they are read on, the measured interval and its `range`/`measured`/`detailFor` machinery, and the expected-score arithmetic the features are built from |
 | `tcl/tools/review_coach.tcl` | `::reviewcoach` — the facts a coach may use, the prompts built from them, and the prose layer: `start`, `place`, `finish`, `clear`, `strip`, `stripHeader`. No model, no network |
 | `tcl/tools/review_prose.tcl` | `::reviewprose` — the queue: one request at a time through `::auto_comment::queryAsync`, cache-keyed, with progress, cancel and a failed request dropped. Two callers: the review's coach prompts and the threat probe's one sentence |
 | `tcl/tools/review_threat.tcl` | `::reviewthreat` — "What's the threat?": `sideName`, `san`, `threatClauses`, `forcing`, `answer`, `factsBlock`, `prompt`, `search` (one shot, connection `reviewThreat`), `block`, `stripOwn`, `write` (the move comment, cursor restored), `prose`, `spoken`, `ready`, `ask`. Writes one line into the move's comment |
@@ -1000,8 +1005,8 @@ plain-text form.
 | `tests/tcl/review_cloud.tcl` | 169 checks: the comparison table (depth-only, the tie, `D > C > L`, and the strictly-deeper rule that decides when a reply may stop a search), the FEN replay a spec needs, mover-relative score and mate normalisation, the reply the verdict cannot use, a depth-only position the cloud covers with no `go` at all, a capped position where the deeper evaluation wins either way, a reply at the bound that does not cancel the search (fresh and cached) and one past it that does, a reply that never lands, a transport failure that stops the pass asking (including the empty-body shape a real outage produces) and a transport that will not start at all, the latch ending with the pass rather than the session, the engine going away with a held evaluation still naming its source, a 404 for a position Lichess holds nothing for being remembered, the no-curl fallback to the Tcl http package, the FEN-keyed cache across move counters, the per-config pre-pass switch and the variant both leaving the pass local, and the verifier's own pass asking the cloud nothing |
 | `tests/tcl/review_verify.tcl` | 66 checks: only Brilliant and Great are jobs, book skips them but a named ply does not, the second engine agreeing or disagreeing about the move and about a Great move's gap, a correction only ever moving down to Best, a miss never becoming a candidate, fail-closed answers (nothing, an empty result, no second line, a bound), a mate score, and the callers that decide to write — `runDone`, `finalize_game` and `commit` — each reaching the seam with its verifier and bounds and writing its answer, with an all-flat run changing nothing, a cancelled batch not writing, a Rapid Annotate commit refusing another database, the verifier start waiting for the old connection to close, Cancel before that idle start dropping the run, that cancellation finishing the progress job, and an answer from a previous batch writing nothing |
 | `tests/tcl/review_verify_engine.tcl` | 56 checks: the verifier driven through the driver's own queue against a stub second engine at the pass's depth and cap, two lines asked for, the disagreement demoting both labels, the agreement correcting nothing, a silent answer correcting nothing, an engine lost mid-search writing as unverified, Cancel dropping the search, the engine closed after the reply rather than inside it, the seam handing the search the pass's own depth and cap, two callers taking turns on the one connection, the analysis engine refusing to verify itself, cancelling a queued token, and no `vwait` anywhere in the verifier path |
-| `tests/tcl/review_report.tcl` | 125 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, each side's own accuracy+ACPL estimate - the figure the coach's level band reads, so no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
-| `tests/tcl/perf_rating.tcl` | 23 checks: the table's shape, monotonicity and bin grid, the lookup's interpolation, clamping and rounding at both ends, the two games' ESL and accuracy arithmetic (95.60 for 0.40 given away, 80.39 for 0.89), the `0.05 → 0.03` case as 0.02 rather than a ratio, the ratio of sums against the mean of ratios on a set with a zero-`E_best` move, side attribution across holes and book plies, and a side with no judged move getting no estimate |
+| `tests/tcl/review_report.tcl` | 125 checks: accuracy as the app's own figure and the parity a phase starting on Black's move needs, Elo, key moments, the endgame rule — one material total, with the six-piece net rejected at 38 points — the opening boundary — Smyrnov met and half met, rook-less and file/rank connectivity, mixedness at 150 and 161, the material net at ten and eleven, the first-firing signal at 17/21/25, no ply floor — the performance rating line (one per side, the fitted estimator's number rather than the curve's — the figure the coach's level band reads, so no band, no expected-score figure, a block that cannot see a rating in the PGN: neither rating, one, both) — and the block removal, two writes deep |
+| `tests/tcl/perf_rating.tcl` | 45 checks: the fit's shape and that every weighted feature is one the module computes, the five features on constructed games (phase windows, the ≥ 0.10 rate, piece moves after 15, a feature the game could not measure), the line's direction, its clamping at both ends and its measured interval, the `range`/`measured`/`detailFor` machinery, the two games' ESL and accuracy arithmetic (95.60 for 0.40 given away, 80.39 for 0.89), the `0.05 → 0.03` case as 0.02 rather than a ratio, side attribution across holes and book plies, and a side with no judged move getting no estimate |
 | `tests/tcl/comment_colors.tcl` | 14 checks: the two writer colours, the wrapper's escaping and per-line form, the empty-wrapper cleanup, and a strip that takes a wrapper with its line while a reader's note beside it stays |
 | `tests/tcl/comment_default_color_tk.tcl` | 8 checks: under Tk: unspanned text takes `::pgnColor(Comment)`, the Format menu carries the entry, and choosing a colour saves it, repaints the editor and tells the PGN window |
 | `tests/tcl/comment_infobar_tk.tcl` | 36 checks: under Tk: the palette follows the Lichess/ChessBase annotation format, the Format menu offers it as two columns of unlabelled squares with a custom-colour entry, the Info Bar prints a coloured comment rather than its span tags, an invalid span colour falls back to the comment colour, and unused colour tags are pruned |
