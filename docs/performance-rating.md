@@ -70,10 +70,12 @@ The figure is a description with a measured width: the estimator's own held-out
 residuals are 377 Elo at the median absolute error and 753 at the 90th
 percentile. That interval is in the module (`::perfrating::interval`,
 `::perfrating::range`, `::perfrating::detailFor`) and **nothing prints it**. The
-printed form is the one decision still open: rung words as the headline with the
-number rounded to 100 and the interval beside it (recommended), the interval
-beside the number as it is today, or no display change. The line stays one bare
-figure per side until that is settled, and the number itself is the ridge's.
+line is one bare figure per side, and that is the settled form rather than a
+default: the interval was declined for the line, and so were the level words
+beside the number. The words are the coach's — `summaryFacts` names each side's
+measured level from this same `rating` — so printing them beside the figure
+would state one estimate twice in one report. What the width is worth stays
+here, in this document, where a reader can see what 377 Elo means.
 
 The features are computed the way the calibration computed them: for each move,
 the evaluation before it and an independent evaluation of the position it reaches
@@ -622,8 +624,9 @@ From the shipped estimator's own held-out residuals, not from the curve:
 
 The p90 is 753 Elo — wider than the expert and master rungs put together, and
 almost two club rungs. That is the honest width of a single game's evidence with
-these five features and no clock, and it is the reason the printed form is a
-question for the owner rather than a formatting detail.
+these five features and no clock, and it is why the line is read as a
+description rather than a measurement: the interval is recorded here, not
+printed beside the figure.
 
 #### Out-of-sample audit: the 600 Lichess beginner games
 

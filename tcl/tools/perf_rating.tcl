@@ -68,8 +68,8 @@ namespace eval ::perfrating {
 
     # The estimator's own held-out residuals, in Elo: median absolute error and
     # the 90th percentile. This is the measured interval, not a figure borrowed
-    # from the curve. Nothing in the report prints it yet -- the printed form is
-    # the owner's decision (docs/performance-rating.md).
+    # from the curve. Nothing in the report prints it: the line is the point
+    # estimate alone (docs/performance-rating.md, "Display").
     variable INTERVAL {377 753}
 
     # The ratings the corpus actually covers: the lowest Lichess beginner game
@@ -300,7 +300,7 @@ proc ::perfrating::interval {} {
 }
 
 # What the number admits: the point estimate's measured interval. Nothing in the
-# report prints it yet; the printed form is a decision for the owner.
+# report prints it; it is here for a surface that shows the width.
 proc ::perfrating::range {rating} {
     lassign [interval] median p90
     return [list [expr {$rating - $median}] [expr {$rating + $p90}]]
