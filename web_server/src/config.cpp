@@ -347,17 +347,17 @@ std::vector<EngineSpec> loadEngines(const fs::path& configPath,
 						specs.push_back(std::move(spec));
 					} else {
 						std::cerr << "[scid-web] warning: skipping engine entry in "
-						          << configPath << " missing 'id' or 'command'\n";
+						          << configPath.string() << " missing 'id' or 'command'\n";
 					}
 				}
 				return specs;
 			} catch (const std::exception& e) {
 				std::cerr << "[scid-web] warning: failed to parse engines config "
-				          << configPath << ": " << e.what()
+				          << configPath.string() << ": " << e.what()
 				          << " (falling back to auto-detection)\n";
 			} catch (...) {
 				std::cerr << "[scid-web] warning: failed to parse engines config "
-				          << configPath << " (falling back to auto-detection)\n";
+				          << configPath.string() << " (falling back to auto-detection)\n";
 			}
 		}
 	}

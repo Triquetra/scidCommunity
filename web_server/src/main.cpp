@@ -405,7 +405,7 @@ int main(int argc, char* argv[]) {
 				    }
 			    });
 		}
-		std::cout << "[scid-web] serving static frontend from " << cfg.staticDir << "\n";
+		std::cout << "[scid-web] serving static frontend from " << cfg.staticDir.string() << "\n";
 	}
 
 	std::optional<ShutdownHook> shutdownHook;
