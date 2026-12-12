@@ -140,7 +140,10 @@ nlohmann::json baseSummaryJson(const CatalogDbEntry& meta, int id,
 
 BaseManager::BaseManager(const ServerConfig& config) : config_(config) {
 	if (!config_.ecoFile.empty()) {
-		auto [err, pb] = PBook::ReadEcoFile(config_.ecoFile.c_str());
+		// The core takes file names as UTF-8 (a wide string on Windows).
+		const std::u8string ecoUtf8 = config_.ecoFile.u8string();
+		auto [err, pb] =
+		    PBook::ReadEcoFile(reinterpret_cast<const char*>(ecoUtf8.c_str()));
 		if (err == OK && pb) {
 			ecoBook_ = std::move(pb);
 		}
