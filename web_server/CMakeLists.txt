@@ -120,8 +120,10 @@ endif()
 if(MSVC)
   # cpp-httplib targets the Windows 10 API set, and its header outgrows
   # MSVC's default object-file section limit. /utf-8: read the sources as the
-  # UTF-8 they are. The engine job object and process attributes are Win32 API.
-  target_compile_definitions(scid_web_lib PUBLIC _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN)
+  # UTF-8 they are. NOGDI: wingdi.h defines ERROR, a constant in src/error.h,
+  # and nothing here draws.
+  target_compile_definitions(scid_web_lib PUBLIC
+    _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN NOGDI)
   target_compile_options(scid_web_lib PUBLIC /bigobj /utf-8 /EHsc)
 endif()
 target_link_libraries(scid_web_lib PUBLIC

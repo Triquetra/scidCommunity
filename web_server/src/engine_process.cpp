@@ -7,6 +7,9 @@
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
+#ifndef NOGDI
+#define NOGDI // wingdi.h defines ERROR, a constant in src/error.h
+#endif
 #include <windows.h>
 #else
 #include <cerrno>
