@@ -231,7 +231,7 @@ nlohmann::json BaseManager::openBase(const std::string& relId,
 		                     entry->fullPath.c_str());
 	}
 	if (err != OK && err != ERROR_NameDataLoss) {
-		if (inUse) {
+		if (inUse && err == ERROR_FileOpen) {
 			// Another program (scidCommunity, say) has it open for writing.
 			// Linux and macOS then still open it read-only; Windows refuses
 			// even that, as the core shares an open database for reading only.

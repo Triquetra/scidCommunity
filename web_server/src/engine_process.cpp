@@ -1,5 +1,7 @@
 #include "engine_process.hpp"
 
+#include <iostream>
+
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
@@ -75,8 +77,11 @@ HANDLE killOnExitJob() {
 		if (h == nullptr) return nullptr;
 		JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
 		info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-		::SetInformationJobObject(h, JobObjectExtendedLimitInformation, &info,
-		                          sizeof(info));
+		if (!::SetInformationJobObject(h, JobObjectExtendedLimitInformation, &info,
+		                               sizeof(info))) {
+			::CloseHandle(h); // a job without the limit would promise nothing
+			return nullptr;
+		}
 		return h;
 	}();
 	return job;
@@ -121,10 +126,12 @@ bool EngineProcess::start(const std::string& command,
 	::InitializeProcThreadAttributeList(nullptr, 1, 0, &attrSize);
 	std::vector<char> attrBuf(attrSize);
 	auto* attrs = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(attrBuf.data());
-	bool attrsOk = ::InitializeProcThreadAttributeList(attrs, 1, 0, &attrSize) &&
+	const bool attrsInit = ::InitializeProcThreadAttributeList(attrs, 1, 0, &attrSize);
+	bool attrsOk = attrsInit &&
 	               ::UpdateProcThreadAttribute(attrs, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
 	                                           inherit, inheritCount * sizeof(HANDLE),
 	                                           nullptr, nullptr);
+	if (!attrsOk) errorOut = lastErrorText("Failed to prepare engine handles");
 
 	STARTUPINFOEXW si{};
 	si.StartupInfo.cb = sizeof(si);
@@ -141,15 +148,15 @@ bool EngineProcess::start(const std::string& command,
 	}
 	const std::wstring wworkdir = widen(workdir);
 
+	// Suspended until it is in the job, so it never runs outside it.
 	PROCESS_INFORMATION pi{};
 	BOOL ok = attrsOk &&
 	          ::CreateProcessW(nullptr, cmdline.data(), nullptr, nullptr, TRUE,
-	                           EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW, nullptr,
-	                           wworkdir.empty() ? nullptr : wworkdir.c_str(),
+	                           EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW | CREATE_SUSPENDED,
+	                           nullptr, wworkdir.empty() ? nullptr : wworkdir.c_str(),
 	                           &si.StartupInfo, &pi);
 	if (!ok && attrsOk) errorOut = lastErrorText(("Failed to start engine " + command).c_str());
-	if (!attrsOk) errorOut = lastErrorText("Failed to prepare engine handles");
-	if (attrsOk) ::DeleteProcThreadAttributeList(attrs);
+	if (attrsInit) ::DeleteProcThreadAttributeList(attrs);
 	::CloseHandle(inRead);
 	::CloseHandle(outWrite);
 	if (nul) ::CloseHandle(nul);
@@ -158,7 +165,14 @@ bool EngineProcess::start(const std::string& command,
 		::CloseHandle(outRead);
 		return false;
 	}
-	if (HANDLE job = killOnExitJob()) ::AssignProcessToJobObject(job, pi.hProcess);
+	HANDLE job = killOnExitJob();
+	if (job == nullptr || !::AssignProcessToJobObject(job, pi.hProcess)) {
+		// The engine still works, and a normal shutdown still ends it; only
+		// killing scid-web outright would now leave it running.
+		std::cerr << "[scid-web] warning: " << lastErrorText("engine not in the kill-on-exit job")
+		          << "\n";
+	}
+	::ResumeThread(pi.hThread);
 	::CloseHandle(pi.hThread);
 	process_ = pi.hProcess;
 	stdinWrite_ = inWrite;
@@ -254,6 +268,12 @@ bool EngineProcess::start(const std::string& command,
 	static std::once_flag ignoreSigpipe;
 	std::call_once(ignoreSigpipe, [] { std::signal(SIGPIPE, SIG_IGN); });
 
+	// Every fork in scid-web happens here. Holding this from pipe creation to
+	// fork() keeps another engine's child from inheriting these pipes in the
+	// moment before macOS's pipe() + fcntl(FD_CLOEXEC) marks them.
+	static std::mutex forkMu;
+	std::lock_guard<std::mutex> forkLock(forkMu);
+
 	int inPipe[2] = {-1, -1};
 	int outPipe[2] = {-1, -1};
 	if (!createCloexecPipe(inPipe) || !createCloexecPipe(outPipe)) {
@@ -290,8 +310,8 @@ bool EngineProcess::start(const std::string& command,
 		::close(inPipe[0]); ::close(inPipe[1]);
 		::close(outPipe[0]); ::close(outPipe[1]);
 
-		if (workdirPtr != nullptr) {
-			(void)::chdir(workdirPtr);
+		if (workdirPtr != nullptr && ::chdir(workdirPtr) != 0) {
+			::_exit(127); // the engine would run without its files
 		}
 		::execvp(commandPtr, argv.data());
 		::_exit(127);
