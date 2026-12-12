@@ -498,5 +498,116 @@ checkEq "a label mentioned in prose does not split the answer" \
 set answers [::reviewprose::parseBatch "\[moment 5\]: no answer" $items]
 checkEq "a declined question is not prose" [dict exists $answers "moment 5"] 0
 
+puts "\nthe transport, when nothing answers"
+
+# Wait for the queue to reach a state on its own: a retry comes back on the event
+# loop, after its backoff.
+proc settleFor {cond} {
+    for {set i 0} {$i < 200} {incr i} {
+        if {[uplevel 1 [list expr $cond]]} { return 1 }
+        after 5 {set ::tick 1}
+        vwait ::tick
+        unset -nocomplain ::tick
+    }
+    return 0
+}
+
+set opener [item phase opening "opening ask"]
+set openerKey [list phase opening "opening ask"]
+# A millisecond between attempts, and an attempt that spent no time at all: the
+# backoff and the ceiling are the two things a test cannot wait out itself.
+set ::reviewprose::retryDelays {1 1}
+set ::reviewprose::retryMaxSpent 60000
+
+# A question whose request never reached the endpoint is asked again. Nothing
+# answered, so no answer was bought and the question is still unanswered.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+checkEq "the question goes out once" [llength $::asked] 1
+answer "ERROR: request failed: no response from the endpoint (WinHTTP error 12029: cannot connect)"
+checkEq "a failed attempt leaves nothing outstanding" [answersQueued] 0
+check "the question is asked again after the backoff" [settleFor {[answersQueued] == 1}]
+check "and nothing is reported as failed while the retry waits" [expr {!$::done}]
+# The retry is answered: the answer is the run's, and the extra attempt is
+# invisible in what the caller sees.
+answer "The opening stayed level, and White held the pawn into the middlegame."
+settle
+checkEq "the retry's answer is the run's answer" \
+    [dict get $::results $openerKey] \
+    "The opening stayed level, and White held the pawn into the middlegame."
+checkEq "and a run that answered after a retry reports no failure" [dict size $::errors] 0
+
+# Three attempts and no more: an endpoint that stays down must not turn a review
+# into a loop, and the reader is told how often the question was asked.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+for {set i 0} {$i < 3} {incr i} {
+    answer "ERROR: request failed: cannot connect"
+    if {$i < 2} {
+        check "attempt [expr {$i + 1}] is followed by another" [settleFor {[answersQueued] == 1}]
+    }
+}
+settle
+checkEq "the attempts stop at three" [llength $::asked] 3
+check "the recorded failure says how many times it was asked" \
+    [string match "*asked 3 times*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+
+# A gateway's own 5xx is worth the same retry: the service behind it did not
+# answer, so nothing was asked of any model and the wait costs nothing. A 500 is
+# the request's own fault and is not repeated, and neither is a 4xx.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+answer "ERROR: the endpoint answered HTTP 502: {\"error\":{\"message\":\"The request could not be completed. Please try again.\",\"code\":\"upstream_error\"}}"
+check "a gateway's 502 is asked again" [settleFor {[answersQueued] == 1}]
+answer "ERROR: the endpoint answered HTTP 500: something the request did"
+settle
+checkEq "a 500 is the request's own fault and is not asked again" [llength $::asked] 2
+check "and a 4xx is not either" [expr {![::reviewprose::transient "the endpoint answered HTTP 401: bad key"]}]
+check "while a 503 is" [::reviewprose::transient "the endpoint answered HTTP 503: unavailable"]
+
+# An HTTP answer is the endpoint's own reply, and repeating it repeats a request
+# that was answered: a refused key stays refused, and a spent window is waited
+# out rather than hammered.
+set ::asked {}
+::reviewprose::clearCache
+runIt [list $opener]
+answer "ERROR: the endpoint answered HTTP 429: quota window spent"
+settle
+checkEq "an HTTP answer is never asked again" [llength $::asked] 1
+check "and the endpoint's own reason reaches the caller" \
+    [string match "*HTTP 429*" [dict get $::errors $openerKey]] [dict get $::errors $openerKey]
+
+# An attempt that spent its whole ceiling was not a blip: the endpoint was
+# reachable and slow, and another 180 s of the same waiting buys nothing.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryMaxSpent 0
+runIt [list $opener]
+after 10 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+answer "ERROR: request failed: the reply was still arriving when the 180 s ceiling ran out"
+settle
+checkEq "a request that spent its ceiling is not asked again" [llength $::asked] 1
+set ::reviewprose::retryMaxSpent 60000
+
+# Cancel while a retry is waiting in its backoff: nothing has been sent, and the
+# timer is what stops the attempt the reader never asked for.
+set ::asked {}
+::reviewprose::clearCache
+set ::reviewprose::retryDelays {300 300}
+runIt [list $opener]
+answer "ERROR: request failed: cannot connect"
+::reviewprose::cancel
+after 400 {set ::tick 1}
+vwait ::tick
+unset -nocomplain ::tick
+checkEq "a cancel during the backoff stops the retry that had not been sent" [llength $::asked] 1
+checkEq "and the run closes as cancelled" $::wasCancelled 1
+set ::reviewprose::retryDelays {2000 8000}
+
 puts "\n$checks checks, $fails failures"
 exit [expr {$fails ? 1 : 0}]

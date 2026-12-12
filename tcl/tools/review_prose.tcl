@@ -14,6 +14,15 @@
 namespace eval ::reviewprose {
     variable job {}
     variable cache [dict create]
+    # A question the transport could not deliver was never put to the model: no
+    # answer, no tokens, nothing to lose by asking it again. These are the waits
+    # between those attempts, in milliseconds - 2 s, then 8 s, so a run makes
+    # three attempts at most - and the backoff is what rides out an outage of
+    # seconds. A failed attempt that spent its whole ceiling (retryMaxSpent, ms)
+    # is not repeated: the endpoint was reachable and slow, and another 180 s of
+    # the same waiting buys nothing. A test sets the list short; nothing else does.
+    variable retryDelays {2000 8000}
+    variable retryMaxSpent 60000
     # A run's identity. A reply carries the id it was asked under, so an answer
     # that arrives after its run was cancelled - or after the next run started -
     # cannot be recorded against a question it never answered.
@@ -318,7 +327,8 @@ proc ::reviewprose::run {prompts onProgress onDone} {
     if {[dict size $job] && [dict get $job active]} { return 0 }
     incr seq
     set job [dict create id $seq prompts $prompts index 0 results {} errors {} \
-        active 1 cancelled 0 token "" retried 0 onProgress $onProgress onDone $onDone]
+        active 1 cancelled 0 token "" retried 0 attempt 0 started 0 timer "" \
+        onProgress $onProgress onDone $onDone]
     if {$onProgress ne ""} {
         catch { {*}$onProgress 0 [llength $prompts] {} {} {} {} }
     }
@@ -345,7 +355,12 @@ proc ::reviewprose::next {} {
     }
     # The callback is bound to the run and to the item it was asked for: a reply
     # for the wrong question, or for a run that is over, is not recorded.
+    # The attempt count belongs to the question, not to the run: a retry is
+    # counted for the one question that is outstanding.
     dict set job retried 0
+    dict set job attempt 0
+    dict set job started 0
+    dict set job timer ""
     ::reviewprose::ask $id $item
     return
 }
@@ -367,7 +382,58 @@ proc ::reviewprose::ask {id item {max ""}} {
     }} $id $item]
     set token [::auto_comment::queryAsync [dict get $item prompt] $max $cb]
     dict set job token $token
+    # What this attempt is: the count decides whether another is allowed, and the
+    # clock tells a blip from a request that spent its ceiling waiting.
+    dict set job attempt [expr {[dict get $job attempt] + 1}]
+    dict set job started [clock milliseconds]
+    dict set job timer ""
     return
+}
+
+# Which failures are worth asking again. Only the transport's own: the endpoint
+# never spoke, so no answer was bought and the question is still unanswered. An
+# HTTP answer - 401, 429, 400 - is the endpoint's own reply, and repeating it
+# repeats a request that was answered: a refused key stays refused, and a window
+# that is spent needs to be waited out, not hammered.
+proc ::reviewprose::transient {reason} {
+    if {[string match "request failed:*" $reason]} { return 1 }
+    # A gateway's own 5xx is the same thing one layer up: the service behind it
+    # did not answer, so the question never reached a model. Measured against a
+    # hosted gateway: bursts of 502 "upstream_error" answers, seconds apart,
+    # across every model it offered, that cleared by themselves. 500 and 501 are
+    # not here: those say the request itself was wrong, and repeating it repeats
+    # the mistake.
+    return [regexp {^the endpoint answered HTTP 50[234]} $reason]
+}
+
+# The failure as it is recorded once the attempts are spent. A reader who is told
+# the question was asked three times knows the endpoint was out, rather than
+# wondering whether the review simply had nothing to say.
+proc ::reviewprose::attempted {reason} {
+    variable job
+    set n 1
+    catch { set n [dict get $job attempt] }
+    if {$n <= 1} { return $reason }
+    return "$reason (asked $n times)"
+}
+
+# Ask the outstanding question again after the backoff its next attempt has
+# waited for. Returns 0 when no attempt is left, or when the one that failed spent
+# the whole ceiling: the caller then records the failure and moves on. The timer is
+# kept so that Cancel can stop an attempt that has not been sent yet.
+proc ::reviewprose::again {id item} {
+    variable job
+    variable retryDelays
+    variable retryMaxSpent
+    set attempt [dict get $job attempt]
+    if {$attempt > [llength $retryDelays]} { return 0 }
+    if {[dict get $job started] > 0
+            && [expr {[clock milliseconds] - [dict get $job started]}] > $retryMaxSpent} {
+        return 0
+    }
+    set delay [lindex $retryDelays [expr {$attempt - 1}]]
+    dict set job timer [after $delay [list ::reviewprose::ask $id $item]]
+    return 1
 }
 
 proc ::reviewprose::reply {id item args} {
@@ -381,7 +447,17 @@ proc ::reviewprose::reply {id item args} {
     if {[dict get $job cancelled]} { return }
     set text [join $args " "]
     if {[string match "ERROR:*" $text]} {
-        ::reviewprose::record $id $item "" [string range $text 6 end]
+        # "ERROR:" and the space after it are the transport's prefix, not the
+        # reason: a leading space made every reason read as a different string
+        # from the one the transport classifies.
+        set reason [string trim [string range $text 6 end]]
+        # A request that never reached the endpoint is the one failure worth
+        # asking again: no answer was bought, and a transport that is out for a
+        # second or two is exactly what a short backoff rides out.
+        if {[::reviewprose::transient $reason] && [::reviewprose::again $id $item]} {
+            return
+        }
+        ::reviewprose::record $id $item "" [::reviewprose::attempted $reason]
         return
     }
     set text [clean $text]
@@ -479,6 +555,9 @@ proc ::reviewprose::cancel {} {
     if {![dict size $job]} { return }
     dict set job cancelled 1
     dict set job active 0
+    # A retry that is still waiting in the backoff has sent nothing: the timer is
+    # what stops it, because the run it belongs to is over.
+    catch { after cancel [dict get $job timer] }
     set token ""
     catch { set token [dict get $job token] }
     if {$token ne ""} { catch { ::auto_comment::cancelAsync $token } }
