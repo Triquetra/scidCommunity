@@ -32,6 +32,7 @@
 #include <windows.h>
 #else
 #include <fcntl.h>
+#include <sys/socket.h>
 #include <unistd.h>
 #endif
 
@@ -408,6 +409,28 @@ int main(int argc, char* argv[]) {
 		std::cout << "[scid-web] serving static frontend from " << cfg.staticDir.string() << "\n";
 	}
 
+	// cpp-httplib's default on Linux and macOS is SO_REUSEPORT, which lets a
+	// second scid-web bind the same port and take a share of the connections
+	// (with its own session token). SO_REUSEADDR alone still allows a quick
+	// restart, and a port in use fails here. (Windows: httplib already asks
+	// for SO_EXCLUSIVEADDRUSE.)
+#if !defined(_WIN32)
+	server.set_socket_options([](socket_t sock) {
+		int on = 1;
+		::setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+	});
+#endif
+
+	// Claim the port before saying "listening", so the message is true and a
+	// port already in use is reported instead.
+	if (!server.bind_to_port(cfg.host, cfg.port)) {
+		std::cerr << "[scid-web] cannot listen on " << cfg.host << ":" << cfg.port
+		          << ": the port is in use (is scid-web already running?) or the address"
+		             " is not on this computer; pass --port <number> to use another port\n";
+		uci.shutdown();
+		return 1;
+	}
+
 	std::optional<ShutdownHook> shutdownHook;
 	shutdownHook.emplace(server);
 
@@ -419,11 +442,12 @@ int main(int argc, char* argv[]) {
 	}
 	std::cout << std::flush;
 
-	const bool listenOk = server.listen(cfg.host, cfg.port);
+	const bool listenOk = server.listen_after_bind();
 	shutdownHook.reset();
 	uci.shutdown();
 	if (!listenOk) {
-		std::cerr << "[scid-web] failed to bind " << cfg.host << ":" << cfg.port << "\n";
+		std::cerr << "[scid-web] stopped accepting connections on " << cfg.host << ":"
+		          << cfg.port << "\n";
 		return 1;
 	}
 	return 0;
