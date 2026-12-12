@@ -47,7 +47,8 @@ TEST(ConfigSecurity, RejectsPathTraversal) {
 #endif
 	EXPECT_FALSE(scidweb::resolveWithinRoots("sub/../../etc/passwd", roots).has_value());
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(UciParser, ParsesCpMateAndMultiPvNormalizedToWhite) {
@@ -173,7 +174,8 @@ TEST(BaseManagerAndTree, OpenSearchTreeAndGameJsonRoundTrip) {
 	ASSERT_FALSE(g1["moves"][4]["nags"].empty());
 	EXPECT_EQ(g1["moves"][4]["nags"][0], "!");
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(BookManager, QueriesBundledPolyglotBook) {
@@ -293,7 +295,10 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	EXPECT_EQ(saved3["gameNum"], 3);
 	EXPECT_EQ(saved3["numGames"], 3);
 
-	// 6. Read-only mode must refuse save with 403
+	// 6. Read-only mode must refuse save with 403. Close the writable copy
+	// first: on Windows the core shares an open database for reading only, so
+	// a second handle cannot open it while the first can write.
+	ASSERT_TRUE(mgr.closeBase(baseId, err)) << err;
 	scidweb::ServerConfig roCfg = cfg;
 	roCfg.readOnly = true;
 	scidweb::BaseManager roMgr(roCfg);
@@ -304,7 +309,35 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	EXPECT_TRUE(denied.is_null());
 	EXPECT_EQ(status, 403);
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
+}
+
+// A database another program holds for writing (the desktop app, say): Linux
+// and macOS open it read-only beside the writer; Windows refuses any second
+// open, and scid-web must say why instead of quoting a SCID error number.
+TEST(BaseManagerAdvanced, DatabaseHeldByAnotherProgram) {
+	auto dir = makeTempDir("si5_held");
+	fs::path basePath = dir / "held";
+	scidBaseT holder; // stands in for the other program: holds the lock
+	ASSERT_EQ(holder.open("SCID5", FMODE_Create, basePath.string().c_str()), OK);
+
+	scidweb::ServerConfig cfg;
+	cfg.dbDirs = {dir};
+	scidweb::BaseManager mgr(cfg);
+	std::string err;
+	int status = 0;
+	auto opened = mgr.openBase("held", err, status);
+#if defined(_WIN32)
+	EXPECT_TRUE(opened.is_null());
+	EXPECT_EQ(status, 409);
+	EXPECT_NE(err.find("open in another program"), std::string::npos) << err;
+#else
+	ASSERT_FALSE(opened.is_null()) << err;
+	EXPECT_EQ(opened["readOnly"], true);
+#endif
+	std::error_code cleanupEc;
+	fs::remove_all(dir, cleanupEc);
 }
 
 // Saving replaces the game with the PGN the client sends back, which is built
@@ -352,7 +385,8 @@ TEST(BaseManagerAdvanced, SaveKeepsGameFlags) {
 	ASSERT_TRUE(saved["game"]["tags"].contains("ScidFlags"));
 	EXPECT_EQ(saved["game"]["tags"]["ScidFlags"], "DW");
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(SearchWildcardsAndAutocomplete, AnchoredGlobAndNameSuggestions) {
@@ -409,7 +443,8 @@ TEST(SearchWildcardsAndAutocomplete, AnchoredGlobAndNameSuggestions) {
 	ASSERT_FALSE(sugGlob.is_null()) << err;
 	EXPECT_EQ(sugGlob["matches"].size(), 2u);
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
@@ -598,7 +633,8 @@ TEST(UciManagerProcess, AnalysesWithArgumentsAndWorkdir) {
 	EXPECT_FALSE(waitFor("info").is_null());
 
 	uci.shutdown();
-	fs::remove_all(workdir);
+	std::error_code cleanupEc;
+	fs::remove_all(workdir, cleanupEc);
 }
 
 TEST(UciManagerProcess, ReportsAnEngineThatCannotStart) {

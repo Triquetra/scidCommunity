@@ -216,8 +216,10 @@ nlohmann::json BaseManager::openBase(const std::string& relId,
 
 	auto t0 = std::chrono::steady_clock::now();
 	errorT err = ERROR;
+	bool inUse = false;
 	if (!config_.readOnly && (entry->codec == "SCID5" || entry->codec == "SCID4")) {
 		err = mb->base->open(entry->codec, FMODE_Both, entry->fullPath.c_str());
+		inUse = (err == ERROR_FileInUse);
 		if (err != OK && err != ERROR_NameDataLoss) {
 			// Fall back transparently to read-only (e.g. 0444 reference DBs)
 			mb->base = std::make_unique<scidBaseT>();
@@ -229,6 +231,14 @@ nlohmann::json BaseManager::openBase(const std::string& relId,
 		                     entry->fullPath.c_str());
 	}
 	if (err != OK && err != ERROR_NameDataLoss) {
+		if (inUse) {
+			// Another program (scidCommunity, say) has it open for writing.
+			// Linux and macOS then still open it read-only; Windows refuses
+			// even that, as the core shares an open database for reading only.
+			httpStatus = 409;
+			errorOut = "The database is open in another program; close it there and try again";
+			return nullptr;
+		}
 		httpStatus = 500;
 		errorOut = "Failed to open database (SCID error " + std::to_string(err) + ")";
 		return nullptr;
