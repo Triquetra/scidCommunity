@@ -1,6 +1,7 @@
 #pragma once
 
 #include "config.hpp"
+#include "engine_process.hpp"
 #include <atomic>
 #include <condition_variable>
 #include <deque>
@@ -74,9 +75,7 @@ private:
 		int currentMultiPV = 3;
 		int currentThreads = 4;
 		int currentHashMb = 256;
-		pid_t pid = -1;
-		int stdinFd = -1;
-		int stdoutFd = -1;
+		EngineProcess proc;
 		std::thread readerThread;
 
 		void pushEvent(const std::string& ev, const nlohmann::json& payload);

@@ -11,20 +11,64 @@
 #include <csignal>
 #include <cstdlib>
 #include <filesystem>
-#include <fcntl.h>
 #include <fstream>
 #include <httplib.h>
 #include <iostream>
+#include <optional>
 #include <sstream>
 #include <thread>
-#include <unistd.h>
 #include <vector>
+
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 #if defined(__APPLE__)
 #include <mach-o/dyld.h>
 #endif
 
 namespace {
+
+// Stops the server on Ctrl+C (and SIGTERM, or closing the console window on
+// Windows), so main() can shut the engines down cleanly.
+#if defined(_WIN32)
+
+httplib::Server* g_ctrlServer = nullptr;
+
+// Windows runs console control handlers on a thread of their own, so calling
+// stop() here is safe, unlike in a POSIX signal handler. The engines are in a
+// kill-on-close job (engine_process.cpp), so they end with scid-web even when
+// Windows does not wait for main() to finish (closing the console window).
+BOOL WINAPI handleConsoleCtrl(DWORD type) {
+	if (type == CTRL_C_EVENT || type == CTRL_BREAK_EVENT || type == CTRL_CLOSE_EVENT) {
+		if (g_ctrlServer) g_ctrlServer->stop();
+		return TRUE;
+	}
+	return FALSE;
+}
+
+class ShutdownHook {
+public:
+	explicit ShutdownHook(httplib::Server& server) {
+		g_ctrlServer = &server;
+		::SetConsoleCtrlHandler(handleConsoleCtrl, TRUE);
+	}
+	~ShutdownHook() {
+		::SetConsoleCtrlHandler(handleConsoleCtrl, FALSE);
+		g_ctrlServer = nullptr;
+	}
+};
+
+#else
 
 int g_sigWriteFd = -1;
 
@@ -46,6 +90,46 @@ void handleSignal(int) {
 		(void)ignored;
 	}
 }
+
+// A signal handler may only do async-signal-safe things, so it writes a byte
+// to a pipe, and a watcher thread stops the server.
+class ShutdownHook {
+public:
+	explicit ShutdownHook(httplib::Server& server) {
+		if (createCloexecPipe(pipe_)) {
+			g_sigWriteFd = pipe_[1];
+			watcher_ = std::thread([readFd = pipe_[0], &server]() {
+				char b = 0;
+				for (;;) {
+					ssize_t n = ::read(readFd, &b, 1);
+					if (n < 0 && errno == EINTR) continue;
+					if (n <= 0 || b == 0) break;
+					server.stop();
+					break;
+				}
+				::close(readFd);
+			});
+		}
+		std::signal(SIGINT, handleSignal);
+		std::signal(SIGTERM, handleSignal);
+	}
+	~ShutdownHook() {
+		if (g_sigWriteFd >= 0) {
+			const char b = 0; // tells the watcher to end
+			ssize_t ignored = ::write(g_sigWriteFd, &b, 1);
+			(void)ignored;
+			g_sigWriteFd = -1;
+		}
+		if (watcher_.joinable()) watcher_.join();
+		if (pipe_[1] >= 0) ::close(pipe_[1]);
+	}
+
+private:
+	int pipe_[2] = {-1, -1};
+	std::thread watcher_;
+};
+
+#endif
 
 template <typename IntT>
 bool parseStrictInt(const std::string& s, IntT minVal, IntT maxVal, IntT& out) {
@@ -94,7 +178,18 @@ void printUsage(const char* prog) {
 std::filesystem::path executableDir() {
 	namespace fs = std::filesystem;
 	std::error_code ec;
-#if defined(__APPLE__)
+#if defined(_WIN32)
+	std::wstring buf(MAX_PATH, L'\0');
+	for (;;) {
+		DWORD n = ::GetModuleFileNameW(nullptr, buf.data(), static_cast<DWORD>(buf.size()));
+		if (n == 0) return {};
+		if (n < buf.size()) {
+			buf.resize(n);
+			return fs::path(buf).parent_path();
+		}
+		buf.resize(buf.size() * 2);
+	}
+#elif defined(__APPLE__)
 	uint32_t size = 0;
 	_NSGetExecutablePath(nullptr, &size);
 	std::string buf(size, '\0');
@@ -164,7 +259,12 @@ std::string readFileString(const std::filesystem::path& p) {
 } // namespace
 
 int main(int argc, char* argv[]) {
+#if defined(_WIN32)
+	// Paths are UTF-8 (scid-web.manifest); print them as such.
+	::SetConsoleOutputCP(CP_UTF8);
+#else
 	std::signal(SIGPIPE, SIG_IGN);
+#endif
 
 	scidweb::ServerConfig cfg;
 	if (const char* envTok = std::getenv("SCID_WEB_TOKEN")) {
@@ -249,7 +349,13 @@ int main(int argc, char* argv[]) {
 
 	scidweb::BaseManager bases(cfg);
 	scidweb::BookManager books(cfg.bookDirs);
-	scidweb::UciManager uci(scidweb::loadEngines(cfg.enginesConfig));
+	// <prefix>/engines beside <prefix>/bin, as the desktop app's start.tcl
+	// looks for engines (the Windows release bundles Stockfish there).
+	std::vector<std::filesystem::path> bundledEngineDirs;
+	if (const auto exeDir = executableDir(); !exeDir.empty()) {
+		bundledEngineDirs.push_back(exeDir.parent_path() / "engines");
+	}
+	scidweb::UciManager uci(scidweb::loadEngines(cfg.enginesConfig, bundledEngineDirs));
 	scidweb::SecurityGuard security(cfg);
 
 	for (const auto& dbId : cfg.autoload) {
@@ -299,24 +405,8 @@ int main(int argc, char* argv[]) {
 		std::cout << "[scid-web] serving static frontend from " << cfg.staticDir << "\n";
 	}
 
-	int sigPipe[2] = {-1, -1};
-	std::thread sigWatcher;
-	if (createCloexecPipe(sigPipe)) {
-		g_sigWriteFd = sigPipe[1];
-		sigWatcher = std::thread([readFd = sigPipe[0], &server]() {
-			char b = 0;
-			for (;;) {
-				ssize_t n = ::read(readFd, &b, 1);
-				if (n < 0 && errno == EINTR) continue;
-				if (n <= 0 || b == 0) break;
-				server.stop();
-				break;
-			}
-			::close(readFd);
-		});
-	}
-	std::signal(SIGINT, handleSignal);
-	std::signal(SIGTERM, handleSignal);
+	std::optional<ShutdownHook> shutdownHook;
+	shutdownHook.emplace(server);
 
 	std::cout << "[scid-web] listening on http://" << cfg.host << ":" << cfg.port
 	          << " (eco=" << (bases.ecoLoaded() ? "loaded" : "none")
@@ -327,18 +417,7 @@ int main(int argc, char* argv[]) {
 	std::cout << std::flush;
 
 	const bool listenOk = server.listen(cfg.host, cfg.port);
-	if (g_sigWriteFd >= 0) {
-		const char b = 0;
-		ssize_t ignored = ::write(g_sigWriteFd, &b, 1);
-		(void)ignored;
-		g_sigWriteFd = -1;
-	}
-	if (sigWatcher.joinable()) {
-		sigWatcher.join();
-	}
-	if (sigPipe[1] >= 0) {
-		::close(sigPipe[1]);
-	}
+	shutdownHook.reset();
 	uci.shutdown();
 	if (!listenOk) {
 		std::cerr << "[scid-web] failed to bind " << cfg.host << ":" << cfg.port << "\n";

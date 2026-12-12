@@ -76,6 +76,9 @@ resolveBook(const std::string& relId,
             const std::vector<std::filesystem::path>& bookDirs);
 
 /// Load engine definitions from JSON file, or auto-detect local Stockfish if absent.
-std::vector<EngineSpec> loadEngines(const std::filesystem::path& configPath);
+/// Engines from the JSON config, plus Stockfish found on PATH and, when not
+/// already listed, in one of `bundledEngineDirs`.
+std::vector<EngineSpec> loadEngines(const std::filesystem::path& configPath,
+                                    const std::vector<std::filesystem::path>& bundledEngineDirs = {});
 
 } // namespace scidweb

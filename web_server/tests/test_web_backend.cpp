@@ -38,6 +38,13 @@ TEST(ConfigSecurity, RejectsPathTraversal) {
 	EXPECT_TRUE(scidweb::resolveWithinRoots("sample.pgn", roots).has_value());
 	EXPECT_FALSE(scidweb::resolveWithinRoots("../etc/passwd", roots).has_value());
 	EXPECT_FALSE(scidweb::resolveWithinRoots("/etc/passwd", roots).has_value());
+#if defined(_WIN32)
+	EXPECT_FALSE(scidweb::resolveWithinRoots("..\\sample.pgn", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("C:\\Windows\\win.ini", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("C:win.ini", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("\\Windows\\win.ini", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("\\\\server\\share\\x.pgn", roots).has_value());
+#endif
 	EXPECT_FALSE(scidweb::resolveWithinRoots("sub/../../etc/passwd", roots).has_value());
 
 	fs::remove_all(dir);
@@ -544,3 +551,69 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	ASSERT_TRUE(badGameNum);
 	EXPECT_EQ(badGameNum->status, 400);
 }
+
+#ifdef SCID_FAKE_UCI_ENGINE
+// A whole analysis through UciManager and EngineProcess, with the fake engine
+// in fake_uci_engine.cpp: it answers only when its arguments survived the
+// command line (quotes, spaces, a trailing backslash, an empty argument) and
+// it runs in the configured working directory.
+TEST(UciManagerProcess, AnalysesWithArgumentsAndWorkdir) {
+	auto workdir = makeTempDir("fake_engine_cwd");
+	std::ofstream(workdir / "fake_engine_marker.txt") << "x\n";
+
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {"plain", "with space", "with \"quotes\"", "trailing backslash\\", ""};
+	spec.workdir = workdir.string();
+	scidweb::UciManager uci({spec});
+
+	const std::string fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+	std::string error;
+	ASSERT_TRUE(uci.startAnalysis("s1", "fake", fen, 1, 1, 16, error)) << error;
+
+	auto waitFor = [&](const std::string& name) -> nlohmann::json {
+		scidweb::SseEvent ev;
+		for (int i = 0; i < 50; ++i) {
+			if (!uci.waitEvent("s1", ev, 200)) break;
+			if (ev.event == name) return nlohmann::json::parse(ev.data);
+		}
+		return nullptr;
+	};
+
+	auto info = waitFor("info");
+	ASSERT_FALSE(info.is_null()) << "no info line: the engine did not accept its "
+	                                "arguments or working directory";
+	EXPECT_EQ(info["scoreCp"], -31);
+	EXPECT_EQ(info["pvSan"], nlohmann::json::array({"c5", "Nf3"}));
+
+	ASSERT_TRUE(uci.stopAnalysis("s1"));
+	auto best = waitFor("bestmove");
+	ASSERT_FALSE(best.is_null());
+	EXPECT_EQ(best["bestmove"], "c7c5");
+
+	// A second search reuses the running engine.
+	ASSERT_TRUE(uci.startAnalysis("s1", "fake", fen, 1, 1, 16, error)) << error;
+	EXPECT_FALSE(waitFor("info").is_null());
+
+	uci.shutdown();
+	fs::remove_all(workdir);
+}
+
+TEST(UciManagerProcess, ReportsAnEngineThatCannotStart) {
+	scidweb::EngineSpec spec;
+	spec.id = "missing";
+	spec.name = "Missing";
+	spec.command = (fs::temp_directory_path() / "no_such_engine_scid_web").string();
+	scidweb::UciManager uci({spec});
+	std::string error;
+	const std::string fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	// POSIX forks before exec fails, so the start itself succeeds there and
+	// the stream just ends; Windows fails at CreateProcess. Neither may hang.
+	if (!uci.startAnalysis("s2", "missing", fen, 1, 1, 16, error)) {
+		EXPECT_FALSE(error.empty());
+	}
+	uci.shutdown();
+}
+#endif

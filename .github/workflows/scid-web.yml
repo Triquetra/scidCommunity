@@ -1,0 +1,73 @@
+name: scid-web
+
+# Builds the scid-web server on its own (web_server/, no Tcl needed) on each
+# platform it ships on, runs its unit tests, and checks the binary answers.
+# The engine tests start a stand-in UCI engine (web_server/tests/
+# fake_uci_engine.cpp), so the Windows process code runs here as well.
+
+on:
+  push:
+    branches: [github]
+    paths:
+      - 'web_server/**'
+      - 'src/**'
+      - '.github/workflows/scid-web.yml'
+  pull_request:
+    branches: [github]
+    paths:
+      - 'web_server/**'
+      - 'src/**'
+      - '.github/workflows/scid-web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: scid-web (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Configure
+        shell: bash
+        run: cmake -S web_server -B build -DCMAKE_BUILD_TYPE=Release -DGTEST=ON
+
+      - name: Build
+        shell: bash
+        run: cmake --build build --config Release --parallel 4
+
+      - name: Run unit tests
+        shell: bash
+        run: |
+          # Multi-config generators (Visual Studio) put binaries in Release/.
+          test_bin=build/scid_web_tests
+          [ -x build/Release/scid_web_tests.exe ] && test_bin=build/Release/scid_web_tests.exe
+          "$test_bin"
+
+      - name: Check the server answers
+        shell: bash
+        run: |
+          web_bin=build/scid-web
+          [ -x build/Release/scid-web.exe ] && web_bin=build/Release/scid-web.exe
+          "$web_bin" --port 8781 --eco-file scid.eco --book-dir books . > web.log 2>&1 &
+          pid=$!
+          ok=
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8781/api/v1/health > health.json 2>/dev/null; then
+              ok=1; break
+            fi
+            sleep 1
+          done
+          cat web.log
+          kill "$pid" 2>/dev/null || true
+          if [ "$RUNNER_OS" = Windows ]; then taskkill //F //IM scid-web.exe 2>/dev/null || true; fi
+          [ -n "$ok" ] || { echo "scid-web did not answer"; exit 1; }
+          cat health.json; echo
+          grep -q 'eco=loaded' web.log || { echo "scid.eco was not loaded"; exit 1; }

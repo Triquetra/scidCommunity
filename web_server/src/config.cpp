@@ -6,7 +6,9 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <set>
+#if !defined(_WIN32)
 #include <unistd.h>
+#endif
 
 namespace fs = std::filesystem;
 
@@ -30,6 +32,10 @@ bool hasTraversalComponent(const std::string& relPath) {
 		return true;
 	}
 	fs::path p(relPath);
+	// Windows: "C:x", "C:\x", "\x" and "\\server\share" are not relative.
+	if (p.has_root_name() || p.has_root_directory()) {
+		return true;
+	}
 	for (const auto& part : p) {
 		if (part == "..") {
 			return true;
@@ -44,9 +50,28 @@ uint64_t safeFileSize(const fs::path& p) {
 	return ec ? 0 : static_cast<uint64_t>(sz);
 }
 
+#if defined(_WIN32)
+constexpr char kPathSeparator = ';';
+constexpr const char* kExeSuffix = ".exe";
+#else
+constexpr char kPathSeparator = ':';
+constexpr const char* kExeSuffix = "";
+#endif
+
 bool isExecutableFile(const fs::path& p) {
 	std::error_code ec;
+#if defined(_WIN32)
+	return fs::is_regular_file(p, ec); // no execute bit; the .exe name says it
+#else
 	return fs::is_regular_file(p, ec) && ::access(p.c_str(), X_OK) == 0;
+#endif
+}
+
+// `binary` in `dir`, as an executable file name for this platform.
+std::optional<fs::path> findInDir(const fs::path& dir, const std::string& binary) {
+	fs::path candidate = dir / (binary + kExeSuffix);
+	if (isExecutableFile(candidate)) return candidate;
+	return std::nullopt;
 }
 
 std::optional<fs::path> findInPath(const std::string& binary) {
@@ -55,15 +80,12 @@ std::optional<fs::path> findInPath(const std::string& binary) {
 	std::string pathStr(pathEnv);
 	size_t start = 0;
 	while (start <= pathStr.size()) {
-		size_t end = pathStr.find(':', start);
+		size_t end = pathStr.find(kPathSeparator, start);
 		std::string dir = (end == std::string::npos)
 		                      ? pathStr.substr(start)
 		                      : pathStr.substr(start, end - start);
 		if (!dir.empty()) {
-			fs::path candidate = fs::path(dir) / binary;
-			if (isExecutableFile(candidate)) {
-				return candidate;
-			}
+			if (auto found = findInDir(dir, binary)) return found;
 		}
 		if (end == std::string::npos) break;
 		start = end + 1;
@@ -290,7 +312,8 @@ resolveBook(const std::string& relId,
 	return entry;
 }
 
-std::vector<EngineSpec> loadEngines(const fs::path& configPath) {
+std::vector<EngineSpec> loadEngines(const fs::path& configPath,
+                                    const std::vector<fs::path>& bundledEngineDirs) {
 	std::vector<EngineSpec> specs;
 	std::error_code ec;
 	if (!configPath.empty() && fs::is_regular_file(configPath, ec)) {
@@ -349,6 +372,26 @@ std::vector<EngineSpec> loadEngines(const fs::path& configPath) {
 		local.defaultThreads = 4;
 		local.defaultHashMb = 256;
 		specs.push_back(std::move(local));
+	}
+	// The Stockfish a release bundles (the Windows release ships one in
+	// engines\ beside bin\, where the desktop app also looks).
+	for (const auto& dir : bundledEngineDirs) {
+		if (auto sf = findInDir(dir, "stockfish")) {
+			const bool alreadyListed =
+			    std::any_of(specs.begin(), specs.end(),
+			                [&](const EngineSpec& e) { return e.command == sf->string(); });
+			if (alreadyListed) break;
+			EngineSpec bundled;
+			bundled.id = "sf-bundled";
+			bundled.name = "Stockfish";
+			bundled.command = sf->string();
+			bundled.workdir = dir.string(); // its NNUE network files sit beside it
+			bundled.defaultMultiPV = 3;
+			bundled.defaultThreads = 4;
+			bundled.defaultHashMb = 256;
+			specs.push_back(std::move(bundled));
+			break;
+		}
 	}
 	if (const char* home = std::getenv("HOME")) {
 		fs::path palatka = fs::path(home) / ".local/bin/sf-palatka-uci";
