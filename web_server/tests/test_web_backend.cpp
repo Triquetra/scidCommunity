@@ -202,7 +202,7 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	// Create a writable SCID5 database with 2 games
 	{
 		scidBaseT db;
-		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.c_str()), OK);
+		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.string().c_str()), OK);
 		const char* pgn1 =
 		    "[Event \"Alpha Cup\"]\n[Site \"StAug\"]\n[Date \"2026.10.01\"]\n"
 		    "[Round \"1\"]\n[White \"Carlsen, Magnus\"]\n[Black \"Caruana, Fabiano\"]\n"
@@ -315,7 +315,7 @@ TEST(BaseManagerAdvanced, SaveKeepsGameFlags) {
 	fs::path basePath = dir / "flagged";
 	{
 		scidBaseT db;
-		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.c_str()), OK);
+		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.string().c_str()), OK);
 		const char* pgn =
 		    "[Event \"Flags\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n"
 		    "[ScidFlags \"DW\"]\n\n1. e4 e5 *\n";
