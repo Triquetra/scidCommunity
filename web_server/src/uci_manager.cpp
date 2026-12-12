@@ -1,29 +1,14 @@
 #include "uci_manager.hpp"
 
 #include "position.h"
+#include <algorithm>
 #include <cctype>
-#include <csignal>
 #include <cstring>
-#include <fcntl.h>
-#include <poll.h>
 #include <sstream>
-#include <sys/wait.h>
-#include <unistd.h>
 
 namespace scidweb {
 
 namespace {
-
-bool createCloexecPipe(int fds[2]) {
-#if defined(__APPLE__)
-	if (::pipe(fds) != 0) return false;
-	::fcntl(fds[0], F_SETFD, FD_CLOEXEC);
-	::fcntl(fds[1], F_SETFD, FD_CLOEXEC);
-	return true;
-#else
-	return ::pipe2(fds, O_CLOEXEC) == 0;
-#endif
-}
 
 std::vector<std::string> uciPvToSan(const std::string& fen,
                                     const std::vector<std::string>& pvUci) {
@@ -133,14 +118,7 @@ void UciManager::Session::pushEvent(const std::string& ev,
 
 void UciManager::Session::sendLine(const std::string& cmd) {
 	std::lock_guard<std::mutex> lock(sendMu);
-	if (stdinFd < 0) return;
-	std::string full = cmd + "\n";
-	ssize_t off = 0;
-	while (off < static_cast<ssize_t>(full.size())) {
-		ssize_t n = ::write(stdinFd, full.data() + off, full.size() - off);
-		if (n <= 0) break;
-		off += n;
-	}
+	proc.write(cmd + "\n");
 }
 
 void UciManager::Session::stopProcess() {
@@ -149,10 +127,7 @@ void UciManager::Session::stopProcess() {
 	sendLine("quit");
 	{
 		std::lock_guard<std::mutex> lock(sendMu);
-		if (stdinFd >= 0) {
-			::close(stdinFd);
-			stdinFd = -1;
-		}
+		proc.closeInput();
 	}
 	if (readerThread.joinable()) {
 		readerThread.join();
@@ -164,29 +139,9 @@ void UciManager::Session::stopProcess() {
 		currentFen.clear();
 	}
 	bestmoveCv.notify_all();
-	if (stdoutFd >= 0) {
-		::close(stdoutFd);
-		stdoutFd = -1;
-	}
-	if (pid > 0) {
-		int status = 0;
-		for (int i = 0; i < 10; ++i) {
-			pid_t r = ::waitpid(pid, &status, WNOHANG);
-			if (r == pid || r < 0) {
-				pid = -1;
-				break;
-			}
-			::usleep(20000);
-		}
-		if (pid > 0) {
-			::kill(pid, SIGTERM);
-			::usleep(50000);
-			if (::waitpid(pid, &status, WNOHANG) == 0) {
-				::kill(pid, SIGKILL);
-				::waitpid(pid, &status, 0);
-			}
-			pid = -1;
-		}
+	{
+		std::lock_guard<std::mutex> lock(sendMu);
+		proc.terminate();
 	}
 	engineId.clear();
 }
@@ -249,59 +204,12 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
                               int threads, int hashMb, std::string& errorOut) {
 	s.stopProcess();
 
-	int inPipe[2] = {-1, -1};
-	int outPipe[2] = {-1, -1};
-	if (!createCloexecPipe(inPipe) || !createCloexecPipe(outPipe)) {
-		errorOut = "Failed to create pipes for UCI engine";
-		if (inPipe[0] >= 0) { ::close(inPipe[0]); ::close(inPipe[1]); }
-		if (outPipe[0] >= 0) { ::close(outPipe[0]); ::close(outPipe[1]); }
-		return false;
-	}
-
-	// Build exec/chdir arguments in the parent before fork() so the child
-	// only executes async-signal-safe calls.
-	const char* commandPtr = spec.command.c_str();
-	const char* workdirPtr = spec.workdir.empty() ? nullptr : spec.workdir.c_str();
-	std::vector<char*> argv;
-	argv.reserve(spec.args.size() + 2);
-	argv.push_back(const_cast<char*>(commandPtr));
-	for (const auto& a : spec.args) {
-		argv.push_back(const_cast<char*>(a.c_str()));
-	}
-	argv.push_back(nullptr);
-
-	pid_t pid = ::fork();
-	if (pid < 0) {
-		errorOut = "fork() failed for UCI engine";
-		::close(inPipe[0]); ::close(inPipe[1]);
-		::close(outPipe[0]); ::close(outPipe[1]);
-		return false;
-	}
-
-	if (pid == 0) {
-		// Child process (async-signal-safe only)
-		::dup2(inPipe[0], STDIN_FILENO);
-		::dup2(outPipe[1], STDOUT_FILENO);
-		::close(inPipe[0]); ::close(inPipe[1]);
-		::close(outPipe[0]); ::close(outPipe[1]);
-
-		if (workdirPtr != nullptr) {
-			(void)::chdir(workdirPtr);
-		}
-		::execvp(commandPtr, argv.data());
-		::_exit(127);
-	}
-
-	// Parent process
-	::close(inPipe[0]);
-	::close(outPipe[1]);
-
 	{
 		std::lock_guard<std::mutex> lock(s.sendMu);
-		s.pid = pid;
-		s.stdinFd = inPipe[1];
+		if (!s.proc.start(spec.command, spec.args, spec.workdir, errorOut)) {
+			return false;
+		}
 	}
-	s.stdoutFd = outPipe[0];
 	s.engineId = spec.id;
 	s.currentMultiPV = multipv;
 	s.currentThreads = threads;
@@ -326,16 +234,11 @@ bool UciManager::spawnProcess(Session& s, const EngineSpec& spec, int multipv,
 		std::string buf;
 		char chunk[4096];
 		while (!sp->stopReader.load(std::memory_order_relaxed)) {
-			struct pollfd pfd;
-			pfd.fd = sp->stdoutFd;
-			pfd.events = POLLIN;
-			int pr = ::poll(&pfd, 1, 200);
-			if (pr < 0) break;
-			if (pr == 0) continue;
-
-			if (pfd.revents & (POLLIN | POLLHUP)) {
-				ssize_t n = ::read(sp->stdoutFd, chunk, sizeof(chunk));
-				if (n <= 0) break;
+			// Only this thread reads; terminate() waits for it to end.
+			long n = sp->proc.read(chunk, sizeof(chunk), 200);
+			if (n < 0) break;
+			if (n == 0) continue;
+			{
 				buf.append(chunk, static_cast<size_t>(n));
 				size_t nl;
 				while ((nl = buf.find('\n')) != std::string::npos) {
@@ -434,7 +337,7 @@ bool UciManager::startAnalysis(const std::string& sessionId,
 	bool needSpawn = false;
 	{
 		std::lock_guard<std::mutex> lk(s->sendMu);
-		needSpawn = (s->pid <= 0 || s->engineId != spec->id || s->stdinFd < 0 ||
+		needSpawn = (!s->proc.started() || s->engineId != spec->id || !s->proc.inputOpen() ||
 		             s->readerExited.load(std::memory_order_acquire));
 	}
 	if (needSpawn) {

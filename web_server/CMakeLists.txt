@@ -9,9 +9,6 @@ endif()
 set(CMAKE_CXX_STANDARD 20 CACHE STRING "")
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-if(NOT UNIX)
-  message(FATAL_ERROR "BUILD_WEB_UI currently requires a UNIX/POSIX environment (uci_manager uses POSIX fork/exec/poll).")
-endif()
 
 if(NOT TARGET polyglot)
   file(GLOB POLYGLOT_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../src/polyglot/*.cpp)
@@ -109,6 +106,7 @@ set(SCID_WEB_LIB_SRC
   src/base_manager.cpp
   src/book_manager.cpp
   src/uci_manager.cpp
+  src/engine_process.cpp
   src/security.cpp
   src/routes.cpp
 )
@@ -119,6 +117,15 @@ if(NOT MSVC)
   # cpp-httplib and nlohmann_json require C++ exceptions even if top-level passes -fno-exceptions
   target_compile_options(scid_web_lib PUBLIC -fexceptions)
 endif()
+if(MSVC)
+  # cpp-httplib targets the Windows 10 API set, and its header outgrows
+  # MSVC's default object-file section limit. /utf-8: read the sources as the
+  # UTF-8 they are. NOGDI: wingdi.h defines ERROR, a constant in src/error.h,
+  # and nothing here draws.
+  target_compile_definitions(scid_web_lib PUBLIC
+    _WIN32_WINNT=0x0A00 NOMINMAX WIN32_LEAN_AND_MEAN NOGDI)
+  target_compile_options(scid_web_lib PUBLIC /bigobj /utf-8 /EHsc)
+endif()
 target_link_libraries(scid_web_lib PUBLIC
   scid_core
   httplib::httplib
@@ -127,7 +134,12 @@ target_link_libraries(scid_web_lib PUBLIC
 )
 target_compile_definitions(scid_web_lib PUBLIC SCID_WEB_VERSION="0.1.0")
 
-add_executable(scid-web src/main.cpp)
+if(MSVC)
+  # The manifest makes the process code page UTF-8 (see the file).
+  add_executable(scid-web src/main.cpp scid-web.manifest)
+else()
+  add_executable(scid-web src/main.cpp)
+endif()
 target_link_libraries(scid-web PRIVATE scid_web_lib)
 set_target_properties(scid-web PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
@@ -146,10 +158,34 @@ endif()
 install(DIRECTORY "${SCID_WEB_DIST_DIR}/" DESTINATION share/scid/web OPTIONAL)
 
 if(GTEST)
+  # Built on its own from web_server/, googletest comes from the checked-out
+  # ./googletest when there is one, else from GitHub (the top-level build adds
+  # it through gtest/).
+  if(NOT TARGET gtest_main)
+    set(gtest_force_shared_crt ON CACHE BOOL "Always use msvcrt.dll")
+    set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../googletest/CMakeLists.txt")
+      add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../googletest
+                       ${CMAKE_CURRENT_BINARY_DIR}/googletest-build EXCLUDE_FROM_ALL)
+    else()
+      include(FetchContent)
+      FetchContent_Declare(
+        googletest
+        GIT_REPOSITORY https://github.com/google/googletest.git
+        GIT_TAG        v1.15.2
+        GIT_SHALLOW    TRUE
+      )
+      FetchContent_MakeAvailable(googletest)
+    endif()
+  endif()
+  # The stand-in UCI engine the engine tests start.
+  add_executable(fake_uci_engine tests/fake_uci_engine.cpp)
   add_executable(scid_web_tests tests/test_web_backend.cpp)
   target_link_libraries(scid_web_tests PRIVATE scid_web_lib gtest_main)
+  add_dependencies(scid_web_tests fake_uci_engine)
   target_compile_definitions(scid_web_tests PRIVATE
     SCID_REPO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/.."
+    SCID_FAKE_UCI_ENGINE="$<TARGET_FILE:fake_uci_engine>"
   )
   set_target_properties(scid_web_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
   include(GoogleTest)

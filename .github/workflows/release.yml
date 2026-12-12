@@ -41,12 +41,19 @@ jobs:
       version: ${{ inputs.version }}
 
   build-windows:
+    needs: build-web-frontend
     runs-on: windows-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
+
+      - name: Download the web frontend
+        uses: actions/download-artifact@v8
+        with:
+          name: scid-web-frontend
+          path: web/dist
 
       - name: Patch layout restore for Windows layout test
         shell: bash
@@ -108,7 +115,7 @@ jobs:
         run: |
           mkdir build
           cd build
-          cmake -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/install -DTCL_INCLUDE_PATH=${{ github.workspace }}\tcldir\include ${{ github.workspace }} -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DWITH_MD_LIBRARY=OFF
+          cmake -DCMAKE_INSTALL_PREFIX=${{ github.workspace }}/install -DTCL_INCLUDE_PATH=${{ github.workspace }}\tcldir\include ${{ github.workspace }} -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DWITH_MD_LIBRARY=OFF -DBUILD_WEB_UI=ON
 
       - name: Build ScidCommunity
         run: |
@@ -193,6 +200,51 @@ jobs:
           dir engines
           dir lib\snack
           dir sounds
+
+      - name: Check the bundled scid-web serves its page and analyses
+        shell: bash
+        run: |
+          # The installed layout: bin\scid-web.exe, share\scid\web (the page),
+          # share\scid\scid.eco and books, and engines\stockfish.exe, which
+          # scid-web finds on its own as it is not on PATH here.
+          set -u
+          mkdir -p web-smoke-dbs
+          install/bin/scid-web.exe --port 8790 web-smoke-dbs > web-smoke.log 2>&1 &
+          base=http://127.0.0.1:8790
+          for _ in $(seq 1 30); do
+            curl -fsS "$base/api/v1/health" > /dev/null 2>&1 && break
+            sleep 1
+          done
+          fail() { echo "::error::$1"; cat web-smoke.log; taskkill //F //IM scid-web.exe > /dev/null 2>&1 || true; exit 1; }
+          code=$(curl -s -o page.html -w '%{http_code}' "$base/")
+          [ "$code" = 200 ] || fail "page answered HTTP $code"
+          grep -q 'serving static frontend' web-smoke.log || fail "no web page found"
+          grep -q 'eco=loaded' web-smoke.log || fail "scid.eco was not loaded"
+          token=$(grep -o 'scid-web-token" content="[0-9a-f]*' page.html | cut -d'"' -f3)
+          auth=(-H "X-Scid-Token: $token" -H "Origin: $base" -H "Content-Type: application/json")
+          curl -s "${auth[@]}" "$base/api/v1/engines" | tee engines.json; echo
+          grep -q '"sf-bundled"' engines.json || fail "the bundled Stockfish was not found"
+          # A short analysis of 1.e4 with the bundled Stockfish.
+          timeout 8 curl -sN "$base/api/v1/engine/stream?sessionId=smoke&token=$token" > sse.txt &
+          sleep 1
+          curl -fsS "${auth[@]}" -d '{"sessionId":"smoke","engineId":"sf-bundled","fen":"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1","multipv":2,"threads":2,"hashMb":64}' "$base/api/v1/engine/analyze" || fail "analysis did not start"
+          echo
+          sleep 5
+          curl -fsS "${auth[@]}" -d '{"sessionId":"smoke"}' "$base/api/v1/engine/stop" > /dev/null
+          sleep 2
+          infos=$(grep -c '^event: info' sse.txt || true)
+          echo "info events: $infos"
+          grep -m1 '"pvSan"' sse.txt | cut -c1-300
+          [ "$infos" -gt 5 ] || fail "Stockfish sent no analysis"
+          # Killing scid-web outright must not leave Stockfish running: the
+          # engines are in a kill-on-close job object.
+          tasklist //FI "IMAGENAME eq stockfish.exe" | grep -qi stockfish || fail "Stockfish was not running during analysis"
+          taskkill //F //IM scid-web.exe
+          sleep 2
+          if tasklist //FI "IMAGENAME eq stockfish.exe" | grep -qi stockfish; then
+            fail "Stockfish outlived scid-web"
+          fi
+          cat web-smoke.log
 
       - name: Install NSIS
         run: choco install nsis -y --no-progress

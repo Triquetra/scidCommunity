@@ -38,9 +38,17 @@ TEST(ConfigSecurity, RejectsPathTraversal) {
 	EXPECT_TRUE(scidweb::resolveWithinRoots("sample.pgn", roots).has_value());
 	EXPECT_FALSE(scidweb::resolveWithinRoots("../etc/passwd", roots).has_value());
 	EXPECT_FALSE(scidweb::resolveWithinRoots("/etc/passwd", roots).has_value());
+#if defined(_WIN32)
+	EXPECT_FALSE(scidweb::resolveWithinRoots("..\\sample.pgn", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("C:\\Windows\\win.ini", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("C:win.ini", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("\\Windows\\win.ini", roots).has_value());
+	EXPECT_FALSE(scidweb::resolveWithinRoots("\\\\server\\share\\x.pgn", roots).has_value());
+#endif
 	EXPECT_FALSE(scidweb::resolveWithinRoots("sub/../../etc/passwd", roots).has_value());
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(UciParser, ParsesCpMateAndMultiPvNormalizedToWhite) {
@@ -166,7 +174,8 @@ TEST(BaseManagerAndTree, OpenSearchTreeAndGameJsonRoundTrip) {
 	ASSERT_FALSE(g1["moves"][4]["nags"].empty());
 	EXPECT_EQ(g1["moves"][4]["nags"][0], "!");
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(BookManager, QueriesBundledPolyglotBook) {
@@ -195,7 +204,7 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	// Create a writable SCID5 database with 2 games
 	{
 		scidBaseT db;
-		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.c_str()), OK);
+		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.string().c_str()), OK);
 		const char* pgn1 =
 		    "[Event \"Alpha Cup\"]\n[Site \"StAug\"]\n[Date \"2026.10.01\"]\n"
 		    "[Round \"1\"]\n[White \"Carlsen, Magnus\"]\n[Black \"Caruana, Fabiano\"]\n"
@@ -286,7 +295,10 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	EXPECT_EQ(saved3["gameNum"], 3);
 	EXPECT_EQ(saved3["numGames"], 3);
 
-	// 6. Read-only mode must refuse save with 403
+	// 6. Read-only mode must refuse save with 403. Close the writable copy
+	// first: on Windows the core shares an open database for reading only, so
+	// a second handle cannot open it while the first can write.
+	ASSERT_TRUE(mgr.closeBase(baseId, err)) << err;
 	scidweb::ServerConfig roCfg = cfg;
 	roCfg.readOnly = true;
 	scidweb::BaseManager roMgr(roCfg);
@@ -297,7 +309,35 @@ TEST(BaseManagerAdvanced, PositionMaterialTopGamesAndSi5Save) {
 	EXPECT_TRUE(denied.is_null());
 	EXPECT_EQ(status, 403);
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
+}
+
+// A database another program holds for writing (the desktop app, say): Linux
+// and macOS open it read-only beside the writer; Windows refuses any second
+// open, and scid-web must say why instead of quoting a SCID error number.
+TEST(BaseManagerAdvanced, DatabaseHeldByAnotherProgram) {
+	auto dir = makeTempDir("si5_held");
+	fs::path basePath = dir / "held";
+	scidBaseT holder; // stands in for the other program: holds the lock
+	ASSERT_EQ(holder.open("SCID5", FMODE_Create, basePath.string().c_str()), OK);
+
+	scidweb::ServerConfig cfg;
+	cfg.dbDirs = {dir};
+	scidweb::BaseManager mgr(cfg);
+	std::string err;
+	int status = 0;
+	auto opened = mgr.openBase("held", err, status);
+#if defined(_WIN32)
+	EXPECT_TRUE(opened.is_null());
+	EXPECT_EQ(status, 409);
+	EXPECT_NE(err.find("open in another program"), std::string::npos) << err;
+#else
+	ASSERT_FALSE(opened.is_null()) << err;
+	EXPECT_EQ(opened["readOnly"], true);
+#endif
+	std::error_code cleanupEc;
+	fs::remove_all(dir, cleanupEc);
 }
 
 // Saving replaces the game with the PGN the client sends back, which is built
@@ -308,7 +348,7 @@ TEST(BaseManagerAdvanced, SaveKeepsGameFlags) {
 	fs::path basePath = dir / "flagged";
 	{
 		scidBaseT db;
-		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.c_str()), OK);
+		ASSERT_EQ(db.open("SCID5", FMODE_Create, basePath.string().c_str()), OK);
 		const char* pgn =
 		    "[Event \"Flags\"]\n[White \"A\"]\n[Black \"B\"]\n[Result \"*\"]\n"
 		    "[ScidFlags \"DW\"]\n\n1. e4 e5 *\n";
@@ -345,7 +385,8 @@ TEST(BaseManagerAdvanced, SaveKeepsGameFlags) {
 	ASSERT_TRUE(saved["game"]["tags"].contains("ScidFlags"));
 	EXPECT_EQ(saved["game"]["tags"]["ScidFlags"], "DW");
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(SearchWildcardsAndAutocomplete, AnchoredGlobAndNameSuggestions) {
@@ -402,7 +443,8 @@ TEST(SearchWildcardsAndAutocomplete, AnchoredGlobAndNameSuggestions) {
 	ASSERT_FALSE(sugGlob.is_null()) << err;
 	EXPECT_EQ(sugGlob["matches"].size(), 2u);
 
-	fs::remove_all(dir);
+	std::error_code cleanupEc; // a base still open keeps its files on Windows
+	fs::remove_all(dir, cleanupEc);
 }
 
 TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
@@ -544,3 +586,70 @@ TEST(SecurityGuardHttp, EnforcesHostOriginAndSessionToken) {
 	ASSERT_TRUE(badGameNum);
 	EXPECT_EQ(badGameNum->status, 400);
 }
+
+#ifdef SCID_FAKE_UCI_ENGINE
+// A whole analysis through UciManager and EngineProcess, with the fake engine
+// in fake_uci_engine.cpp: it answers only when its arguments survived the
+// command line (quotes, spaces, a trailing backslash, an empty argument) and
+// it runs in the configured working directory.
+TEST(UciManagerProcess, AnalysesWithArgumentsAndWorkdir) {
+	auto workdir = makeTempDir("fake_engine_cwd");
+	std::ofstream(workdir / "fake_engine_marker.txt") << "x\n";
+
+	scidweb::EngineSpec spec;
+	spec.id = "fake";
+	spec.name = "Fake";
+	spec.command = SCID_FAKE_UCI_ENGINE;
+	spec.args = {"plain", "with space", "with \"quotes\"", "trailing backslash\\", ""};
+	spec.workdir = workdir.string();
+	scidweb::UciManager uci({spec});
+
+	const std::string fen = "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1";
+	std::string error;
+	ASSERT_TRUE(uci.startAnalysis("s1", "fake", fen, 1, 1, 16, error)) << error;
+
+	auto waitFor = [&](const std::string& name) -> nlohmann::json {
+		scidweb::SseEvent ev;
+		for (int i = 0; i < 50; ++i) {
+			if (!uci.waitEvent("s1", ev, 200)) break;
+			if (ev.event == name) return nlohmann::json::parse(ev.data);
+		}
+		return nullptr;
+	};
+
+	auto info = waitFor("info");
+	ASSERT_FALSE(info.is_null()) << "no info line: the engine did not accept its "
+	                                "arguments or working directory";
+	EXPECT_EQ(info["scoreCp"], -31);
+	EXPECT_EQ(info["pvSan"], nlohmann::json::array({"c5", "Nf3"}));
+
+	ASSERT_TRUE(uci.stopAnalysis("s1"));
+	auto best = waitFor("bestmove");
+	ASSERT_FALSE(best.is_null());
+	EXPECT_EQ(best["bestmove"], "c7c5");
+
+	// A second search reuses the running engine.
+	ASSERT_TRUE(uci.startAnalysis("s1", "fake", fen, 1, 1, 16, error)) << error;
+	EXPECT_FALSE(waitFor("info").is_null());
+
+	uci.shutdown();
+	std::error_code cleanupEc;
+	fs::remove_all(workdir, cleanupEc);
+}
+
+TEST(UciManagerProcess, ReportsAnEngineThatCannotStart) {
+	scidweb::EngineSpec spec;
+	spec.id = "missing";
+	spec.name = "Missing";
+	spec.command = (fs::temp_directory_path() / "no_such_engine_scid_web").string();
+	scidweb::UciManager uci({spec});
+	std::string error;
+	const std::string fen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+	// POSIX forks before exec fails, so the start itself succeeds there and
+	// the stream just ends; Windows fails at CreateProcess. Neither may hang.
+	if (!uci.startAnalysis("s2", "missing", fen, 1, 1, 16, error)) {
+		EXPECT_FALSE(error.empty());
+	}
+	uci.shutdown();
+}
+#endif

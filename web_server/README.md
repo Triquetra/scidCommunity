@@ -20,7 +20,7 @@ It leaves the classic Tcl/Tk `scid` binary completely untouched and is opt-in vi
 
 ## Requirements
 
-- **Backend (`scid-web`):** Linux/macOS (POSIX; `uci_manager` uses POSIX pipes/`fork`/`poll`), CMake ≥ 3.15, C++20 compiler. Uses system `cpp-httplib` and `nlohmann_json` via `find_package()` when installed, falling back to CMake `FetchContent`.
+- **Backend (`scid-web`):** Linux, macOS or Windows 10 (version 1903) and later, CMake ≥ 3.15, C++20 compiler (GCC, Clang or MSVC). Engines run as child processes through `engine_process.cpp` (POSIX `fork`/`exec`, Windows `CreateProcess`). Uses system `cpp-httplib` and `nlohmann_json` via `find_package()` when installed, falling back to CMake `FetchContent`.
 - **Frontend (`web/`):** Node.js ≥ 20 and `npm` (only needed to build the static bundle; `scid-web` serves the prebuilt `web/dist/` directory with zero Node runtime at deploy time).
 
 ---
@@ -49,7 +49,7 @@ npm run build
 
 ### From a package
 
-The Linux packages and the macOS app on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. Name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
+The Linux packages, the macOS app and the Windows installer on the [Releases](https://github.com/whelanh/scidCommunity/releases) page include `scid-web` and its web page, so nothing has to be built. Name the folder that holds your databases and open http://127.0.0.1:8780 in a browser:
 
 ```bash
 scid-web ~/chess                                    # DEB or RPM
@@ -57,6 +57,16 @@ scid-web ~/chess                                    # DEB or RPM
 scidcommunity.web ~/chess                           # Snap
 /Applications/ScidCommunity.app/Contents/MacOS/scidCommunity --web ~/chess   # macOS
 ```
+
+On Windows, in a Command Prompt (a per-user install is in `%LOCALAPPDATA%\Programs\scidCommunity`):
+
+```bat
+"%ProgramFiles%\scidCommunity\bin\scid-web.exe" "%USERPROFILE%\chess"
+```
+
+Press Ctrl+C to stop it. Engines it started end with it, however it stops.
+
+Without `--engines-config`, `scid-web` offers Stockfish when it finds it on `PATH`, or in the `engines` folder beside `bin` (where the Windows installer puts the one it ships).
 
 The web page, `scid.eco` and the bundled books are found next to the program, so their options are only needed to use others. A source build finds them the same way when its build directory is inside the source tree (as `build-web/` is below).
 
@@ -102,6 +112,7 @@ The web page, `scid.eco` and the bundled books are found next to the program, so
       "name": "Stockfish 19",
       "command": "/usr/bin/stockfish",
       "args": [],
+      "workdir": "",
       "options": {
         "Threads": 6,
         "Hash": 1024
@@ -110,6 +121,8 @@ The web page, `scid.eco` and the bundled books are found next to the program, so
   ]
 }
 ```
+
+`command` is searched on `PATH` when it has no folder in it; on Windows give the full name, `C:\\Engines\\stockfish.exe` (backslashes doubled in JSON). `workdir`, when set, is the folder the engine starts in.
 
 ---
 
