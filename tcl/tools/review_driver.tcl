@@ -1459,6 +1459,14 @@ proc ::reviewdriver::run {engine args} {
     set eff [::review::effective $engine]
     set mpv [dict get $eff mpv]
     set lim [dict create depth [dict get $eff depth] movetime [dict get $eff movetime]]
+    # Threads and Hash travel with the limits so the record the pass writes says
+    # what searched, not only how deep and how long: ::enginelimits::goLimits
+    # reads the two keys it knows and ignores these, and ::review::effective
+    # answers the same numbers again for the engine's own SetOptions.
+    foreach key {threads hash} {
+        set value [dict get $eff $key]
+        if {$value ne ""} { dict set lim $key $value }
+    }
     # A caller that knows the depth (Move Comment: the window's analysis, or the
     # review's own when the setting says to wait for it) is the depth searched.
     # The time cap is not the caller's: it bounds the pass, and a caller lowering

@@ -547,8 +547,9 @@ first move is left alone. The engine window's **Add all lines** does the same fo
 every PV line it exports, with the depth in the token (`[%eval +0.85,24]`), and
 does not add a line whose moves are already there. A whole-game review also appends that name to the game's
 `Annotator` tag, with the limits the pass actually ran with
-(`Stockfish 16 (depth 22 · movetime 5000 ms)`; a pass with no time ceiling
-records none: `Stockfish 16 (depth 22)`), and when coach prose is on and a
+(`Stockfish 16 (depth 22 · movetime 5000 ms · threads 4 · hash 512 MB)`; a pass
+with no time ceiling records none: `Stockfish 16 (depth 22)`), and when coach
+prose is on and a
 provider is configured, the tag names the model too (`Stockfish 16 (depth 22);
 glm-5.3`). The model alone, not the provider with it: the record says which model
 wrote the prose, and how it was reached is the configuration's business, not the
@@ -556,7 +557,10 @@ game's. The limits are part of the record
 because they are what makes a second run comparable — the same engine at
 another depth has not measured the same game — and because a run that wants to
 lean on the evaluations already in the game has to be able to tell the two
-apart. The parts of one record are separated by ` · ` and not by a comma: an
+apart. The threads and hash are recorded for the same reason and from the same
+source: `::review::effective`'s numbers, i.e. what the pass really ran with after
+the pass's own ceiling, not the preset's unread value. An engine that advertises
+neither option, or a preset that sets neither, records neither. The parts of one record are separated by ` · ` and not by a comma: an
 `Annotator` value is a comma-separated list of annotators, so a comma inside a
 record would cut it in two. A re-review of the same engine replaces that
 engine's entry rather than appending a second one, whatever limits the two runs

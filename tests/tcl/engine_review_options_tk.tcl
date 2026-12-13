@@ -203,10 +203,11 @@ puts "\nsaving it, and reopening"
 checkEq "the preset saves under its own name" \
     [::enginecfg::save [set ::enginecfg::engConfig_r1]] Stockfish
 # engines.dat keeps the {name value} pairs that are not at their default: the
-# engine's own Threads 8 and MultiPV 3, and the switch the user turned off.
+# Threads value the window set (4, written when it changed), MultiPV 3, and the
+# switch the user turned off.
 checkEq "engines.dat keeps the value as the config's own option" \
     [lindex [config Stockfish] 8] \
-    {{Threads 8} {MultiPV 3} {cloud_eval false}}
+    {{Threads 4} {MultiPV 3} {cloud_eval false}}
 check "and the file on disk carries it" \
     [expr {[string first "cloud_eval" [read [set fh [open $::enginesFile r]]]] >= 0}]
 close $fh
@@ -488,14 +489,14 @@ checkEq "the switch is marked as an error" \
 rename ::enginecfg::write {}
 rename ::enginecfg::write_real ::enginecfg::write
 
-puts "\nan engine option changed from the window's own controls"
+puts "\nan engine option changed from any control is saved with the change"
 
 # The CPUs, Hash and Lines controls on the engine window have no config frame of
-# their own, and a frame's close is what saves a UCI option: autoSaveConfig writes
-# element 8, and ::enginecfg::save reaches the file. A value changed from those
-# controls was sent to the engine and forgotten at exit, so the next start applied
-# whatever the last config-pane save had written - the reset a reader sees between
-# runs.
+# their own, and 512 MB is not on the Hash menu: the reader types it into the
+# options panel. Both paths - and the panel's Reset - reach
+# ::enginecfg::setOption, so that is where an engine option is written: a frame's
+# close is what used to save one, and a frame destroyed after its engine had gone
+# (or holding another window's older snapshot) saved nothing or the old value.
 set ::engines(list) [list \
     [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
         {{Threads 8 integer 1 1 128 {} 0} {MultiPV 3 spin 1 1 10 {} 0}}]]
@@ -503,33 +504,45 @@ set frameJ .cfgJ
 set wJ [panel $frameJ]
 ::enginecfg::resetConfigOptions r11 $frameJ [::enginecfg::get Stockfish]
 handshake r11 $frameJ {{Threads 8 integer 1 1 128 {} 0} {MultiPV 3 spin 1 1 10 {} 0}}
-update idletasks
-checkEq "the CPUs menu changes the Threads row" [::enginecfg::findOption r11 Threads] 0
-checkEq "choosing 16 CPUs is remembered in this window's snapshot" \
-    [list [::enginecfg::rememberOption r11 0 16] [lindex [set ::enginecfg::engConfig_r11] 8 0 1]] \
-    {1 16}
-checkEq "and in the saved preset" [lindex [config Stockfish] 8 0] {Threads 16}
+set ::sent {}
+::enginecfg::setOption r11 [::enginecfg::findOption r11 Threads] 16
+checkEq "the value is sent to the engine" [lindex $::sent 0 2] {{Threads 16}}
+checkEq "and written into this window's snapshot" \
+    [lindex [set ::enginecfg::engConfig_r11] 8 0 1] 16
+checkEq "and into the saved preset" [lindex [config Stockfish] 8 0] {Threads 16}
 set fh [open $::enginesFile r]
 set written [read $fh]
 close $fh
-check "and in engines.dat, which is what a restart reads" \
-    [expr {[string first "Threads 16" $written] >= 0}]
+check "and into engines.dat, which is what a restart reads" \
+    [expr {[string first "{Threads 16}" $written] >= 0}]
+# The panel's own widgets are the same path: a value typed into the Lines row
+# is written as the reader commits it, with no frame close in between.
+set wLines $wJ.value1
+$wLines set 5
+::enginecfg::setOptionFromWidget r11 1 $wLines
+checkEq "the panel's own field writes its row too" \
+    [lsearch -exact -inline [lindex [config Stockfish] 8] {MultiPV 5}] {MultiPV 5}
 # A value back at the engine's own default leaves the row out, exactly as
 # ::enginecfg::save leaves it out.
-::enginecfg::rememberOption r11 0 1
+::enginecfg::setOption r11 [::enginecfg::findOption r11 Threads] 1
 checkEq "a value back at its default is not stored" \
     [lmap e [lindex [config Stockfish] 8] {lindex $e 0}] {MultiPV}
 # A review row is not a UCI option and has its own writer.
-checkEq "a review row is not remembered here" \
-    [::enginecfg::rememberOption r11 2 false] 0
-checkEq "and an index that is not a row is refused" \
-    [::enginecfg::rememberOption r11 9 x] 0
-# The wiring: the window's own controls are what call it.
-set fh [open [file join $root tcl windows engine.tcl] r]
-set engineTcl [read $fh]
-close $fh
-check "the engine window's own controls remember what they change" \
-    [expr {[string first {::enginecfg::rememberOption} $engineTcl] >= 0}]
+set ::sent {}
+::enginecfg::setOption r11 [::enginecfg::findOption r11 cloud_eval] false
+checkEq "a review row is stored, not sent" $::sent {}
+checkEq "and it reaches the preset from the same call" \
+    [lindex [config Stockfish] 8 end] {cloud_eval false}
+
+# A second window on the same preset holds the row at the engine's default, as
+# its handshake left it. Its close must not erase what the first window wrote.
+::enginecfg::setOption r11 [::enginecfg::findOption r11 Threads] 16
+set stale [list Stockfish /usr/bin/stockfish {} {} 0 0 {} 1 \
+    {{Threads 1 integer 1 1 128 {} 0} {MultiPV 1 spin 1 1 10 {} 0} \
+        {cloud_eval true check true {} {} {} 0}} {}]
+::enginecfg::save $stale
+checkEq "a stale window's snapshot keeps the rows it never touched" \
+    [lindex [config Stockfish] 8] {{Threads 16} {MultiPV 5} {cloud_eval false}}
 
 catch { file delete -force $::enginesFile }
 puts "\n$checks checks, $fails failures"

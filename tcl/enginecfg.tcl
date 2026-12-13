@@ -778,36 +778,6 @@ proc ::enginecfg::saveReviewOption {engine option value {default true}} {
     ::enginecfg::saveOptionRow $engine $option $value $default
 }
 
-# Remember an engine option the user just changed from the engine window's own
-# controls - the CPUs, Hash and Lines menus and the Lines box.
-#
-# Those controls have no config frame, and a frame is the only thing that saves
-# a UCI option: ::enginecfg::autoSaveConfig writes element 8 when the pane is
-# destroyed, and ::enginecfg::save is what reaches the file. So a change made
-# from the toolbar went to the engine and was forgotten at exit, and the next
-# start applied whatever value the last config-pane save had written. That is
-# the reset a reader sees between runs, and it is not the file being stale: the
-# file never heard about the change at all.
-#
-# The row is also written into this window's element 8, because that is what the
-# frame's own save writes: a value changed here must not be reverted by the next
-# OK in the config pane.
-proc ::enginecfg::rememberOption {id idx value} {
-    if {![info exists ::enginecfg::engConfig_$id]} { return 0 }
-    set cfg [set ::enginecfg::engConfig_$id]
-    if {$idx < 0 || $idx >= [llength [lindex $cfg 8]]} { return 0 }
-    lassign [lindex $cfg 8 $idx] name oldValue type default min max var_list internal
-    if {$name eq "" || $internal} { return 0 }
-    # A review row has its own writer: it is not a UCI option, and the pass reads
-    # it through ::enginecfg::reviewOptions, not through the engine's list.
-    if {[::enginecfg::isReviewOption $name]} { return 0 }
-    set row [lreplace [lindex $cfg 8 $idx] 1 1 $value]
-    set ::enginecfg::engConfig_$id \
-        [lreplace $cfg 8 8 [lreplace [lindex $cfg 8] $idx $idx $row]]
-    ::enginecfg::saveOptionRow [lindex $cfg 0] $name $value $default
-    return 1
-}
-
 # Search a previous configuration with the same name and replace it.
 # Write the "Engine list" file if it is necessary or force_write is true.
 # Return the engine's name or "" (and does nothing) if the engine do not exists.
@@ -830,15 +800,34 @@ proc ::enginecfg::save {enginecfg {force_write false}} {
         lassign $row name value type default
         if {$value ne $default} { lappend storedReview [list $name $value] }
     }
+    # The same, for the engine's own rows. This snapshot may be an older window's
+    # (two windows start the same preset by default), and a row it holds at the
+    # engine's default may have been set from the other one: ::enginecfg::setOption
+    # writes that row to the preset as it changes it. Dropping it here would let
+    # the stale window's close undo a value it never touched, which is what
+    # happened to the CPUs and Hash controls when only a full snapshot was saved.
+    set storedUci {}
+    foreach row [lindex [lindex $::engines(list) $idx] 8] {
+        if {[llength $row] != 2} { continue }
+        if {[::enginecfg::isReviewOption [lindex $row 0]]} { continue }
+        dict set storedUci [lindex $row 0] [lindex $row 1]
+    }
     lset enginecfg 8 [concat [lmap elem [lindex $enginecfg 8] {
         if {[llength $elem] == 2} {
             if {[::enginecfg::isReviewOption [lindex $elem 0]]} { continue }
             set elem
         } else {
             lassign $elem name value type default min max var_list internal
-            if {$internal || $value eq $default} { continue }
+            if {$internal} { continue }
             if {[::enginecfg::isReviewOption $name]} { continue }
-            list $name $value
+            if {$value eq $default && ![dict exists $storedUci $name]} { continue }
+            if {$value eq $default} {
+                # This snapshot never changed it; the preset's own row is what
+                # the other window set.
+                list $name [dict get $storedUci $name]
+            } else {
+                list $name $value
+            }
         }
     }] $storedReview]
     if {$force_write || [lindex $::engines(list) $idx] ne $enginecfg} {
@@ -1162,6 +1151,22 @@ proc ::enginecfg::setOption {id idx value} {
             $name $value $default
         return true
     }
+    # A UCI option is persisted here, with the change, and not by the config
+    # frame's close: that save writes this window's whole snapshot, so it writes
+    # nothing at all when the frame is destroyed after the engine has gone
+    # (::enginecfg::autoSaveConfig is turned off on InfoDisconnected), and it
+    # writes a stale snapshot when another window holds the same preset. The row
+    # is written into this window's element 8 as well, so the snapshot that does
+    # get written agrees with the engine.
+    #
+    # Every control that changes an engine option lands here - the CPUs and Hash
+    # menus, the Lines box, the options panel and its Reset button - so this is
+    # the one place a per-row writer is needed.
+    set cfg [set ::enginecfg::engConfig_$id]
+    set row [lreplace [lindex $cfg 8 $idx] 1 1 $value]
+    set ::enginecfg::engConfig_$id \
+        [lreplace $cfg 8 8 [lreplace [lindex $cfg 8] $idx $idx $row]]
+    ::enginecfg::saveOptionRow [lindex $cfg 0] $name $value $default
     ::engine::send $id SetOptions [list [list $name $value]]
     return true
 }

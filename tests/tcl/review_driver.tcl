@@ -1292,9 +1292,10 @@ checkEq "the verdicts are written once each, in ply order" $comments [list \
 checkEq "the variation's first move carries the engine name and its score" \
     $engineMarks {{Stockfish [%eval +1.20]}}
 # The record carries the limits the pass ran with, not just the engine: the same
-# engine at another depth has not measured the same game.
-check "the whole-game review records the engine and its depth in the Annotator tag" \
-    [expr {[string first {Annotator "Stockfish (depth 18)"} $::fakeExtra] >= 0}]
+# engine at another depth - or at another thread count and hash - has not
+# measured the same game.
+checkEq "the whole-game review records the engine, its depth, threads and hash" \
+    $::fakeExtra {Annotator "Stockfish (depth 18 · threads 8 · hash 256 MB)"}
 checkEq {and the [%eval] token reads back as the score that was written} \
     [::seed::score [lindex $comments 2]] 120
 checkEq "a mate round-trips through the same token" \
@@ -2535,6 +2536,17 @@ checkEq "a ceiling without a depth still records the ceiling" \
     {Stockfish (movetime 1500 ms)}
 checkEq "no limits at all leaves the parenthesis off" \
     [::review::annotatorRecord Stockfish 0 {}] Stockfish
+# Threads and Hash are part of the record too: the same depth and time cap at a
+# different thread count and hash is a different search, and two reviews of one
+# game could not be told apart without them.
+checkEq "the threads and hash the pass ran with are recorded" \
+    [::review::annotatorRecord Stockfish 0 {depth 22 movetime 120000 threads 4 hash 512}] \
+    {Stockfish (depth 22 · movetime 120000 ms · threads 4 · hash 512 MB)}
+checkEq "a pass with no thread or hash figure records neither" \
+    [::review::annotatorRecord Stockfish 0 {depth 22 threads "" hash ""}] \
+    {Stockfish (depth 22)}
+checkEq "and an engine that advertises neither records only its depth" \
+    [::review::annotatorRecord Stockfish 0 {depth 18}] {Stockfish (depth 18)}
 checkEq "and the model follows the limits, after the separator" \
     [::review::annotatorRecord Stockfish 1 {depth 22}] \
     {Stockfish (depth 22); Google Gemini gemini-3.6-flash}
@@ -2557,6 +2569,13 @@ checkEq "a preset's own parentheses stay in its name" \
 # annotatorRecord writes a time cap alone as "(movetime N ms)": that is limits too.
 checkEq "a movetime-only suffix is not part of the name" \
     [::review::annotatorName {Stockfish 16 (movetime 1500 ms)}] {Stockfish 16}
+# The threads and hash are the same kind of suffix: a re-review at another thread
+# count must replace this engine's entry, not add a second one for one engine.
+checkEq "a threads-and-hash suffix is not part of the name" \
+    [::review::annotatorName {Stockfish 16 (depth 22 · movetime 120000 ms · threads 4 · hash 512 MB)}] \
+    {Stockfish 16}
+checkEq "nor is a suffix that names only threads" \
+    [::review::annotatorName {Stockfish 16 (threads 4)}] {Stockfish 16}
 
 set ::fakeExtra {Annotator "Stockfish 16 (depth 18)"}
 ::review::appendAnnotator {Stockfish 16 (depth 22)}

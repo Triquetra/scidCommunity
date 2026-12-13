@@ -55,6 +55,22 @@ preset it is showing. Editing them saves `engines.dat` immediately; there is no
 separate "Save Options" step for them. Only the keys a preset actually sets are
 written, and saving depth or time leaves the preset's `autorun` alone.
 
+The engine's own options are saved the same way, one row at a time, as the reader
+changes one: `::enginecfg::setOption` writes the row into the preset and into the
+window's own copy before it sends the `setoption`. Every control lands there —
+the CPUs and Hash menus on the toolbar, the Lines box, the options panel and its
+Reset button — and none of them used to write at all; a UCI option reached
+`engines.dat` only when a config frame was closed, which is a whole-snapshot
+save. Two things that save cannot do carry a setting: it writes nothing when the
+frame is destroyed after its engine has gone (`::enginecfg::autoSaveConfig` is
+turned off on `InfoDisconnected`), and it writes the frame's older snapshot over
+a row another window set. So a preset whose `UCIoptions` said nothing had Stockfish
+open at its own defaults (1 thread, 16 MB) on the next start, while the depth and
+time limits survived — those had a per-row writer and the options did not. A row
+written back at the engine's own default is dropped again, exactly as a snapshot
+save drops it, and `::enginecfg::save` keeps a row the snapshot it is handed never
+changed when the preset already carries one, so the two writers agree.
+
 ### Files written by an older version
 
 `Limits` is the tenth element of the entry. A preset that carries the field

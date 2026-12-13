@@ -1645,24 +1645,40 @@ proc ::review::refreshVariation {n engine eval_cp} {
 # "no cap" is not a cap of zero, and the parenthesis is left out entirely rather
 # than written empty.
 #
-#   Stockfish 16 (depth 22 · movetime 5000 ms)
+#   Stockfish 16 (depth 22 · movetime 5000 ms · threads 4 · hash 512 MB)
 #   Stockfish 16 (depth 22)
 #   Stockfish 16; Google Gemini gemini-3.6-flash
 #
 # ` · ` separates the parts, not `,`: an Annotator value is a comma-separated
 # list of annotators, so a comma inside one record would cut it in two.
+#
+# Threads and Hash are part of the record for the same reason depth and time
+# are: the same engine, depth and time cap at 4 threads and 512 MB has not
+# searched what one thread and 16 MB searched, and two reviews of one game could
+# not be told apart without them. They are the values the pass really ran with
+# (::review::effective), not the preset's.
 proc ::review::annotatorRecord {engine {coach 0} {limits ""}} {
     set tag $engine
     set depth ""
     set movetime ""
     catch { set depth [dict get $limits depth] }
     catch { set movetime [dict get $limits movetime] }
+    set threads ""
+    set hash ""
+    catch { set threads [dict get $limits threads] }
+    catch { set hash [dict get $limits hash] }
     set parts {}
     if {[string is integer -strict $depth] && $depth > 0} {
         lappend parts "depth $depth"
     }
     if {[string is integer -strict $movetime] && $movetime > 0} {
         lappend parts "movetime $movetime ms"
+    }
+    if {[string is integer -strict $threads] && $threads > 0} {
+        lappend parts "threads $threads"
+    }
+    if {[string is integer -strict $hash] && $hash > 0} {
+        lappend parts "hash $hash MB"
     }
     if {[llength $parts]} {
         append tag " ([join $parts { · }])"
@@ -1681,11 +1697,27 @@ proc ::review::annotatorRecord {engine {coach 0} {limits ""}} {
 # a game reviewed at depth 18 and then at depth 22 must not claim two annotators.
 proc ::review::annotatorName {text} {
     set name [string trim [lindex [split $text ";"] 0]]
-    # Only the record's own limits suffix comes off - "(depth 22)", "(depth 22 ·
-    # movetime 5000 ms)" - because a preset may carry parentheses of its own:
-    # "Stockfish 16 (NNUE)" cut at the first " (" collapsed two presets into one
-    # annotator, and the second review replaced the first one's entry.
-    regsub {\s*\((depth\s+\d+(\s*·\s*movetime\s+\d+\s*ms)?|movetime\s+\d+\s*ms)\)$} $name "" name
+    # Only the record's own limits suffix comes off - "Stockfish 16 (depth 22 ·
+    # movetime 5000 ms · threads 4 · hash 512 MB)" - because a preset may carry
+    # parentheses of its own: "Stockfish 16 (NNUE)" cut at the first " (" collapsed
+    # two presets into one annotator, and the second review replaced the first
+    # one's entry. The group is the record's when every word in it is one of the
+    # record's own.
+    if {[regexp {\s*\(([^()]*)\)$} $name -> suffix]} {
+        set ours 1
+        set words 0
+        foreach word [regexp -all -inline {[[:alpha:]]+} $suffix] {
+            incr words
+            if {$word eq "ms" || $word eq "MB" || $word eq "mb"} { continue }
+            if {[lsearch -exact {depth movetime threads hash} [string tolower $word]] < 0} {
+                set ours 0
+                break
+            }
+        }
+        if {$ours && $words} {
+            regsub {\s*\([^()]*\)$} $name "" name
+        }
+    }
     return [string trim $name]
 }
 
