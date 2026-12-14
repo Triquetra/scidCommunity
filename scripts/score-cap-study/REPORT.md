@@ -84,10 +84,12 @@ therefore *safe* — it is just not useful.
 * Do **not** clip the score in `::accuracy::winPercent` or in the ACPL
   subtraction. Both already resist a deep score: the win curve saturates, and the
   per-move cost is clamped at 300 cp.
-* If the remaining hash-state instability (≈1 accuracy point, ≈5 cp ACPL, ≈70
-  rating points) is worth reducing, the lever is the review pass's evaluation
-  budget or a stability rule over the pair — not the ceiling. That is a
-  separate decision and a separate card.
+* If the remaining instability (≈1 accuracy point, ≈5 cp ACPL, ≈70 rating
+  points between two hash states) is worth reducing, the lever is the review
+  pass's **thread count**, not the ceiling: one thread is byte-identical on a
+  repeat and finishes sooner at the pass's own depth, while four threads move one
+  label in four between runs. Measured in [`threads.md`](threads.md).
+
 
 ## Where this is weak
 

@@ -16,8 +16,9 @@ state* rather than the position. So the two passes must differ in exactly that:
 
 Both run at a fixed `go depth N` (not `movetime`), so the *node budget* is
 identical between the passes: a difference in the score cannot be the clock.
-Threads is pinned to 1 for the same reason -- a multi-threaded search varies
-with thread timing.
+Threads defaults to 1 for the same reason -- a multi-threaded search varies
+with thread timing -- and `--threads N` exists to measure exactly that; threads.md has
+the result (one thread is both reproducible and, at the pass's depth, faster).
 
 Scores are written the way the application carries them: centipawns from
 White's perspective, a proven mate encoded with `::movelabels::mateToCp`
@@ -156,13 +157,13 @@ def game_positions(rec):
 
 
 def run_game(task):
-    rec, mode, depth, nodes_budget, hash_mb, engine_path = task
+    rec, mode, depth, nodes_budget, hash_mb, engine_path, threads = task
     gid = rec["id"]
     try:
         fens, ucis, sans = game_positions(rec)
     except Exception as exc:
         return {"id": gid, "error": f"moves: {exc}"}
-    eng = Uci(engine_path, hash_mb)
+    eng = Uci(engine_path, hash_mb, threads)
     try:
         if mode == "warm":
             eng.newgame()
@@ -215,6 +216,9 @@ def main():
                     help="a fixed node budget instead of a depth: the same work "
                          "in both passes, so only the hash state differs")
     ap.add_argument("--hash", type=int, default=16)
+    ap.add_argument("--threads", type=int, default=1,
+                    help="search threads; 1 is deterministic, >1 varies with "
+                         "thread timing because the TT is shared and racy")
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--ids", default="",
                     help="file of game ids, one per line: an explicit subsample")
@@ -240,8 +244,8 @@ def main():
                              capture_output=True).stdout.splitlines()
     print("engine:", version[0] if version else "?", file=sys.stderr, flush=True)
 
-    tasks = [(g, args.mode, args.depth, args.nodes, args.hash, args.engine)
-             for g in todo]
+    tasks = [(g, args.mode, args.depth, args.nodes, args.hash, args.engine,
+              args.threads) for g in todo]
     t0, n = time.time(), 0
     with open(args.out, "a") as out, mp.Pool(args.workers) as pool:
         for rec in pool.imap_unordered(run_game, tasks):
@@ -257,7 +261,7 @@ def main():
     bad = [g["id"] for g in games if g["id"] not in done]
     meta = {"engine": args.engine, "engine_version": version[:1], "mode": args.mode,
             "depth": args.depth if not args.nodes else None, "nodes": args.nodes or None,
-            "hash_mb": args.hash, "threads": 1,
+            "hash_mb": args.hash, "threads": args.threads,
             "games": len(games), "done": len(done), "failed": bad,
             "corpora": args.corpus}
     with open(args.out + ".meta.json", "w") as f:

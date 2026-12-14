@@ -127,6 +127,8 @@ run to tens of megabytes.
 * `report.py` — pairs arms, cuts by band, and writes `REPORT.md`.
 * `saturation.tcl` — the win curve's own numbers at the values the decision
   turns on, with no engine involved.
+* `threads.md` — the thread-count arm: reproducibility, node cost and wall time
+  at one, four and eight threads; `engine_pass.py --threads N` runs it.
 * `notes.md` — the reading, prepended to the generated report.
 * `plan.json` — the groups, their base arm and their budget.
 
