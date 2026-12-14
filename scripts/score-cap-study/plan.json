@@ -1,0 +1,16 @@
+{
+ "groups": [
+  {
+   "title": "cheap budget: 60 000 nodes per position, all 141 games",
+   "base": "cold16",
+   "others": ["warm16", "cold128"],
+   "budget": "60 000 nodes per position (about a 300 ms search on this box), Threads 1, Hash 16 MB (128 MB for cold128)"
+  },
+  {
+   "title": "production budget: depth 22 on the games that reach a decided score",
+   "base": "cold22",
+   "others": ["warm22"],
+   "budget": "depth 22 (1-2 M nodes per position on this corpus), Threads 1, Hash 16 MB; 11 band games with the most plain-centipawn exposure at the cheap budget, plus the 2026-12-05 game"
+  }
+ ]
+}
