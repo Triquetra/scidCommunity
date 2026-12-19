@@ -2522,7 +2522,9 @@ translate B OptionsBoard "Tabuleiro"
 translate B OptionsAnalysis {Análise}
 # ====== TODO To be translated ======
 translate B OptionsSearch {Search}
+# ====== TODO To be translated ======
 translate B OptionsSearchKeepAbove {Keep search windows above the main window}
+# ====== TODO To be translated ======
 translate B OptionsSearchCloseAfter {Close a search window after a search}
 translate B OptionsEvalBarRange {Faixa de barras de avaliação}
 translate B OptionsBoardSize "Tamanho do Tabuleiro"
