@@ -15,6 +15,10 @@
 #           layout will be saved and restored in successive glist.create calls.
 proc glist.create {{w} {layout} {reset_layout false}} {
   # Default values
+  if {![info exists ::glist_Layouts]} { set ::glist_Layouts [list $layout] }
+  if {[lsearch -exact $::glist_Layouts $layout] < 0} {
+    lappend ::glist_Layouts $layout
+  }
   if {! [info exists ::glist_ColOrder($layout)] || $reset_layout} {
     set ::glist_ColOrder($layout) {7 3 4 5 6 1 2 23 8 10 9 16 17 22 21 18 11 12 13 14 15 0}
   }
@@ -618,18 +622,6 @@ proc glist.exportSelected_ {w} {
   }]
   closeProgressWindow
   if {$err && $::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-}
-
-# Copy the selected games of the list <w>, also those on other pages, as PGN.
-proc glist.copySelected {w} {
-  set sel $::glistMultiSel($w)
-  if {[llength $sel] == 0} { set sel [$w selection] }
-  if {[llength $sel] == 0} {
-    # Not silently: at start-up the list can have the focus without a selection.
-    ::pgn::showNotice [tr NoGameSelected]
-    return
-  }
-  ::pgn::CopyGames $::glistBase($w) [lmap item $sel { lindex [split $item "_"] 0 }]
 }
 
 proc glist.movesel_ {{w} {cmd} {scroll} {select}} {

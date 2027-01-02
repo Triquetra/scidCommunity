@@ -121,6 +121,10 @@ proc ::merged::Retarget {w setId} {
     if {$old eq $setId} { return $w }
     dict unset views $old
     dict set views $setId $w
+    # The window's old name belonged to the view it was showing, not to the new
+    # one; only a caller that names the new view (the tree find-games list) sets
+    # a title again.
+    unset -nocomplain ::merged::title($w)
     # A new result is where the column widths are measured from scratch.
     unset -nocomplain ::merged::over($w)
     ::merged::Sync $w 1
@@ -542,12 +546,13 @@ proc ::merged::GameChanged {{follow 0}} {
     ::merged::Refresh $follow
 }
 
-# ::merged::FollowGame ?base?
+# ::merged::FollowGame
 #   Brings the board's game into view in every Game List view that holds the
 #   game's database.
-proc ::merged::FollowGame {{base ""}} {
+proc ::merged::FollowGame {} {
     variable views
-    if {$base eq ""} { catch { set base [sc_base current] } }
+    set base ""
+    catch { set base [sc_base current] }
     set gnum 0
     catch { set gnum [sc_game number] }
     if {$base eq "" || $gnum == 0} { return }
@@ -2749,7 +2754,6 @@ proc ::merged::FilterText {filterSz gameSz} {
 #   and the switcher show it: "all / N" or "n / N".
 proc ::merged::FilterTextOf {{base ""}} {
     if {$base eq ""} {
-        set base ""
         catch { set base [sc_base current] }
     }
     set filterSz 0

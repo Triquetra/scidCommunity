@@ -146,7 +146,7 @@ proc ::file::Open {{fName ""} {openGameList 1}} {
       # When the Game List is open on the database, its order wins over the
       # autoload tag: the game it shows first is the one to land on.
       if {$sortStr ne ""} {
-        if {[catch {sc_base gameslist $::curr_db 0 1 "dbfilter" $sortStr} topGameRes] == 0} {
+        if {[catch {sc_base gameslist $::curr_db 0 1 $filter $sortStr} topGameRes] == 0} {
           if {[llength $topGameRes] >= 3} {
             set idx [lindex $topGameRes 0]
             lassign [split $idx "_"] gn ply

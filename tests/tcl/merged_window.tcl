@@ -1154,9 +1154,15 @@ if {[winfo exists .menu.windows]} {
         [.menu.windows entrycget $gi -command] "::merged::Open"
 }
 check "Ctrl+L is the merged opener" [bind . <Control-l>] "::merged::Open"
+check "the English catalogue is loaded" \
+    [expr {[info exists ::menuLabel(E,WindowsGList)] \
+        && [info exists ::translations(E,PresentationFrozen)]}] 1
 check "the One list by default preference is gone" \
     [info exists ::merged::openOnMultiSearch] 0
-check "and its language key is gone" [info exists ::english(MergedOneList)] 0
+check "and its language key is gone" \
+    [info exists ::translations(E,MergedOneList)] 0
+check "the New Game List language key is gone too" \
+    [info exists ::translations(E,NewGameListWindow)] 0
 
 puts "\n== opening a file opens its Game List =="
 set third [file join $dir opened.si5]
