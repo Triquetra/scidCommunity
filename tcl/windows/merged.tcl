@@ -1,11 +1,11 @@
 ###
-### windows/merged.tcl: one game list per set, over several databases.
+### windows/merged.tcl: the Game List over one or more databases.
 ###
-### The window is deliberately not a copy of the single-database game list: it
-### owns a source list (base + filter per database) and takes every row's
-### database from the row itself, so no action can be applied to the wrong base
-### by falling back to "the current database". Paging, ordering and the cursor
-### live in ::mergedlist; this file is the list, the headings and the actions.
+### The window owns a source list (base + filter per database) and takes every
+### row's database from the row itself, so no action can be applied to the wrong
+### base by falling back to "the current database". Paging, ordering and the
+### cursor live in ::mergedlist; this file is the list, the headings and the
+### actions.
 ###
 ### A view is what the window shows, and there is one per set: the set's id is
 ### the view's identity, its sources are the set's own {base filter} pairs, and
@@ -21,8 +21,8 @@ namespace eval ::merged {
     variable win .mergedWin
     # Row ids are "<base>:<gamenum>_<ply>".
     #
-    # Columns are the 24 fields sc_base gameslist returns in ginfo (the legacy
-    # game-list columns) plus the Database column this window adds at index 24:
+    # Columns are the fields sc_base gameslist returns in ginfo (the legacy
+    # game-list columns) plus the Database column this window adds at the end:
     # index -> {tag headingKey sortShortcut defaultDirection}. "x" is the merge's
     # own criterion for the Database column: it orders by the name each row's
     # database is displayed under (::mergedlist::Compare).
@@ -1230,7 +1230,7 @@ proc ::merged::StripFirst {tokens widths avail {leadWidth 0}} {
 # ---------------------------------------------------------------- layouts --
 # Each window has a layout name ("ly$win"); the named presets RatingDate,
 # DateEvent and Full and the reader's saved CustomN layouts live beside it in
-# the ::merged_* option arrays, indexed by field (0..24).
+# the ::merged_* option arrays, indexed by field index.
 
 # ::merged::LayoutOf win
 proc ::merged::LayoutOf {win} {
@@ -1239,7 +1239,7 @@ proc ::merged::LayoutOf {win} {
 
 # ::merged::EnsureLayout layout
 #   Gives a layout every field it needs: a column order, a width and an anchor
-#   for each of the 25 columns, a sort list and the find-bar flag.
+#   for each column, a sort list and the find-bar flag.
 proc ::merged::EnsureLayout {layout} {
     variable defaultOrder
     variable defaultWidths
@@ -2246,15 +2246,6 @@ proc ::merged::SetFlags {win cmd} {
     ::merged::Show $win redraw
 }
 
-# ::merged::Copy win
-#   The selected games to the clipboard as PGN text.
-proc ::merged::Copy {win} {
-    set rows [::merged::Selection $win]
-    if {![llength $rows]} { return }
-    clipboard clear
-    clipboard append [join [::merged::Text $rows] "\n"]
-}
-
 # ::merged::Export win
 #   The selected games to one PGN file, in the order the list shows them.
 proc ::merged::Export {win} {
@@ -2319,6 +2310,7 @@ proc ::merged::Popup {win x y absX absY} {
     }
     if {$n == 1} {
         $m add command -label [::tr LoadGame] -command [list ::merged::LoadGame $win]
+        $m add command -label [::tr MergedCopyPgn] -command [list ::merged::Copy $win]
         $m add command -label [::tr PgnOpenInViewer] \
             -command [list ::pgnviewer::new $fBase $fGnum $fPly]
         $m add command -label [::tr MergeGame] \
@@ -2851,7 +2843,6 @@ proc ::merged::FindScale {win value} {
 # ---- the free-text filter parser ("Awesome") ----
 # Copied from the legacy game list: white carlsen, welo >2500, >2013,
 # A00-B99, gnum 2000, + for OR. It builds the arguments of a header search.
-
 proc ::merged::AweInit {} {
     global awe_guess awe_min awe_max
     set awe_guess {}
@@ -2958,7 +2949,7 @@ proc ::merged::AweParse {txt} {
 #   The OR groups of the free-text filter: the text split on " + ".
 proc ::merged::AweGroups {txt} {
     set out {}
-    foreach {dummy sub} [regexp -all -inline {(.+?)(?:\s\+|$)} $txt] {
+    foreach {dummy sub} [regexp -all -inline {(.+?)(?:\s\+\s|$)} $txt] {
         lappend out $sub
     }
     if {![llength $out]} { lappend out $txt }
@@ -3289,7 +3280,7 @@ proc ::merged::FilterReset {win} {
         ::merged::StripEdit $win {}
         return
     }
-    foreach src [::merged::EffectiveSources $win] {
+    foreach src [expr {[info exists ::merged::sources($win)] ? $::merged::sources($win) : {}}] {
         lassign $src base filter
         catch { sc_filter reset $base $filter full }
         set main $filter
@@ -3308,7 +3299,7 @@ proc ::merged::FilterNegate {win} {
         ::merged::NegateStack $win
         return
     }
-    foreach src [::merged::EffectiveSources $win] {
+    foreach src [expr {[info exists ::merged::sources($win)] ? $::merged::sources($win) : {}}] {
         lassign $src base filter
         catch { sc_filter negate $base $filter }
         set main $filter
@@ -3701,6 +3692,7 @@ proc ::merged::OpenTreeBest {baseNumber w {filter "tree"}} {
     catch { dict set ::merged::names($win) $base [::merged::NameOf $base] }
     catch { dict set ::merged::paths($win) $base [::dbselect::PathOf $base] }
     set ::merged::follow($win) 1
+    set ::merged::posMask($win) 1
     ::merged::Retitle $key
     ::merged::Recreate $win
     return $win

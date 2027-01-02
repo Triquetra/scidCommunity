@@ -9,9 +9,9 @@ window (`tcl/windows/gamelist.tcl`) is no longer opened.
 
 - `Ctrl+L` opens the window on the database of the game on the board
   (`::curr_db` / `sc_base current`), as a one-source view.
-- A search over one or more databases presents one merged view over all
-  databases in the set. Rows carry the database they came from and each action
-  applies to that row's database.
+- A search over several databases presents one merged view over all databases
+  in the set. Rows carry the database they came from and each action applies to
+  that row's database.
 - Every sortable heading sorts the whole view: Database, Number, White, Black,
   ratings, result, moves, date, event, site, round, ECO, comments, variations,
   flags and the remaining legacy fields.
@@ -61,7 +61,8 @@ across page redraws so an action covers selected games on other pages.
 
 There is one Window menu entry: `Game List` (`Ctrl+L`). The separate
 `Merged game list` entry (`Ctrl+Shift+L`) and the `One list by default` toggle
-are retired, and no per-database Game List windows are opened from searches.
+are retired, and no per-database Game List windows are opened from a search over
+several databases.
 
 ## Tests
 

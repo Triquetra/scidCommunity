@@ -1172,9 +1172,10 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   <i>Full</i> and saved <i>Custom</i> ones) are remembered across starts.
   </p>
   <p>
-  Every search presents one merged view over all the databases in the set,
+  A search over several databases presents one merged view over all of them,
   whichever window ran it, so a CQL query moves the list exactly as a material
-  refinement does; a single database is a one-source view. Right-clicking a row
+  refinement does; a single database shown in the Game List is a one-source
+  view. Right-clicking a row
   offers the legacy Game List's actions in the row's own database: load it,
   open it in the PGN viewer, merge it or copy it to another database, batch
   annotate it, publish it to a Lichess study, strip comments or variations,

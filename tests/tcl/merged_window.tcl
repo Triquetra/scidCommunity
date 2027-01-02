@@ -994,7 +994,7 @@ set eqLabels {}
 for {set i 0} {$i <= [$eqw.menu index end]} {incr i} {
     catch { lappend eqLabels [$eqw.menu entrycget $i -label] }
 }
-foreach wantLabel [list [::tr LoadGame] [::tr PgnOpenInViewer] \
+foreach wantLabel [list [::tr LoadGame] [::tr MergedCopyPgn] [::tr PgnOpenInViewer] \
         [::tr MergeGame] [::tr GlistMergeGameInBase] [::tr CopyGameTo] \
         [::tr BatchAnnotate] [::tr EditStrip] [::tr Filter] \
         [::tr CopyGames] [::tr FindBar] [::tr FindCurrentGame]] {
@@ -1038,6 +1038,34 @@ check "and leaves the other source empty" \
 ::merged::Awesome $eqw ""
 update
 check "an empty term restores every source" [eqRows $eql] 5
+
+puts "\n== the free-text filter filters a view's chain =="
+set sf [sc_filter new $eqA]
+sc_filter copy $eqA $sf dbfilter
+set sid [::searchsets::Create [list [list $eqA $sf]] {}]
+::merged::Present $sid
+update
+set svw [::merged::WinFor $sid]
+check "a view opens in the Game List over its one database" \
+    [llength [$svw.body.list children {}]] 3
+::merged::Awesome $svw Carlsen
+update
+check "a free-text term filters the view's games" \
+    [llength [$svw.body.list children {}]] 1
+check "and records one header step on its chain" \
+    [llength [::searchsets::Stack $sid]] 1
+check "whose label is Header" \
+    [::stack::Label [::stack::StepOf [lindex [::searchsets::Stack $sid] 0]]] \
+    [::tr StackHeader]
+check "the remaining row is Carlsen's game" \
+    [$svw.body.list set [lindex [$svw.body.list children {}] 0] white] "Carlsen"
+::merged::Awesome $svw ""
+update
+check "clearing the term clears the chain" [llength [::searchsets::Stack $sid]] 0
+check "and the view shows its database's filter again" \
+    [llength [$svw.body.list children {}]] 3
+::searchsets::Close $sid
+update
 
 puts "\n== positional filter and stats panel =="
 sc_base switch $eqA
@@ -1114,9 +1142,9 @@ if {[winfo exists .menu.windows]} {
     check "the menu has the Game List entry" \
         [expr {[lsearch -exact $winLabels [::tr WindowsGList]] >= 0}] 1
     check "and no separate Merged game list entry" \
-        [expr {[lsearch -exact $winLabels [::tr MergedListTitle]] < 0}] 1
+        [expr {[lsearch -exact $winLabels "Merged game list"] < 0}] 1
     check "nor the One list by default toggle" \
-        [expr {[lsearch -exact $winLabels [::tr MergedOneList]] < 0}] 1
+        [expr {[lsearch -exact $winLabels "One list by default"] < 0}] 1
 }
 
 # Leave the fixture databases closed so the directory can be removed.
