@@ -1945,14 +1945,12 @@ translate G DBSelectSetsHint {Μια προβολή δείχνει το αποτ
 translate G DBSelectSet {Θέα}
 translate G DBSelectSetUse {Αναζητείστε αυτήν την προβολή}
 translate G DBSelectSetClose {Κοντινή προβολή}
-translate G MergedListTitle {Συγχωνευμένη λίστα παιχνιδιών}
 translate G MergedViewTitle {Προβολή %s}
 translate G MergedPrev {Προηγούμενη σελίδα}
 translate G MergedNext {Επόμενη σελίδα}
 translate G MergedStatus {%s βάσεις δεδομένων, %s παιχνίδια. εμφανίζει %s}
 translate G Number {Αριθμός}
 translate G MergedCopyPgn {Αντιγράψτε παιχνίδια ως PGN}
-translate G MergedOneList {Μία λίστα από προεπιλογή}
 translate G MergedDatabases {Βάσεις δεδομένων (%s)}
 translate G MergedPagerAuto {Αυτόματη (%s σειρές)}
 translate G MergedPagerAll {Όλα τα παιχνίδια}
@@ -2667,6 +2665,8 @@ translate G DeleteGame {Διαγραφή παιχνιδιού}
 translate G UndeleteGame {Αναίρεση διαγραφής παιχνιδιού}
 translate G ResetSort {Επαναφορά ταξινόμησης}
 translate G LayoutExists {Η διάταξη '%s' υπάρχει ήδη.}
+translate G Layouts {Layouts}
+translate G LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate G ConfirmDeleteLayout {Είστε βέβαιοι ότι θέλετε να διαγράψετε τη διάταξη '%s';}
 translate G NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate G ConfirmStripGames {Αφαίρεση σχολιασμών από %d επιλεγμένα παιχνίδια;}

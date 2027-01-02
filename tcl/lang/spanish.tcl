@@ -1972,14 +1972,12 @@ translate S DBSelectSetsHint {Una vista muestra el resultado de una búsqueda en
 translate S DBSelectSet {Vista}
 translate S DBSelectSetUse {Buscar esta vista}
 translate S DBSelectSetClose {cerrar vista}
-translate S MergedListTitle {Lista de juegos fusionados}
 translate S MergedViewTitle {Ver %s}
 translate S MergedPrev {página anterior}
 translate S MergedNext {Página siguiente}
 translate S MergedStatus {%s bases de datos, %s juegos; mostrando %s}
 translate S Number {Número}
 translate S MergedCopyPgn {Copiar juegos como PGN}
-translate S MergedOneList {Una lista por defecto}
 translate S MergedDatabases {Bases de datos (%s)}
 translate S MergedPagerAuto {Auto (%s filas)}
 translate S MergedPagerAll {Todos los juegos}
@@ -2693,6 +2691,8 @@ translate S DeleteGame {eliminar juego}
 translate S UndeleteGame {Recuperar juego}
 translate S ResetSort {Restablecer clasificación}
 translate S LayoutExists {El diseño '%s' ya existe.}
+translate S Layouts {Layouts}
+translate S LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate S ConfirmDeleteLayout {¿Está seguro de que desea eliminar el diseño '%s'?}
 translate S NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate S ConfirmStripGames {¿Quitar anotaciones de %d partidas seleccionadas?}

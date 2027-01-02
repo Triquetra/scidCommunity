@@ -1947,14 +1947,12 @@ translate A DBSelectSetsHint {ビューには、複数のデータベースが�
 translate A DBSelectSet {見る}
 translate A DBSelectSetUse {このビューを検索}
 translate A DBSelectSetClose {ビューを閉じる}
-translate A MergedListTitle {統合されたゲームリスト}
 translate A MergedViewTitle {%s を表示する}
 translate A MergedPrev {前のページへ}
 translate A MergedNext {次のページ}
 translate A MergedStatus {%s データベース、%s ゲーム。 %s を表示中}
 translate A Number {番号}
 translate A MergedCopyPgn {ゲームをPGNとしてコピーする}
-translate A MergedOneList {大丈夫で 1 つのリスト}
 translate A MergedDatabases {データベース (%s)}
 translate A MergedPagerAuto {自動 (%s 行)}
 translate A MergedPagerAll {全てのゲーム}
@@ -2659,6 +2657,8 @@ translate A DeleteGame {ゲームを削除する}
 translate A UndeleteGame {ゲームの削除を取り消す}
 translate A ResetSort {並べ替えをリセット}
 translate A LayoutExists {レイアウト '%s' はすでに存在します。}
+translate A Layouts {Layouts}
+translate A LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate A ConfirmDeleteLayout {レイアウト '%s' を削除してもよろしいですか?}
 translate A NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate A ConfirmStripGames {選択した %d ゲームから注釈を削除します?}

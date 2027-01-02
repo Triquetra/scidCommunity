@@ -1924,14 +1924,12 @@ translate W DBSelectSetsHint {En vy visar och sökningsresultat över flera data
 translate W DBSelectSet {Se}
 translate W DBSelectSetUse {Sök i den här vyn}
 translate W DBSelectSetClose {Närbild}
-translate W MergedListTitle {Sammanslagen spellista}
 translate W MergedViewTitle {Visa %s}
 translate W MergedPrev {Föregående sida}
 translate W MergedNext {Nästa sida}
 translate W MergedStatus {%s databas, %s spel; visar %s}
 translate W Number {Antal}
 translate W MergedCopyPgn {Kopiera spel som PGN}
-translate W MergedOneList {En lista som standard}
 translate W MergedDatabases {Databaser (%s)}
 translate W MergedPagerAuto {Auto (%s rader)}
 translate W MergedPagerAll {Alla spel}
@@ -2646,6 +2644,8 @@ translate W DeleteGame {Ta bort spelet}
 translate W UndeleteGame {Återställ spel}
 translate W ResetSort {Återställ sortering}
 translate W LayoutExists {Layouten '%s' finns redan.}
+translate W Layouts {Layouts}
+translate W LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate W ConfirmDeleteLayout {Är du säker på att du vill ta bort layouten '%s'?}
 translate W NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate W ConfirmStripGames {Vill du ta bort kommentarer och varianter från %d valda spel?}

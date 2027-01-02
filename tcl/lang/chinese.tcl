@@ -1884,14 +1884,12 @@ translate M DBSelectSetsHint {视图显示多个数据库中的一次搜索结�
 translate M DBSelectSet {观点}
 translate M DBSelectSetUse {搜索此视图}
 translate M DBSelectSetClose {近景}
-translate M MergedListTitle {合并游戏列表}
 translate M MergedViewTitle {查看%s}
 translate M MergedPrev {上一页}
 translate M MergedNext {下一页}
 translate M MergedStatus {%s 数据库、%s 游戏；显示 %s}
 translate M Number {数字}
 translate M MergedCopyPgn {将游戏复制为PGN}
-translate M MergedOneList {默认一个列表}
 translate M MergedDatabases {数据库（%s）}
 translate M MergedPagerAuto {自动（%s行）}
 translate M MergedPagerAll {所有游戏}
@@ -2596,6 +2594,8 @@ translate M DeleteGame {删除游戏}
 translate M UndeleteGame {恢复删除游戏}
 translate M ResetSort {重置排序}
 translate M LayoutExists {布局“%s”已存在。}
+translate M Layouts {Layouts}
+translate M LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate M ConfirmDeleteLayout {您确定要删除布局“%s”吗？}
 translate M NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate M ConfirmStripGames {从 %d 个选定的游戏中删除注释？}

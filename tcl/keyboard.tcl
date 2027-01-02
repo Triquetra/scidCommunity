@@ -195,7 +195,7 @@ proc keyboardShortcuts {w} {
 	# the text gives the focus back.
 	bind $w <Control-e> ::makeCommentWin
 	bind $w <Control-i> ::windows::stats::Open
-	bind $w <Control-l> ::windows::gamelist::Open
+	bind $w <Control-l> ::merged::Open
 	bind $w <Control-m> ::maint::OpenClose
 	bind $w <Control-p> ::pgn::OpenClose
 	bind $w <Control-t> ::tree::make
@@ -266,7 +266,9 @@ proc ::keyboard::gameClipboard {action w} {
 	# A click on a tab may leave the focus on the notebook.
 	if {[winfo class $w] eq "TNotebook"} { set w [$w select] }
 	set top [regexp -inline {^\.[^.]*} $w]
-	set list [expr {[info exists ::gamelistBase($top)] ? "$top.games.glist" : ""}]
+	set mw ""
+	catch { set mw [::merged::WindowAt $w] }
+	set list [expr {$mw ne "" ? "$mw.body.list" : ([info exists ::gamelistBase($top)] ? "$top.games.glist" : "")}]
 
 	if {$action eq "copy"} {
 		# Selected text is copied as text, also when only the selection is there:
@@ -284,7 +286,9 @@ proc ::keyboard::gameClipboard {action w} {
 		}
 	}
 
-	if {$list ne ""} {
+	if {$mw ne ""} {
+		if {$action eq "copy"} { ::merged::Copy $mw } else { ::merged::ImportClipboard $mw }
+	} elseif {$list ne ""} {
 		if {$action eq "copy"} { glist.copySelected $list } else { importClipboardGame $list }
 	} elseif {$top in {. .main .pgnWin}} {
 		if {$action eq "copy"} { ::pgn::PgnClipboardCopy } else { importClipboardGame }

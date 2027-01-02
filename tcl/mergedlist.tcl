@@ -29,6 +29,7 @@ namespace eval ::mergedlist {
     # read - it only tells Criteria that "x" is a field it may accept.
     variable index {
         d 7   y 20  W 4   B 6   R 21   m 2   i 22   N 0
+        E 19
         w 3   b 5   e 8   s 10  n 9    o 16  r 1   D 14
         C 12  V 13  A 11
         x -1
@@ -215,7 +216,7 @@ proc ::mergedlist::FieldCompare {field a b} {
     set va [lindex $a $ia]
     set vb [lindex $b $ia]
     switch -- $field {
-        d {
+        d - E {
             return [expr {[::mergedlist::Date $va] - [::mergedlist::Date $vb]}]
         }
         y - W - B - R - m - i - N - C - V - A - D {

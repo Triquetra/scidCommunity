@@ -1947,14 +1947,12 @@ translate J DBSelectSetsHint {Приказ приказује резултат �
 translate J DBSelectSet {Виев}
 translate J DBSelectSetUse {Тражите овај приказ}
 translate J DBSelectSetClose {Цлосе виев}
-translate J MergedListTitle {Спојена листа игара}
 translate J MergedViewTitle {Виев %s}
 translate J MergedPrev {Претходна страница}
 translate J MergedNext {Следећа страница}
 translate J MergedStatus {%s базе података, %s игре; показујући %s}
 translate J Number {Број}
 translate J MergedCopyPgn {Копирајте игре као ПГН}
-translate J MergedOneList {Једна листа подразумевано}
 translate J MergedDatabases {базе података (%s)}
 translate J MergedPagerAuto {аутоматски (%s редови)}
 translate J MergedPagerAll {Све игре}
@@ -2659,6 +2657,8 @@ translate J DeleteGame {Обриши игру}
 translate J UndeleteGame {Поништи брисање игре}
 translate J ResetSort {Ресетуј сортирање}
 translate J LayoutExists {Распоред '%s' већ постоји.}
+translate J Layouts {Layouts}
+translate J LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate J ConfirmDeleteLayout {Да ли сте сигурни да желите да избришете изглед „%s"?}
 translate J NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate J ConfirmStripGames {Уклонити напомене из %d изабраних игара?}

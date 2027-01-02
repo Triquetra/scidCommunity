@@ -1921,14 +1921,12 @@ translate H DBSelectSetsHint {Egy nézet egy keresés eredményét mutatja több
 translate H DBSelectSet {Kilátás}
 translate H DBSelectSetUse {Keresés ebben a nézetben}
 translate H DBSelectSetClose {Nézet bezárása}
-translate H MergedListTitle {Összevont játéklista}
 translate H MergedViewTitle {Megtekintés %s}
 translate H MergedPrev {Előző oldal}
 translate H MergedNext {Következő oldal}
 translate H MergedStatus {%s adatbázisok, %s játékok; mutatja %s}
 translate H Number {Szám}
 translate H MergedCopyPgn {Másolja a játékokat PGN-ként}
-translate H MergedOneList {Alapértelmezés szerint egy lista}
 translate H MergedDatabases {Adatbázisok (%s)}
 translate H MergedPagerAuto {Automatikus (%s sor)}
 translate H MergedPagerAll {Minden játék}
@@ -2641,6 +2639,8 @@ translate H DeleteGame {Játék törlése}
 translate H UndeleteGame {Játék törlésének visszavonása}
 translate H ResetSort {Rendezés visszaállítása}
 translate H LayoutExists {A „%s” elrendezés már létezik.}
+translate H Layouts {Layouts}
+translate H LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate H ConfirmDeleteLayout {Biztos, hogy törölni szeretné a(z) '%s' elrendezést?}
 translate H NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate H ConfirmStripGames {Töröljük %d kiválasztott játék megjegyzéseit és változatait?}

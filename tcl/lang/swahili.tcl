@@ -1906,14 +1906,12 @@ translate Z DBSelectSetsHint {Mwonekano u matokeo ya utafutaji mmoja juu ya hifa
 translate Z DBSelectSet {Tazama}
 translate Z DBSelectSetUse {Tafuta mwonekano huu}
 translate Z DBSelectSetClose {Mwonekano wa karibu}
-translate Z MergedListTitle {Orodha ya michezo iliyounganishwa}
 translate Z MergedViewTitle {Tazama %s}
 translate Z MergedPrev {Ukurasa uliotangulia}
 translate Z MergedNext {Tukio unaofuata}
 translate Z MergedStatus {%s hifadhidata, michezo %s; wewe %s}
 translate Z Number {Nambari}
 translate Z MergedCopyPgn {Nakili michezo kama PGN}
-translate Z MergedOneList {Orodha moja kwa chaguo-msingi}
 translate Z MergedDatabases {Hifadhidata (%s)}
 translate Z MergedPagerAuto {Safu mlalo (%s otomatiki)}
 translate Z MergedPagerAll {Michezo yote}
@@ -2618,6 +2616,8 @@ translate Z DeleteGame {Futa mchezo}
 translate Z UndeleteGame {Ondoa mchezo}
 translate Z ResetSort {Weka upya kupanga}
 translate Z LayoutExists {Muundo '%s' tayari upo.}
+translate Z Layouts {Layouts}
+translate Z LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate Z ConfirmDeleteLayout {Je, una uhakika unataka kufuta mpangilio wa '%s'?}
 translate Z NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate Z ConfirmStripGames {Ungependa kufuta vidokezo kutoka michezo %d iliyochaguliwa?}

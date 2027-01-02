@@ -1910,14 +1910,12 @@ translate T DBSelectSetsHint {Bir görünüm, bir aramanın sonucunu çeşitli v
 translate T DBSelectSet {görüş}
 translate T DBSelectSetUse {Bu görünümde ara}
 translate T DBSelectSetClose {Görünümü kapat}
-translate T MergedListTitle {Birleştirilmiş oyun listesi}
 translate T MergedViewTitle {%s görüntüle}
 translate T MergedPrev {Önceki sayfa}
 translate T MergedNext {Sonraki sayfa}
 translate T MergedStatus {%s veritabanları, %s oyunları; %s gösteriliyor}
 translate T Number {Sayı}
 translate T MergedCopyPgn {Oyunları PGN olarak kopyala}
-translate T MergedOneList {Varsayılan olarak tek liste}
 translate T MergedDatabases {Veritabanları (%s)}
 translate T MergedPagerAuto {Otomatik (%s satırlar)}
 translate T MergedPagerAll {Tüm oyunlar}
@@ -2622,6 +2620,8 @@ translate T DeleteGame {Oyunu sil}
 translate T UndeleteGame {Oyunun silinmesini geri al}
 translate T ResetSort {Sıralamayı sıfırla}
 translate T LayoutExists {'%s' düzeni zaten mevcut.}
+translate T Layouts {Layouts}
+translate T LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate T ConfirmDeleteLayout {'%s' düzenini silmek istediğinizden emin misiniz?}
 translate T NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate T ConfirmStripGames {Seçili %d oyundaki ek açıklamalar kaldırılsın mı?}

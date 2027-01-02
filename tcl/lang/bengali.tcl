@@ -1906,14 +1906,12 @@ translate b DBSelectSetsHint {একটি ভিউ বিভিন্ন ড�
 translate b DBSelectSet {দেখুন}
 translate b DBSelectSetUse {এই দৃশ্য অনুসন্ধান করুন}
 translate b DBSelectSetClose {ক্লোজ ভিউ}
-translate b MergedListTitle {একত্রিত খেলা}
 translate b MergedViewTitle {দেখুন %s}
 translate b MergedPrev {তৃতীয় পাতা}
 translate b MergedNext {পরবর্তী পৃষ্ঠা}
 translate b MergedStatus {%s ডাটাবেস, %s গেমস; দেখাচ্ছে %s}
 translate b Number {সংখ্যা}
 translate b MergedCopyPgn {PGN হিসাবে গেম কপি করুন}
-translate b MergedOneList {ডিফল্ট একটি তালিকা}
 translate b MergedDatabases {ডাটাবেস (%s)}
 translate b MergedPagerAuto {স্বয়ংক্রিয় (%s সারি)}
 translate b MergedPagerAll {সব খেলা}
@@ -2618,6 +2616,8 @@ translate b DeleteGame {গেমটি মুছুন}
 translate b UndeleteGame {খেলা অপসারণ}
 translate b ResetSort {সাজানোর রিসেট করুন}
 translate b LayoutExists {লেআউট '%s' ইতিমধ্যেই বিদ্যমান।}
+translate b Layouts {Layouts}
+translate b LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate b ConfirmDeleteLayout {আপনি কি '%s' লেআউট মুছে ফেলার বিষয়ে নিশ্চিত?}
 translate b NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate b ConfirmStripGames {%dটি নির্বাচিত গেমগুলি থেকে স্ট্রিপ টীকা?}

@@ -1952,14 +1952,12 @@ translate U DBSelectSetsHint {Näkymä näyttää yhden haun tulokset useista ti
 translate U DBSelectSet {Näytä}
 translate U DBSelectSetUse {Hae tästä näkymästä}
 translate U DBSelectSetClose {Sulje näkymä}
-translate U MergedListTitle {Yhdistetty pelilista}
 translate U MergedViewTitle {Näytä %s}
 translate U MergedPrev {Edellinen sivu}
 translate U MergedNext {Seuraava sivu}
 translate U MergedStatus {%s tietokannat, %s pelit; mieli %s}
 translate U Number {määrätä}
 translate U MergedCopyPgn {Kopioi pelejä PGN-muodossa}
-translate U MergedOneList {Yksi lista oletuksena}
 translate U MergedDatabases {Tietokannat (%s)}
 translate U MergedPagerAuto {Automaattinen (%s riviä)}
 translate U MergedPagerAll {Kaikki pelit}
@@ -2671,6 +2669,8 @@ translate U DeleteGame {Poista peli}
 translate U UndeleteGame {Peru pelin poisto}
 translate U ResetSort {Nollaa lajittelu}
 translate U LayoutExists {Asettelu '%s' on jo olemassa.}
+translate U Layouts {Layouts}
+translate U LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate U ConfirmDeleteLayout {Haluatko varmasti poistaa asettelun '%s'?}
 translate U NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate U ConfirmStripGames {Poistetaanko huomautukset %d valitusta pelistä?}

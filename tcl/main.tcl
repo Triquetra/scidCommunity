@@ -343,6 +343,7 @@ proc ::updateTreeFilter {{base ""}} {
 
     set ::treeFilterUpdating_ {}
     set ::treeFilterUpdatingBases_ [::windows::gamelist::listTreeBases $base]
+    lappend ::treeFilterUpdatingBases_ {*}[::merged::listTreeBases $base]
     lappend ::treeFilterUpdatingBases_ {*}[::tree::listTreeBases $base]
     foreach elem [lsort -unique -index 0 $::treeFilterUpdatingBases_] {
         lassign $elem base filter progressbar

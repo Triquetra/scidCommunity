@@ -590,6 +590,7 @@ namespace eval ::notify {
     ::updateTreeFilter $dbase
     ::tree::dorefresh $dbase
     ::windows::gamelist::DatabaseModified $dbase
+    ::merged::DatabaseModified $dbase
     ::windows::switcher::Refresh $dbase
     ::windows::stats::refresh_wnd
     ::maint::Refresh

@@ -1952,14 +1952,12 @@ translate E DBSelectSetsHint {A view shows one search's result over several data
 translate E DBSelectSet {View}
 translate E DBSelectSetUse {Search this view}
 translate E DBSelectSetClose {Close view}
-translate E MergedListTitle {Merged game list}
 translate E MergedViewTitle {View %s}
 translate E MergedPrev {Previous page}
 translate E MergedNext {Next page}
 translate E MergedStatus {%s databases, %s games; showing %s}
 translate E Number {Number}
 translate E MergedCopyPgn {Copy games as PGN}
-translate E MergedOneList {One list by default}
 translate E MergedDatabases {Databases (%s)}
 translate E MergedPagerAuto {Auto (%s rows)}
 translate E MergedPagerAll {All games}
@@ -2672,6 +2670,8 @@ translate E DeleteGame {Delete game}
 translate E UndeleteGame {Undelete game}
 translate E ResetSort {Reset sort}
 translate E LayoutExists {Layout '%s' already exists.}
+translate E Layouts {Layouts}
+translate E LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate E ConfirmDeleteLayout {Are you sure you want to delete the layout '%s'?}
 translate E NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate E ConfirmStripGames {Strip annotations from %d selected game(s)?}

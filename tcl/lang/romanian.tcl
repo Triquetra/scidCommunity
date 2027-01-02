@@ -1947,14 +1947,12 @@ translate L DBSelectSetsHint {O vizualizare arată rezultatul unei căutări în
 translate L DBSelectSet {Vedere}
 translate L DBSelectSetUse {Căutați această vizualizare}
 translate L DBSelectSetClose {Vedere aproape}
-translate L MergedListTitle {Lista de jocuri îmbinată}
 translate L MergedViewTitle {Vedere %s}
 translate L MergedPrev {Pagina anterioară}
 translate L MergedNext {Pagina următoare}
 translate L MergedStatus {%s baze de date, %s jocuri; arătând %s}
 translate L Number {Număr}
 translate L MergedCopyPgn {Copiați jocurile ca PGN}
-translate L MergedOneList {O singură listă în mod implicit}
 translate L MergedDatabases {Baze de date (%s)}
 translate L MergedPagerAuto {Auto (%s rânduri)}
 translate L MergedPagerAll {Toate jocurile}
@@ -2659,6 +2657,8 @@ translate L DeleteGame {Șterge jocul}
 translate L UndeleteGame {Anulați ștergerea jocului}
 translate L ResetSort {Resetează sortarea}
 translate L LayoutExists {Aspectul „%s” există deja.}
+translate L Layouts {Layouts}
+translate L LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate L ConfirmDeleteLayout {Sigur doriți să ștergeți aspectul „%s”?}
 translate L NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate L ConfirmStripGames {Eliminați adnotările din %d jocuri selectate?}

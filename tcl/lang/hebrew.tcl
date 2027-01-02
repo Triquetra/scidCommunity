@@ -1907,14 +1907,12 @@ translate V DBSelectSetsHint {תצוגה מציגה תוצאת חיפוש אחת
 translate V DBSelectSet {נוֹף}
 translate V DBSelectSetUse {חפש בתצוגה זו}
 translate V DBSelectSetClose {תצוגה מקרוב}
-translate V MergedListTitle {רשימת משחקים מתחם}
 translate V MergedViewTitle {הצג %s}
 translate V MergedPrev {העמוד הקודם}
 translate V MergedNext {העמוד הבא}
 translate V MergedStatus {%s מסדי נתונים, %s משחקים; מציג %s}
 translate V Number {מִספָּר}
 translate V MergedCopyPgn {העתק משחקים בתור PGN}
-translate V MergedOneList {רשימה אחת כברירת מחדל}
 translate V MergedDatabases {מסדי נתונים (%s)}
 translate V MergedPagerAuto {אוטומטי (%s שרל)}
 translate V MergedPagerAll {כל המשחקים}
@@ -2619,6 +2617,8 @@ translate V DeleteGame {מחק את המשחק}
 translate V UndeleteGame {בטל מחיקת משחק}
 translate V ResetSort {אפס מיון}
 translate V LayoutExists {הפריסה '%s' כבר קיימת.}
+translate V Layouts {Layouts}
+translate V LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate V ConfirmDeleteLayout {האם אתה בטוח שברצונך למחוק את הפריסה '%s'?}
 translate V NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate V ConfirmStripGames {להסיר הערות מ-%d משחקים נבחרים?}

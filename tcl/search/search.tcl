@@ -890,36 +890,21 @@ proc ::search::closeWhenDone_ {w} {
 #   window's target, so the next search refines it rather than starting over
 #   from the databases. The view of that set is opened, or raised when it
 #   already has one, so a second search on the same set does not open it twice.
-#   With the one-list preference off the result is shown the other way: one game
-#   list per database, as a one-database search does.
+#   Every search over a set presents one merged view over all its databases; a
+#   single database is a one-source view.
 proc ::search::presentSet_ {w setId {newView 0}} {
   if {$setId eq ""} { return }
   ::search::adoptSet_ $w $setId
-  if {$::merged::openOnMultiSearch} {
-    # The result takes the front: the search window is done with its job and
-    # closes itself once the run has finished, so the reader lands on the list
-    # they asked for instead of on a dialog over a window that is behind it.
-    ::merged::Present $setId $newView
-    # A set is named by the view it is shown in, and the view takes its number as
-    # it opens: say what the target is again, now that it has one.
-    if {[winfo exists $w.refdb.summary]} {
-      $w.refdb.summary configure -text [::search::targetDescription_ $w]
-    }
-    return
+  # The result takes the front: the search window is done with its job and
+  # closes itself once the run has finished, so the reader lands on the list
+  # they asked for instead of on a dialog over a window that is behind it.
+  ::merged::Present $setId $newView
+  # A set is named by the view it is shown in, and the view takes its number as
+  # it opens: say what the target is again, now that it has one.
+  if {[winfo exists $w.refdb.summary]} {
+    $w.refdb.summary configure -text [::search::targetDescription_ $w]
   }
-  # Each list shows what this search found in that database. The database's own
-  # filter is not that result: a new-filter search deliberately leaves it alone.
-  # The copy is the list's own, so closing the view later cannot release the
-  # filter a list is showing.
-  foreach pair [::searchsets::Sources $setId] {
-    lassign $pair db filter
-    set copy ""
-    set made 0
-    catch { set copy [sc_filter new $db]; sc_filter copy $db $copy $filter; set made 1 }
-    if {!$made || [catch { ::windows::gamelist::Open $db $copy }]} {
-      catch { sc_filter release $db $copy }
-    }
-  }
+  return
 }
 
 # ::search::adoptSet_ w setId

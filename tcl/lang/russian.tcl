@@ -1920,14 +1920,12 @@ translate R DBSelectSetsHint {Представление результатов 
 translate R DBSelectSet {Вид}
 translate R DBSelectSetUse {Искать это представление}
 translate R DBSelectSetClose {Закрыть вид}
-translate R MergedListTitle {Единый список игр}
 translate R MergedViewTitle {Посмотреть %s}
 translate R MergedPrev {Предыдущая страница}
 translate R MergedNext {Следующая страница}
 translate R MergedStatus {%s базы данных, %s игры; показываю %s}
 translate R Number {Число}
 translate R MergedCopyPgn {Копирование игр в формате PGN}
-translate R MergedOneList {Один список по умолчанию}
 translate R MergedDatabases {Базы данных (%s)}
 translate R MergedPagerAuto {Авто (%s строка)}
 translate R MergedPagerAll {Все игры}
@@ -2642,6 +2640,8 @@ translate R DeleteGame {Удалить игру}
 translate R UndeleteGame {Отменить удаление игры}
 translate R ResetSort {Сбросить сортировку}
 translate R LayoutExists {Макет «%s» уже существует.}
+translate R Layouts {Layouts}
+translate R LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate R ConfirmDeleteLayout {Вы уверены, что хотите удалить макет «%s»?}
 translate R NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate R ConfirmStripGames {Удалить аннотации из %d выбранных игр?}

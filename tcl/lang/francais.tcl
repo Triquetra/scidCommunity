@@ -1912,14 +1912,12 @@ translate F DBSelectSetsHint {Une vue affiche le résultat d'une recherche sur p
 translate F DBSelectSet {Vue}
 translate F DBSelectSetUse {Rechercher dans cette vue}
 translate F DBSelectSetClose {Fermer la vue}
-translate F MergedListTitle {Liste des parties fusionnées}
 translate F MergedViewTitle {Vue %s}
 translate F MergedPrev {Page précédente}
 translate F MergedNext {Page suivante}
 translate F MergedStatus {%s bases de données, %s parties ; affichant %s}
 translate F Number {Nombre}
 translate F MergedCopyPgn {Copier des jeux au format PGN}
-translate F MergedOneList {Une liste par défaut}
 translate F MergedDatabases {Bases de données (%s)}
 translate F MergedPagerAuto {Auto (%s lignes)}
 translate F MergedPagerAll {Toutes les parties}
@@ -2620,6 +2618,8 @@ translate F DeleteGame {Supprimer la partie}
 translate F UndeleteGame {Restaurer la partie}
 translate F ResetSort {Réinitialiser le tri}
 translate F LayoutExists {La mise en page '%s' existe déjà.}
+translate F Layouts {Layouts}
+translate F LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate F ConfirmDeleteLayout {Êtes-vous sûr de vouloir supprimer la mise en page '%s' ?}
 translate F NoSavedLayout {Pas de disposition d’enregistrée pour l’instant : la disposition est gardée. Options → Sauvegarder Disposition pour le changer.}
 translate F ConfirmStripGames {Supprimer les annotations de %d partie(s) sélectionnée(s) ?}

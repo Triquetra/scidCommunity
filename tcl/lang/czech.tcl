@@ -1918,14 +1918,12 @@ translate C DBSelectSetsHint {Pohled ukazuje jeden výsledek hledání v několi
 translate C DBSelectSet {Pohled}
 translate C DBSelectSetUse {Prohledejte tento pohled}
 translate C DBSelectSetClose {Zavřít pohled}
-translate C MergedListTitle {Sloučený seznam her}
 translate C MergedViewTitle {Zobrazit %s}
 translate C MergedPrev {Předchozí stránka}
 translate C MergedNext {Další stránka}
 translate C MergedStatus {%s databáze, %s hry; zobrazeno %s}
 translate C Number {Číslo}
 translate C MergedCopyPgn {Kopírovat hry jako PGN}
-translate C MergedOneList {Ve výchozím nastavení jeden seznam}
 translate C MergedDatabases {Databáze (%s)}
 translate C MergedPagerAuto {Automaticky (%s řádků)}
 translate C MergedPagerAll {Všechny hry}
@@ -2640,6 +2638,8 @@ translate C DeleteGame {Smazat hru}
 translate C UndeleteGame {Obnovit hru}
 translate C ResetSort {Obnovit azen}
 translate C LayoutExists {Rozložení '%s' již existuje.}
+translate C Layouts {Layouts}
+translate C LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate C ConfirmDeleteLayout {Opravdu chcete smazat rozvržení '%s'?}
 translate C NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate C ConfirmStripGames {Odebrat anotace z %d vybraných her?}

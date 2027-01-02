@@ -1952,14 +1952,12 @@ translate P DBSelectSetsHint {Zestaw wyników zawiera wyniki wyszukiwania w kilk
 translate P DBSelectSet {Zestaw wyników}
 translate P DBSelectSetUse {Szukaj w tym zestawie wyników}
 translate P DBSelectSetClose {Zamknij zestaw wyników}
-translate P MergedListTitle {Połączona lista partii}
 translate P MergedViewTitle {Zestaw wyników %s}
 translate P MergedPrev {Poprzednia strona}
 translate P MergedNext {Następna strona}
 translate P MergedStatus {%s baz danych, %s partii; wyświetlane: %s}
 translate P Number {Numer}
 translate P MergedCopyPgn {Kopiuj partie jako PGN}
-translate P MergedOneList {Domyślnie jedna lista}
 translate P MergedDatabases {Bazy danych (%s)}
 translate P MergedPagerAuto {Automatycznie (%s wierszy)}
 translate P MergedPagerAll {Wszystkie partie}
@@ -2672,6 +2670,8 @@ translate P DeleteGame {Usuń partię}
 translate P UndeleteGame {Przywróć partię}
 translate P ResetSort {Zresetuj sortowanie}
 translate P LayoutExists {Układ '%s' już istnieje.}
+translate P Layouts {Layouts}
+translate P LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate P ConfirmDeleteLayout {Czy na pewno chcesz usunąć układ '%s'?}
 translate P NoSavedLayout {Nie zapisano jeszcze układu — pozostawiono bieżące rozmieszczenie. Możesz je zmienić w Opcje -> Zapisz układ.}
 translate P ConfirmStripGames {Usunąć adnotacje z %d wybranych partii?}

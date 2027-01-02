@@ -762,8 +762,8 @@ set helpText(Menus) {<h1>scidCommunity menus</h1>
   <a PGN>PGN window</a>.</li>
   <li><menu>Show Game Info</menu>: Toggles display of game information panel.</li>
   <br>
-  <li><menu>Game List window</menu>: Opens/closes the
-  <a GameList>Game List window</a>.</li>
+  <li><menu>Game List</menu>: Opens/closes the <a GameList>Game List window</a>
+  on the database of the game on the board (Ctrl+L).</li>
   <li><menu>Database Switcher</menu>: Opens/closes the
   <a Switcher>Database Switcher</a> window, which lets you switch to
   another database or copy games between databases easily.</li>
@@ -1126,15 +1126,17 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   preset and picked again in another session; the searches in the view are not
   saved, so a view opened later starts with an empty chain.
 
-  <h3><name MergedGameList>One list per view</name></h3>
+  <h3><name MergedGameList>The Game List over a view</name></h3>
   <p>
-  <b>Windows, Merged game list</b> opens a list over the databases your last
-  search used. Each database keeps its own filter, and the list is one ordered
-  view of them: rows carry the database they come from, and opening a game loads
-  it from that database, not from whichever one happens to be current. Clicking
-  a sortable heading (Database, White, Black, either Rating, Result, Moves, Date
-  or Event) orders the whole list by it, across databases. Number does not sort:
-  a game's number means nothing outside its own database.
+  <b>Windows, Game List</b> (Ctrl+L) opens the list on the database of the game
+  on the board. It keeps the legacy Game List name and its columns, and works
+  the same way over a single database (a one-source view) or over a view made
+  by a search on several databases. Each database keeps its own filter, and the
+  list is one ordered view of them: rows carry the database they come from, and
+  opening a game loads it from that database, not from whichever one happens to
+  be current. Every sortable heading - Database, Number, White, Black, either
+  Rating, Result, Moves, Date, Event, Site, Round, ECO, comments, variations,
+  flags and the ratings - orders the whole list, across databases.
   </p>
   <p>
   A view is one window over one result: a search stack applied to the databases
@@ -1165,16 +1167,24 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   page holds: <b>Auto</b> fits the list as it is now and follows the window
   resized, <b>All games</b> puts the whole result on one page, and <b>Custom</b>
   takes a number. The mode is remembered for every window and every start.
-  Columns are as wide as their widest value on the page, never narrower than
-  their heading; dragging one holds that width until the next search.
+  Columns use the window layout's widths, anchors and order; the header menu
+  edits the layout, and named layouts (<i>Rating/Date</i>, <i>Date/Event</i>,
+  <i>Full</i> and saved <i>Custom</i> ones) are remembered across starts.
   </p>
   <p>
-  A search that runs on more than one database shows its result here instead of
-  opening a game list for each of them. That is the default; turning off
-  <b>Windows, One list by default</b> gets a game list per database again.
-  Right-clicking a row offers loading it, copying the selected games as PGN to
-  the clipboard, exporting them to a file, and deleting or undeleting them - each
-  in the database that row came from, never in whichever database is current.
+  Every search presents one merged view over all the databases in the set,
+  whichever window ran it, so a CQL query moves the list exactly as a material
+  refinement does; a single database is a one-source view. Right-clicking a row
+  offers the legacy Game List's actions in the row's own database: load it,
+  open it in the PGN viewer, merge it or copy it to another database, batch
+  annotate it, publish it to a Lichess study, strip comments or variations,
+  copy selected games to another database, export the selection or the filter,
+  delete or undelete the selection or every game in the filter, and remove it,
+  the games above or below it, or the selection from the filter. The filter
+  buttons reset or negate the view's filter and run board, header and material
+  searches; the find bar offers text find, find current game and free-text
+  filtering. The tree window's best-games list is this same list over the
+  tree's view and follows the tree's position filter as the position changes.
   </p>
 
   <h3><name StackStrip>The stack above a view's games</name></h3>
@@ -2101,7 +2111,11 @@ set helpTitle(GameList) "Game List window"
 set helpText(GameList) {<h1>The Game List window</h1>
   <p>
   The Game List window displays a one-line summary for each game included
-  in the current <term>filter</term>.
+  in the current <term>filter</term>. It shows one database as a one-source
+  view, or a view over all the databases a search was run on; in a view each
+  row names its database, and opening a game loads it from that database.
+  <b>Windows, Game List</b> (Ctrl+L) opens it on the database of the game on
+  the board.
   </p>
   
   <h3>Navigating the game list</h3>
@@ -2113,8 +2127,15 @@ set helpText(GameList) {<h1>The Game List window</h1>
   using the keyboard.
   </p>
   <p>
-  You can find the next game in the list which has certain text in its
-  White, Black, Event or Site field, using the <b>Find text</b> box.
+  The find bar above the list finds the next or previous game whose White,
+  Black, Event or Site field holds the text you type, and finds the game on
+  the board in the list; <b>Ctrl+F</b> shows or hides it. Its go button also
+  accepts free-text filter expressions: names and words anywhere, explicit
+  fields such as <b>player</b>, <b>white</b>, <b>black</b>, <b>event</b>,
+  <b>site</b>, <b>eco</b>, <b>date</b>, <b>welo</b>, <b>belo</b>, <b>elo</b>
+  and <b>gnum</b>, comparisons and ranges (<b>welo &gt;2500</b>,
+  <b>&gt;2013</b>, <b>A00-B99</b>), <b>!</b> to exclude and <b>+</b> for OR.
+  An empty expression resets the filter.
   </p>
   
   <h3>Actions on games in the list</h3>
@@ -2126,10 +2147,24 @@ set helpText(GameList) {<h1>The Game List window</h1>
   </p>
   <p>
   The right mouse button produces a menu for the selected game, in which
-  you can open (load) in the viewer or merge the game (see below), delete (or undelete) the
-  game, or exclude it from the filter.
+  you can open (load) it in the viewer, open it in the <a PGN>PGN window</a>,
+  merge it (see below) or merge it into another database, copy it to another
+  database, batch annotate it, publish it to a Lichess study, strip its
+  comments or variations, copy selected games to another database, export the
+  selected games or the filter, delete or undelete the selected game or every
+  game in the filter, and remove it - or the games above it, below it, or the
+  selection - from the filter. Every action applies to the database that row
+  came from, never to whichever database is current.
   Note that deleting a game only turns on its delete flag; it will remain in
   the database until you <a Compact>compact</a> it.
+  </p>
+  <p>
+  The buttons above the list reset or negate the view's filter and run board,
+  position, header and material searches; the board filter button follows the
+  board's position, and the statistics button shows the positional statistics
+  for the board position under the list. Clicking a move in the statistics
+  plays it on the board and turns the positional filter on. The tournament and
+  crosstable buttons open those windows for the selected game.
   </p>
   
   <h3><name Clipboard>Copying and pasting games</name></h3>
@@ -2144,9 +2179,16 @@ set helpText(GameList) {<h1>The Game List window</h1>
   
   <h3>Configuring the game list</h3>
   <p>
-  Click the left or right mouse button on a column title to configure the
-  game list. You can alter widths, add or remove columns, and change
-  the color for each column.
+  The list shows the legacy Game List fields - database, game number, White and
+  Black with their ratings, result, moves, date, event, site, round, ECO,
+  rating, average rating, material, annotations, comments, variations, deleted
+  flags and start flags - with each field's width and alignment. Click the
+  left or right mouse button on a column title to configure the game list:
+  add or remove fields, align them, and save, rename, delete or reset layouts.
+  <i>Rating/Date</i>, <i>Date/Event</i> and <i>Full</i> are built in, and each
+  window's order, widths, anchors, sort and find bar are remembered per
+  layout. Click a heading to sort by it (Ctrl-click adds another column);
+  drag a heading to reorder columns, and drag a separator to set its width.
   </p>
   <p>
   If you only want to change the width of a column, there is a shortcut:

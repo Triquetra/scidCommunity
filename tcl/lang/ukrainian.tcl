@@ -1907,14 +1907,12 @@ translate Q DBSelectSetsHint {Подання показує один резул�
 translate Q DBSelectSet {Переглянути}
 translate Q DBSelectSetUse {Пошук у цьому перегляді}
 translate Q DBSelectSetClose {Закрити вид}
-translate Q MergedListTitle {Об’єднаний список ігор}
 translate Q MergedViewTitle {Переглянути %s}
 translate Q MergedPrev {Попередня сторінка}
 translate Q MergedNext {Наступна сторінка}
 translate Q MergedStatus {%s база даних, %s ігри; показ %s}
 translate Q Number {Номер}
 translate Q MergedCopyPgn {Копіювати ігри як PGN}
-translate Q MergedOneList {Один список замовчуванням}
 translate Q MergedDatabases {Бази даних (%s)}
 translate Q MergedPagerAuto {Автоматично (%s рядків)}
 translate Q MergedPagerAll {Всі ігри}
@@ -2619,6 +2617,8 @@ translate Q DeleteGame {Видалити гру}
 translate Q UndeleteGame {Відновити гру}
 translate Q ResetSort {Скинути сортування}
 translate Q LayoutExists {Макет "%s" вже існує.}
+translate Q Layouts {Layouts}
+translate Q LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate Q ConfirmDeleteLayout {Ви впевнені, що бажаєте видалити макет «%s»?}
 translate Q NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate Q ConfirmStripGames {Видалити анотації з %d вибраних ігор?}

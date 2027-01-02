@@ -186,6 +186,25 @@ check "a known month sorts after an unknown one" \
 check "and an unknown year sorts first of all" \
     [expr {[::mergedlist::Date ????.??.??] < [::mergedlist::Date 2020.??.??]}] 1
 
+puts "\n== the legacy layout fields can be merged =="
+# E is eventdate, which the single-database list offered; N is the game number
+# and x is the Database column, which has no backend letter of its own.
+check "eventdate is sortable" [::mergedlist::Sortable "E+"] 1
+check "game number is sortable" [::mergedlist::Sortable "N+"] 1
+check "the Database column is sortable" [::mergedlist::Sortable "x-"] 1
+check "a multi-column layout is sortable" [::mergedlist::Sortable "W+e-"] 1
+check "the Database column is fetched as a game number" \
+    [::mergedlist::FetchCriteria "x-"] "N-"
+check "and left alone for real fields" [::mergedlist::FetchCriteria "d-E+"] "d-E+"
+proc cmpE {a b} {
+    set ix [dict get $::mergedlist::index E]
+    set ga [lrepeat 24 {}]; set gb [lrepeat 24 {}]
+    lset ga $ix $a; lset gb $ix $b
+    return [::mergedlist::FieldCompare E $ga $gb]
+}
+check "eventdate compares as a date" [lsort -command cmpE {2019.??.?? 2020.05.01 ????.??.??}] \
+    {????.??.?? 2019.??.?? 2020.05.01}
+
 puts "\n== country cannot be merged =="
 check "c is not sortable" [::mergedlist::Sortable "c+"] 0
 check "an unknown field is not sortable" [::mergedlist::Sortable "z+"] 0

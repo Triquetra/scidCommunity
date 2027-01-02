@@ -1947,14 +1947,12 @@ translate g DBSelectSetsHint {Един изглед показва резулт�
 translate g DBSelectSet {Преглед}
 translate g DBSelectSetUse {Търсене в този изглед}
 translate g DBSelectSetClose {Изглед отблизо}
-translate g MergedListTitle {Обединен списък с игри}
 translate g MergedViewTitle {Преглед на %s}
 translate g MergedPrev {Предишна страница}
 translate g MergedNext {Следваща страница}
 translate g MergedStatus {%s бази данни, %s игри; показва %s}
 translate g Number {Номер}
 translate g MergedCopyPgn {Копирайте игри като PGN}
-translate g MergedOneList {Един списък по подразбиране}
 translate g MergedDatabases {Бази данни (%s)}
 translate g MergedPagerAuto {Автоматично (%s редове)}
 translate g MergedPagerAll {Всички игри}
@@ -2659,6 +2657,8 @@ translate g DeleteGame {Изтриване на играта}
 translate g UndeleteGame {Отмяна на изтритата игра}
 translate g ResetSort {Нулиране на сортирането}
 translate g LayoutExists {Оформлението „%s“ вече съществува.}
+translate g Layouts {Layouts}
+translate g LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate g ConfirmDeleteLayout {Сигурни ли сте, че искате да изтриете оформлението „%s“?}
 translate g NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate g ConfirmStripGames {Премахване на анотации от %d избрани игри?}

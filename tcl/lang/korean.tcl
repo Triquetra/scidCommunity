@@ -1947,14 +1947,12 @@ translate k DBSelectSetsHint {보기는 여러 데이터베이스에 대한 하�
 translate k DBSelectSet {보다}
 translate k DBSelectSetUse {이 보기 검색}
 translate k DBSelectSetClose {보기 닫기}
-translate k MergedListTitle {긴장된 게임 목록}
 translate k MergedViewTitle {%s 보기}
 translate k MergedPrev {이전 페이지}
 translate k MergedNext {다음 페이지}
 translate k MergedStatus {%s 데이터베이스, %s 게임; %s표시 중}
 translate k Number {숫자}
 translate k MergedCopyPgn {게임을 PGN으로 복사}
-translate k MergedOneList {기본적으로 하나의 목록}
 translate k MergedDatabases {데이터베이스(%s)}
 translate k MergedPagerAuto {자동(%s 위치)}
 translate k MergedPagerAll {모든 게임}
@@ -2659,6 +2657,8 @@ translate k DeleteGame {게임 삭제}
 translate k UndeleteGame {게임 삭제 취소}
 translate k ResetSort {대신에}
 translate k LayoutExists {'%s'이(가) 이미 존재합니다.}
+translate k Layouts {Layouts}
+translate k LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate k ConfirmDeleteLayout {정말 '%s' 입력을 삭제하시겠습니까?}
 translate k NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate k ConfirmStripGames {선택한 %d개의 게임에서 주석과 변형을 제거하시겠습니까?}

@@ -1943,14 +1943,12 @@ translate N DBSelectSetsHint {Een weergave toont het resultaat van één zoekopd
 translate N DBSelectSet {Zie}
 translate N DBSelectSetUse {Doorzoek deze weergave}
 translate N DBSelectSetClose {dichtbij dichtbij}
-translate N MergedListTitle {Samengevoegde spellijst}
 translate N MergedViewTitle {Bekijk %s}
 translate N MergedPrev {Vorige pagina}
 translate N MergedNext {Volgende pagina}
 translate N MergedStatus {%s databases, %s spellen; toont %s}
 translate N Number {Nummer}
 translate N MergedCopyPgn {Kopieerspellen als PGN}
-translate N MergedOneList {Standaard één lijst}
 translate N MergedDatabases {Databases (%s)}
 translate N MergedPagerAuto {Automatisch (%s rijen)}
 translate N MergedPagerAll {Alle spellen}
@@ -2665,6 +2663,8 @@ translate N DeleteGame {Spel verwijderen}
 translate N UndeleteGame {Spel ongedaan maken}
 translate N ResetSort {Sortering opnieuw instellen}
 translate N LayoutExists {Lay-out '%s' bestaat al.}
+translate N Layouts {Layouts}
+translate N LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate N ConfirmDeleteLayout {Weet u zeker dat u de lay-out '%s' wilt verwijderen?}
 translate N NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate N ConfirmStripGames {Annotaties van %d geselecteerde games verwijderen?}

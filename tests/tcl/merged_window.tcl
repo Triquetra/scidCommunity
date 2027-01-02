@@ -62,11 +62,24 @@ set ::merged::pagerMode auto
 set ::merged::pagerCustom 100
 set ::dbselect::lastSelection $sel
 
-puts "\n== the window opens over the selection =="
+puts "\n== Ctrl+L opens the Game List on the board's database =="
+set resolved [::dbselect::Resolve $sel]
+set ids [dict get $resolved ids]
+set boardBase [lindex $ids 0]
+sc_base switch $boardBase
 ::merged::Open
-update idletasks
+update
 set win .mergedWin
 check "the window exists" [winfo exists $win] 1
+set list $win.body.list
+check "the Game List kept its legacy name" [string match "*Game List*" [wm title $win]] 1
+check "Ctrl+L targets the board's database" [::merged::Bases $win] [list $boardBase]
+check "a single database is a one-source view" [llength [$list children {}]] 2
+destroy $win
+# A multi-database view comes from a search or the selector, not from Ctrl+L.
+::merged::OpenBases $ids
+update
+set win .mergedWin
 set list $win.body.list
 check "both files were opened for it" [llength [::merged::Bases]] 2
 check "it lists every game" [llength [$list children {}]] 4
@@ -105,14 +118,14 @@ set before [$list set [lindex [$list children {}] 0] white]
 update idletasks
 set names {}
 foreach id [$list children {}] { lappend names [$list set $id white] }
-# A heading sorts descending first, like the single-database list: the check
-# follows the direction the window reports rather than assuming one.
+# A heading sorts in its default direction first, like the single-database
+# list (White ascending); clicking it again reverses it.
 set expect [lsort -nocase $names]
 if {[string index [::merged::Criteria] 1] eq "-"} { set expect [lreverse $expect] }
 check "names come out in order" $names $expect
-check "the criteria followed the heading" [::merged::Criteria] "w-"
+check "the criteria followed the heading" [::merged::Criteria] "w+"
 ::merged::SortBy $win white
-check "clicking again reverses it" [::merged::Criteria] "w+"
+check "clicking again reverses it" [::merged::Criteria] "w-"
 
 puts "\n== paging =="
 set ::merged::pagerMode custom
@@ -193,24 +206,44 @@ set tall [::merged::PageSize $win]
 check "a taller list fits more rows" [expr {$tall > $small}] 1
 check "and its page is not clipped either" [fitsPage $list $tall] 1
 
-puts "\n== the columns are as wide as their content =="
-set body [::merged::FontOf $list]
-set head [::merged::FontOf $list 1]
-set want [font measure $head White]
-foreach id [$list children {}] {
-    set n [font measure $body [$list set $id white]]
-    if {$n > $want} { set want $n }
-}
-incr want 14
-check "the White column fits its widest name" [$list column white -width] $want
-check "Result is right-justified" [$list column result -anchor] e
-# A width the reader gave a column is theirs until the next search.
-dict set ::merged::over($win) white 1
+puts "\n== columns and layouts =="
+# The 24 legacy fields plus the Database column, each with its layout width and
+# anchor. A width the reader drags is written into the layout and survives a
+# redraw; a named layout replaces order, widths, anchors, sort and find bar.
+set layout [::merged::LayoutOf $win]
+check "a fresh window starts with the legacy columns" \
+    [lindex [$list cget -displaycolumns] 0] "db"
+check "the White column has the layout's width" \
+    [$list column white -width] [lindex $::merged_ColWidth($layout) 3]
+check "Result is centred, as the legacy list had it" \
+    [$list column result -anchor] [lindex $::merged_ColAnchor($layout) 1]
+lset ::merged_ColWidth($layout) 3 300
 $list column white -width 300
 ::merged::FitColumns $win
 check "a dragged column keeps its width" [$list column white -width] 300
+::merged::LayoutApply $win Full
+update
+check "a named layout changes the visible columns" \
+    [expr {[lsearch -exact [$list cget -displaycolumns] "white"] > 0}] 1
+check "and the full layout is sorted by Number" [::merged::Criteria] "N+"
+::merged::LayoutApply $win DEFAULT
+update
+check "Defaults restores the built-in order" \
+    [lindex [$list cget -displaycolumns] end] "num"
+check "and the built-in sort" [::merged::Criteria] "d-"
+# Layouts can be added, aligned and removed like the legacy headers.
+set orderBefore [llength $::merged_ColOrder($layout)]
+::merged::RemoveColumn $win site
+check "removing a field takes it off the display order" \
+    [llength $::merged_ColOrder($layout)] [expr {$orderBefore - 1}]
+::merged::InsertColumn $win 10 date
+check "adding a field puts it back" \
+    [expr {[lsearch -exact $::merged_ColOrder($layout) 10] >= 0}] 1
+::merged::SetColumnAnchor $win white e
+check "aligning a field is remembered" \
+    [$list column white -anchor] e
 
-puts "\n== Database sorts, Number does not =="
+puts "\n== Database and Number headings sort =="
 ::merged::SortBy $win db
 check "the Database heading orders the list" [::merged::Criteria] "x-"
 update idletasks
@@ -221,7 +254,11 @@ foreach id [$list children {}] {
 }
 check "every database is one run of rows" [llength $seen] [llength [lsort -unique $seen]]
 ::merged::SortBy $win num
-check "the Number heading does not sort" [::merged::Criteria] "x-"
+check "the Number heading sorts as the legacy list did" [::merged::Criteria] "N+"
+update idletasks
+set nums {}
+foreach id [$list children {}] { lappend nums [$list set $id num] }
+check "and the numbers come out in order" $nums [lsort -integer $nums]
 
 puts "\n== actions take their row's database =="
 # Delete the flag on a row that belongs to the other database, then read it back
@@ -320,28 +357,16 @@ proc ::search::testMovesA {} { return [list [list moves {e4 e5} wb 0]] }
 proc ::search::testMovesB {} { return [list [list moves {d4 d5} wb 0]] }
 
 set views [lsearch -all [winfo children .] .mergedWin*]
-set ::merged::openOnMultiSearch 0
 ::search::runAll_ $fw ::search::testMovesA -temp 1
 update
-check "with the preference off the merged window stays shut" \
-    [lsearch -all [winfo children .] .mergedWin*] $views
-# The result is a set either way: the preference only decides how it is shown.
-check "the search still made its set" \
+check "a multi-database search always opens one merged view" \
+    [expr {[llength [lsearch -all [winfo children .] .mergedWin*]] == [llength $views] + 1}] 1
+check "the search made its set" \
     [expr {[llength [::searchsets::List]] == 1}] 1
 foreach s [::searchsets::List] { ::searchsets::Close $s }
 update
-# A search window closes itself once it has presented its result, so a run
-# needs a window: this harness drives the run directly and makes one each time.
-set ::merged::openOnMultiSearch 1
-if {![winfo exists $fw]} { ::search::fakeWindow $fw $dbSelection }
-::search::runAll_ $fw ::search::testMovesA -temp 1
-update
-check "the merged window is what opens" \
-    [expr {[llength [lsearch -all [winfo children .] .mergedWin*]] == 1}] 1
 # The default view is what the menu opens, and the sections below use it: the
 # set views are the ones this harness goes on to test.
-foreach s [::searchsets::List] { ::searchsets::Close $s }
-update
 ::merged::Open
 update
 set win .mergedWin
@@ -745,6 +770,360 @@ check "and the view's label names it too" \
     [string match "*ChessBase 2022*" \
         [::searchsets::Name [::searchsets::Create [list [list $named [sc_filter new $named]]] {}]]] 1
 sc_base close $named
+
+puts "\n== the Game List reaches parity with the legacy list =="
+# Two fresh databases of known games: one Game List window, one database.
+set eqdir [file join $dir eq]
+file mkdir $eqdir
+proc writeRich {path games} {
+    set fh [open $path w]
+    set n 0
+    foreach g $games {
+        incr n
+        lassign $g date white black event site eco welo belo moves
+        puts $fh "\[Event \"$event\"\]\n\[Site \"$site\"\]\n\[Date \"$date\"\]\n\[Round \"$n\"\]"
+        puts $fh "\[White \"$white\"\]\n\[Black \"$black\"\]\n\[Result \"1-0\"\]"
+        puts $fh "\[ECO \"$eco\"\]\n\[WhiteElo \"$welo\"\]\n\[BlackElo \"$belo\"\]\n"
+        puts $fh "$moves 1-0\n"
+    }
+    close $fh
+}
+writeRich [file join $eqdir eqa.pgn] {
+    {2020.05.01 Anderssen Adolf {Ruy Lopez} London C60 2500 2400 {1. e4 e5 2. Nf3 Nc6}}
+    {2018.07.04 Carlsen Magnus {Ruy Lopez} London D30 2800 2700 {1. d4 d5 2. c4 e6}}
+}
+writeRich [file join $eqdir eqb.pgn] {
+    {2019.06.20 Fischer Robert Sicilian {New York} B90 2700 2600 {1. e4 c5 2. Nf3 d6}}
+    {2017.03.09 Ding Liren Sicilian Beijing E60 2400 2300 {1. d4 Nf6 2. c4 e6}}
+}
+sc_base open PGN [file join $eqdir eqa.pgn]
+set eqA [sc_base current]
+sc_base open PGN [file join $eqdir eqb.pgn]
+set eqB [sc_base current]
+foreach eb [list $eqA $eqB] {
+    sc_filter reset $eb dbfilter full
+    sc_base sortcache $eb create d-
+}
+if {[winfo exists .mergedWin]} { destroy .mergedWin }
+sc_base switch $eqA
+set ::merged::pagerMode all
+::merged::Open
+update
+set eqw .mergedWin
+set eql $eqw.body.list
+check "the Game List opens as one database" [::merged::Bases $eqw] [list $eqA]
+check "with every game of this database" [llength [$eql children {}]] 2
+# The legacy column set is present: the fields the list shows include the ones
+# the merged list did not have before.
+set shown [$eql cget -displaycolumns]
+check "the legacy fields are columns" \
+    [expr {[lsearch -exact $shown site] >= 0 && [lsearch -exact $shown eco] >= 0 \
+        && [lsearch -exact $shown comments] >= 0 && [lsearch -exact $shown rating] >= 0}] 1
+check "the rating field shows the game's rating" \
+    [expr {[$eql set [lindex [$eql children {}] 0] rating] ne ""}] 1
+
+puts "\n== find bar, next/prev, find current, free-text filter =="
+::merged::ShowFindBar $eqw 1
+update
+check "the find bar is shown" [winfo manager $eqw.find] pack
+check "showing it is remembered in the layout" \
+    [set ::merged_FindBar([::merged::LayoutOf $eqw])] 1
+::merged::ShowFindBar $eqw toggle
+check "the filter button hides it again" [winfo manager $eqw.find] ""
+::merged::ShowFindBar $eqw 1
+$eqw.find.text delete 0 end
+$eqw.find.text insert 0 London
+$eql selection set {}
+set ::merged::multiSel($eqw) {}
+::merged::FindAct $eqw 1
+set firstFound [lindex [$eql selection] 0]
+check "find next selects a matching game" [expr {$firstFound ne ""}] 1
+check "whose site holds the text" [string first "London" [$eql set $firstFound site]] 0
+::merged::FindAct $eqw 1
+set secondFound [lindex [$eql selection] 0]
+check "find next moves on" [expr {$secondFound ne $firstFound}] 1
+::merged::FindAct $eqw 0
+check "find previous goes back" [lindex [$eql selection] 0] $firstFound
+$eqw.find.text delete 0 end
+$eqw.find.text insert 0 Nobody
+::merged::FindAct $eqw 1
+check "a text not in the list marks the box" \
+    [$eqw.find.text cget -style] Error.TEntry
+$eqw.find.text configure -style {}
+::game::Load 1 0
+update
+set rowOther [lindex [$eql children {}] end]
+$eql selection set $rowOther
+::merged::FindCurrentGame $eqw
+check "find current game selects the board's game" \
+    [lindex [$eql selection] 0] "$eqA:1_0"
+
+# The free-text filter parses names, players, colours, ratings and negation.
+proc eqRows {eql} { return [llength [$eql children {}]] }
+set ::merged::pagerMode all
+foreach {txt want} {
+    Anderssen 1
+    "player Carlsen" 1
+    "white Anderssen" 1
+    "welo >2600" 1
+    "!Ruy" 0
+} {
+    ::merged::Awesome $eqw $txt
+    update
+    check "the filter '$txt' selects $want game(s) of this base" [eqRows $eql] $want
+}
+::merged::Awesome $eqw ""
+update
+check "an empty free-text filter resets the view" [eqRows $eql] 2
+check "and the filter holds the database again" [sc_filter count $eqA dbfilter] 2
+
+puts "\n== filter shortcuts act on the view =="
+::merged::FilterNegate $eqw
+update
+check "Negate complements the database filter" [sc_filter count $eqA dbfilter] 0
+::merged::FilterReset $eqw
+update
+check "Reset brings every game back" [sc_filter count $eqA dbfilter] 2
+check "and the list shows them" [eqRows $eql] 2
+
+puts "\n== remove from filter: this, above, below, selected =="
+set idNew [lindex [$eql children {}] 0]
+set idOld [lindex [$eql children {}] end]
+::merged::RemoveRowFromFilter $eqw $idNew ""
+check "remove this game takes one game out" [sc_filter count $eqA dbfilter] 1
+::merged::FilterReset $eqw
+::merged::RemoveRowFromFilter $eqw $idNew +
+check "remove this game and below takes both" [sc_filter count $eqA dbfilter] 0
+::merged::FilterReset $eqw
+::merged::RemoveRowFromFilter $eqw $idOld -
+check "remove the last game and above takes both" [sc_filter count $eqA dbfilter] 0
+::merged::FilterReset $eqw
+$eql selection set $idNew
+set ::merged::multiSel($eqw) [list $idNew]
+::merged::RemoveSelection $eqw
+check "remove selected takes the selected game out" [sc_filter count $eqA dbfilter] 1
+::merged::FilterReset $eqw
+update
+
+puts "\n== delete and undelete, selected and all in filter =="
+$eql selection set $idNew
+set ::merged::multiSel($eqw) [list $idNew]
+::merged::SetFlags $eqw set
+check "delete selected flags that game" [sc_base gameflag $eqA 1 get del] 1
+::merged::SetFlags $eqw unset
+::merged::SetFlagsAll $eqw set
+check "delete all in filter flags both" \
+    [list [sc_base gameflag $eqA 1 get del] [sc_base gameflag $eqA 2 get del]] {1 1}
+::merged::SetFlagsAll $eqw unset
+check "undelete all in filter clears both" \
+    [list [sc_base gameflag $eqA 1 get del] [sc_base gameflag $eqA 2 get del]] {0 0}
+
+puts "\n== multi-page selection applies to other pages =="
+set ::merged::pagerCustom 1
+::merged::PagerMode $eqw custom
+update
+set pageOne [lindex [$eql children {}] 0]
+$eql selection set $pageOne
+set ::merged::multiSel($eqw) [list $pageOne]
+::merged::Step $eqw 1
+update
+set pageTwo [lindex [$eql children {}] 0]
+check "the second page shows the other row" [expr {$pageTwo ne $pageOne}] 1
+$eql selection set $pageTwo
+set ::merged::multiSel($eqw) [list $pageOne $pageTwo]
+check "the selection spans both pages" [llength [::merged::Selection $eqw]] 2
+::merged::SetFlags $eqw set
+check "and delete acts on both pages' games" \
+    [list [sc_base gameflag $eqA 1 get del] [sc_base gameflag $eqA 2 get del]] {1 1}
+::merged::SetFlagsAll $eqw unset
+# Back to the first page before asking for the whole result on one page.
+::merged::Step $eqw -1
+::merged::PagerMode $eqw all
+update
+# Re-read the row ids after the redraw.
+set rowsNow [$eql children {}]
+check "all pages are shown again after the paged test" [llength $rowsNow] 2
+set idNew [lindex $rowsNow 0]
+set idOld [lindex $rowsNow end]
+
+puts "\n== export selected and filter, copy to another base =="
+rename tk_getSaveFile ::tk_getSaveFile_eq
+set ::eqSave ""
+proc tk_getSaveFile {args} { return $::eqSave }
+rename tk_messageBox ::tk_messageBox_eq
+proc tk_messageBox {args} { return ok }
+set selFile [file join $eqdir sel.pgn]
+set ::eqSave $selFile
+$eql selection set $idNew
+set ::merged::multiSel($eqw) [list $idNew]
+::merged::Export $eqw
+check "export selected writes the selected game" [file exists $selFile] 1
+set fh [open $selFile r]; set selText [read $fh]; close $fh
+check "with that game's players" [expr {[string first "Anderssen" $selText] >= 0}] 1
+set fltFile [file join $eqdir filt.pgn]
+set ::eqSave $fltFile
+::merged::FilterExport $eqw
+check "export filter writes the file" [file exists $fltFile] 1
+set fh [open $fltFile r]; set fltText [read $fh]; close $fh
+check "with every game of the filter" \
+    [expr {[string first "Anderssen" $fltText] >= 0 && [string first "Carlsen" $fltText] >= 0}] 1
+set target [sc_base create SCID4 [file join $eqdir target.si4]]
+::merged::CopyGamesFilter $eqw $target
+check "copy games copies every game of the view" [sc_base numGames $target] 2
+$eql selection set $idNew
+set ::merged::multiSel($eqw) [list $idNew]
+::merged::CopyGamesTo $eqw $target
+check "copy game to another base adds that game" [sc_base numGames $target] 3
+rename tk_getSaveFile {}
+rename ::tk_getSaveFile_eq tk_getSaveFile
+rename tk_messageBox {}
+rename ::tk_messageBox_eq tk_messageBox
+
+puts "\n== the right-click menu offers the legacy actions =="
+rename tk_popup ::tk_popup_eq
+proc tk_popup {args} {}
+$eql selection set $idNew
+set ::merged::multiSel($eqw) [list $idNew]
+set bb [$eql bbox $idNew]
+if {[llength $bb] == 4} {
+    ::merged::Popup $eqw 20 [expr {[lindex $bb 1] + 5}] 100 100
+} else {
+    ::merged::Popup $eqw 20 30 100 100
+}
+set eqLabels {}
+for {set i 0} {$i <= [$eqw.menu index end]} {incr i} {
+    catch { lappend eqLabels [$eqw.menu entrycget $i -label] }
+}
+foreach wantLabel [list [::tr LoadGame] [::tr PgnOpenInViewer] \
+        [::tr MergeGame] [::tr GlistMergeGameInBase] [::tr CopyGameTo] \
+        [::tr BatchAnnotate] [::tr EditStrip] [::tr Filter] \
+        [::tr CopyGames] [::tr FindBar] [::tr FindCurrentGame]] {
+    check "the menu has '$wantLabel'" [expr {[lsearch -exact $eqLabels $wantLabel] >= 0}] 1
+}
+rename tk_popup {}
+rename ::tk_popup_eq tk_popup
+
+puts "\n== Ctrl+C copies the selected game from the Game List =="
+$eql selection set $idNew
+set ::merged::multiSel($eqw) [list $idNew]
+clipboard clear
+::keyboard::gameClipboard copy $eql
+set clipText [clipboard get]
+check "the clipboard holds the selected game as PGN" \
+    [expr {[string first "Anderssen" $clipText] >= 0}] 1
+rename tk_messageBox ::tk_messageBox_eq
+proc tk_messageBox {args} { return ok }
+set beforePaste [sc_base numGames $eqA]
+clipboard clear
+clipboard append "\[Event \"Pasted\"\]\n\[White \"Pasted, One\"\]\n\[Black \"Two\"\]\n\[Result \"1-0\"\]\n\n1. e4 e5 1-0\n"
+::keyboard::gameClipboard paste $eql
+update
+check "Ctrl+V pastes the clipboard game into the list's database" \
+    [sc_base numGames $eqA] [expr {$beforePaste + 1}]
+rename tk_messageBox {}
+rename ::tk_messageBox_eq tk_messageBox
+
+puts "\n== a multi-database view filters each database and ORs terms =="
+::merged::OpenBases [list $eqA $eqB]
+update
+check "the view holds the games of both databases" [eqRows $eql] 5
+::merged::Awesome $eqw "Ruy + Sicilian"
+update
+check "plus ORs the term groups over the view" [eqRows $eql] 4
+::merged::Awesome $eqw Sicilian
+update
+check "one term filters every source" [eqRows $eql] 2
+check "and leaves the other source empty" \
+    [list [sc_filter count $eqA dbfilter] [sc_filter count $eqB dbfilter]] {0 2}
+::merged::Awesome $eqw ""
+update
+check "an empty term restores every source" [eqRows $eql] 5
+
+puts "\n== positional filter and stats panel =="
+sc_base switch $eqA
+::merged::Open
+update
+check "Ctrl+L comes back to the board's database" [::merged::Bases $eqw] [list $eqA]
+::game::Load 1 0
+update
+sc_move start
+sc_move forward
+update
+::merged::ToggleStats $eqw
+update
+check "the stats button shows the panel" [set ::merged::statsOpen($eqw)] 1
+check "and turns the positional filter on" [set ::merged::posMask($eqw)] 1
+check "the tree filter narrows the list" [expr {[sc_filter count $eqA tree] < [sc_base numGames $eqA]}] 1
+check "and the panel has one row per legal move" \
+    [expr {[llength [::merged::StatsRows $eqw]] > 0}] 1
+::game::Load 2 2
+update
+::updateTreeFilter $eqA
+update
+check "following the board moves the list to the new position's game" \
+    [$eql set [lindex [$eql children {}] 0] white] "Carlsen"
+set tbest .treeBestEq
+::merged::OpenTreeBest $eqA $tbest "tree"
+update
+check "the tree's best-games list is a Game List over its view" \
+    [winfo exists $tbest] 1
+check "titled for the tree" [string match "*Best Tree Games*" [wm title $tbest]] 1
+check "with the position's games" [llength [$tbest.body.list children {}]] 1
+# ... and follows the board's position as it changes.
+::game::Load 1 4
+update
+::updateTreeFilter $eqA
+update
+set tbrows [$tbest.body.list children {}]
+check "following the board changes the tree's list" [llength $tbrows] 1
+check "to the new position's game" \
+    [$tbest.body.list set [lindex $tbrows 0] white] "Anderssen"
+::merged::ToggleStats $eqw
+::merged::ToggleBoardFilter $eqw
+update
+check "turning the board filter off restores the whole database" [eqRows $eql] 3
+check "and the positional flag is off" [set ::merged::posMask($eqw)] 0
+destroy $tbest
+update
+
+puts "\n== layouts save, rename and delete =="
+::merged::LayoutSave $eqw
+set savedLayout [lindex $::merged_Layouts end]
+check "Save adds a Custom layout" [string match "Custom*" $savedLayout] 1
+check "with the window's column order" \
+    [llength $::merged_ColOrder($savedLayout)] \
+    [llength $::merged_ColOrder([::merged::LayoutOf $eqw])]
+::merged::LayoutRenameDo $savedLayout EqLayout
+check "Rename keeps the layout under its new name" \
+    [expr {[lsearch -exact $::merged_Layouts EqLayout] >= 0 \
+        && [lsearch -exact $::merged_Layouts $savedLayout] < 0}] 1
+rename tk_messageBox ::tk_messageBox_eq
+proc tk_messageBox {args} { return yes }
+::merged::LayoutDelete EqLayout
+rename tk_messageBox {}
+rename ::tk_messageBox_eq tk_messageBox
+check "Delete removes it" \
+    [expr {[lsearch -exact $::merged_Layouts EqLayout] < 0}] 1
+
+puts "\n== one Window menu entry, Game List =="
+if {[winfo exists .menu.windows]} {
+    set winLabels {}
+    for {set i 0} {$i <= [.menu.windows index end]} {incr i} {
+        catch { lappend winLabels [.menu.windows entrycget $i -label] }
+    }
+    check "the menu has the Game List entry" \
+        [expr {[lsearch -exact $winLabels [::tr WindowsGList]] >= 0}] 1
+    check "and no separate Merged game list entry" \
+        [expr {[lsearch -exact $winLabels [::tr MergedListTitle]] < 0}] 1
+    check "nor the One list by default toggle" \
+        [expr {[lsearch -exact $winLabels [::tr MergedOneList]] < 0}] 1
+}
+
+# Leave the fixture databases closed so the directory can be removed.
+catch { destroy $eqw }
+foreach eb [list $eqB $eqA $target] {
+    if {[sc_base inUse $eb]} { sc_base close $eb }
+}
 
 foreach win [list $w1] { catch { destroy $win } }
 destroy .progbar .progstop

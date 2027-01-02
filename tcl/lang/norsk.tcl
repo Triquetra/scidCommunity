@@ -1923,14 +1923,12 @@ translate O DBSelectSetsHint {En visning viser et søks resultat over flere data
 translate O DBSelectSet {Utsikt}
 translate O DBSelectSetUse {Søk i denne visningen}
 translate O DBSelectSetClose {Lukk visning}
-translate O MergedListTitle {Sammenslått spillliste}
 translate O MergedViewTitle {Se %s}
 translate O MergedPrev {Forrige side}
 translate O MergedNext {Neste side}
 translate O MergedStatus {%s databaser, %s spill; viser %s}
 translate O Number {Høy}
 translate O MergedCopyPgn {Kopier spill som PGN}
-translate O MergedOneList {En liste som standard}
 translate O MergedDatabases {Database (%s)}
 translate O MergedPagerAuto {Auto (%s rader)}
 translate O MergedPagerAll {Alt søl}
@@ -2640,6 +2638,8 @@ translate O DeleteGame {Slett spillet}
 translate O UndeleteGame {Angre sletting av spill}
 translate O ResetSort {Tilbakestill sortering}
 translate O LayoutExists {Layout '%s' eksisterer allerede.}
+translate O Layouts {Layouts}
+translate O LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate O ConfirmDeleteLayout {Er du sikker på at du vil slette layouten '%s'?}
 translate O NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate O ConfirmStripGames {Vil du fjerne kommentarer og varianter fra %d valgte spill?}

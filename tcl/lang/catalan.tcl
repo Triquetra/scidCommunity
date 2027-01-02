@@ -1941,14 +1941,12 @@ translate K DBSelectSetsHint {Una vista mostra el resultat d'una cerca en divers
 translate K DBSelectSet {Veure}
 translate K DBSelectSetUse {Cerca en aquesta vista}
 translate K DBSelectSetClose {Vista tancada}
-translate K MergedListTitle {Llista de jocs combinada}
 translate K MergedViewTitle {Veure %s}
 translate K MergedPrev {Pàgina anterior}
 translate K MergedNext {Pàgina següent}
 translate K MergedStatus {%s bases de dades, %s jocs; mostrant %s}
 translate K Number {Número}
 translate K MergedCopyPgn {Copia els jocs com a PGN}
-translate K MergedOneList {Una llista per defecte}
 translate K MergedDatabases {Bases de dades (%s)}
 translate K MergedPagerAuto {Automàtic (%s fitxers)}
 translate K MergedPagerAll {Tots els jocs}
@@ -2662,6 +2660,8 @@ translate K DeleteGame {Esborra partida}
 translate K UndeleteGame {Desfés esborrar partida}
 translate K ResetSort {Neteja criteri d'ordre}
 translate K LayoutExists {El disseny '%s' ja existeix.}
+translate K Layouts {Layouts}
+translate K LayoutInvalidName {Invalid layout name. Only letters, numbers, underscore, and hyphen are allowed.}
 translate K ConfirmDeleteLayout {Esteu segur que voleu suprimir el disseny '%s'?}
 translate K NoSavedLayout {No saved layout yet: keeping this arrangement. Options -> Save layout changes it.}
 translate K ConfirmStripGames {Eliminar les anotacions de %d jocs seleccionats?}
