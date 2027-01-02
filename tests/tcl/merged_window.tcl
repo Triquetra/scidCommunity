@@ -1180,6 +1180,44 @@ check "on the new database" [::merged::Bases $fwin] [list $newBase]
 update
 check "closing the database closes its Game List" [winfo exists $fwin] 0
 
+puts "\n== File > Open keeps the autoload game on the built-in order =="
+# The legacy Game List opened on Number ascending, so the database's autoload
+# tag chose the game File > Open landed on unless the reader sorted the list.
+# The merged list opens on its built-in order (Date descending) and keeps that
+# rule: the autoload game stands while the order is the built-in one, and the
+# list's first row wins once the reader chooses another order.
+set autoloadPgn [file join $dir autoload.pgn]
+writePgn $autoloadPgn {
+    {1990.01.01 Ada Lovelace {1. e4 e5}}
+    {2000.02.02 Ben Franklin {1. d4 d5}}
+    {2010.03.03 Cyrano Berger {1. c4 e6}}
+    {2020.04.04 Dee Rivers {1. Nf3 Nf6}}
+}
+set autoloadDb [file join $dir autoload.si5]
+set ab [sc_base create SCID5 $autoloadDb]
+sc_base import $ab $autoloadPgn
+sc_base extra $ab autoload 3
+sc_base close $ab
+set rc [::file::Open $autoloadDb]
+set autoBase $::curr_db
+update
+check "the database opened" [expr {$rc == 0 && [sc_base inUse $autoBase]}] 1
+check "the Game List is open on it" [::merged::Bases .mergedWin] [list $autoBase]
+check "File > Open lands on the autoload game" [sc_game number] 3
+# A chosen order still overrides the autoload tag with the list's first row.
+::merged::SortBy .mergedWin num
+update
+check "the reader chose the Number order" [::merged::Criteria] "N+"
+::file::Close $autoBase
+update
+set rc [::file::Open $autoloadDb]
+set autoBase $::curr_db
+update
+check "the database reopened" [expr {$rc == 0 && [sc_base inUse $autoBase]}] 1
+check "a chosen order lands on the list's first row" [sc_game number] 1
+::file::Close $autoBase
+update
+
 puts "\n== a new-filter search on one database is a one-source view =="
 foreach s [::searchsets::List] { ::searchsets::Close $s }
 update

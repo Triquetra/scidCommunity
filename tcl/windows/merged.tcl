@@ -1880,6 +1880,21 @@ proc ::merged::SortOf {base} {
     return [list $crit $filter]
 }
 
+# ::merged::ChosenSort base
+#   Whether the Game List showing `base` is in an order the reader chose - a
+#   heading sort or a named layout - rather than the built-in order it opens
+#   with. File > Open takes the list's first row only on a chosen order; on the
+#   built-in one it leaves a database's autoload tag in charge, as the legacy
+#   Game List did while it stayed on Number ascending.
+proc ::merged::ChosenSort {base} {
+    set w [::merged::WinFor default]
+    if {$w eq ""} { return 0 }
+    if {[lsearch -exact [::merged::Bases $w] $base] < 0} { return 0 }
+    set layout [::merged::LayoutOf $w]
+    ::merged::EnsureLayout $layout
+    return [expr {[join $::merged_Sort($layout) " "] ne [join $::merged::defaultSort " "]}]
+}
+
 # ::merged::Total win
 #   How many games the view holds now: the filters' games, not the databases'.
 #   Each source keeps the count it was built with as the page's bound (a filter
