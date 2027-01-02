@@ -95,7 +95,7 @@ menu $m.copygames
           catch { sc_base extra $destBase $tag $value }
         }
       }
-      ::windows::gamelist::CopyGames {} $srcBase $destBase all false
+      ::merged::CopyGamesFrom $srcBase $destBase all false
     }
   }
   $m.copygames add separator
@@ -165,7 +165,7 @@ menu $m.strip
   $m.strip add command -label EditStripEnd -command {::game::Truncate}
 $m add cascade -label EditStrip -menu $m.strip
 $m add separator
-$m add command -label EditReset -command ::windows::gamelist::ClearClipbase
+$m add command -label EditReset -command ::merged::ClearClipbase
 $m add command -label EditCopy -command ::gameAddToClipbase
 $m add command -label EditPaste -command {
   sc_clipbase paste
@@ -481,17 +481,12 @@ proc updateMenuStates {{menuname}} {
     # Find if there is an active Game List window for sort order
     set sortStr ""
     set filter "dbfilter"
-    foreach w $::windows::gamelist::wins {
-      if {$::gamelistBase($w) == $::curr_db && [info exists ::glistSortStr($w.games.glist)]} {
-        set sortStr [string trim $::glistSortStr($w.games.glist)]
-        set filter $::gamelistFilter($w)
-        break
-      }
-    }
+    set so [::merged::SortOf $::curr_db]
+    if {$so ne ""} { lassign $so sortStr filter }
 
     # Load previous button:
     set state disabled
-    if {$sortStr != "" && $sortStr != "0 +" && [sc_game number] > 0} {
+    if {$sortStr != "" && [sc_game number] > 0} {
       set r [sc_base gamelocation $::curr_db $filter $sortStr [sc_game number]]
       if {$r != "none" && $r > 0} { set state normal }
     } else {
@@ -506,7 +501,7 @@ proc updateMenuStates {{menuname}} {
 
     # Load next button:
     set state disabled
-    if {$sortStr != "" && $sortStr != "0 +" && [sc_game number] > 0} {
+    if {$sortStr != "" && [sc_game number] > 0} {
       set r [sc_base gamelocation $::curr_db $filter $sortStr [sc_game number]]
       if {$r != "none" && $r < [expr {[sc_filter count $::curr_db $filter] - 1}]} { set state normal }
     } else {
@@ -560,7 +555,7 @@ proc menuUpdateBases {} {
 
     if {$i != $::curr_db && ! $readonly} {
         .menu.db.copygames add command -label $baseLabel \
-            -command "::windows::gamelist::CopyGames {} $::curr_db $i all"
+            -command [list ::merged::CopyGamesFrom $::curr_db $i all]
     }
 
     if {! $readonly} {
@@ -856,7 +851,7 @@ proc readECOFile { fullname } {
 proc updateLocale {} {
   global locale
   sc_info decimal $locale(numeric)
-  ::windows::gamelist::Refresh
+  ::merged::Refresh
   updateTitle
 }
 

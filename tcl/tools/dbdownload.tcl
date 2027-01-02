@@ -1269,7 +1269,7 @@ proc ::dbdownload::showBase {base fName} {
   set ::curr_db $base
   set ::initialDir(base) [file dirname $fName]
   ::recentFiles::add $fName
-  ::windows::gamelist::Open $::curr_db
+  ::merged::OpenBase $::curr_db
   ::notify::DatabaseChanged
   ::notify::GameChanged
 }

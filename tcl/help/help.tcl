@@ -1126,66 +1126,9 @@ set helpText(Searches) {<h1>Searches in scidCommunity</h1>
   preset and picked again in another session; the searches in the view are not
   saved, so a view opened later starts with an empty chain.
 
-  <h3><name MergedGameList>The Game List over a view</name></h3>
   <p>
-  <b>Windows, Game List</b> (Ctrl+L) opens the list on the database of the game
-  on the board. It keeps the legacy Game List name and its columns, and works
-  the same way over a single database (a one-source view) or over a view made
-  by a search on several databases. Each database keeps its own filter, and the
-  list is one ordered view of them: rows carry the database they come from, and
-  opening a game loads it from that database, not from whichever one happens to
-  be current. Every sortable heading - Database, Number, White, Black, either
-  Rating, Result, Moves, Date, Event, Site, Round, ECO, comments, variations,
-  flags and the ratings - orders the whole list, across databases.
-  </p>
-  <p>
-  A view is one window over one result: a search stack applied to the databases
-  it was searched over, and one window per result. A second search therefore
-  opens a second window, and two results can be compared side by side; a search
-  that refines a view whose window is already open raises that window instead of
-  opening another. The window is titled by its own number, <i>View 7</i> — a refine
-  moves a view on to a newer result without renaming it — and where there is room
-  the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
-  Every search presents its result this way, whichever window ran it, so a CQL
-  query moves the list exactly as a material refinement does.
-  </p>
-  <p>
-  <b>Databases</b> opens the database list on the view's membership: the same
-  dialog a search uses for its databases, without the Views tab, with the
-  databases this view holds already ticked. Ticking one adds it and unticking one
-  takes it out; a database added to the view has the view's searches run on it, so
-  it joins at the same result rather than contributing all its games. Pressing
-  <b>OK</b> applies the ticks; it is greyed out until they differ from what the
-  view already holds. Closing a database takes it out of
-  every view that held it, and the views keep listing the rest; the last member
-  closing closes the view and its window.
-  </p>
-  <p>
-  The list is assembled a page at a time from each database's own sorted list,
-  so a page costs the same near the end of a large database as at its start, and
-  nothing is copied. The pager beside Previous and Next chooses how many games a
-  page holds: <b>Auto</b> fits the list as it is now and follows the window
-  resized, <b>All games</b> puts the whole result on one page, and <b>Custom</b>
-  takes a number. The mode is remembered for every window and every start.
-  Columns use the window layout's widths, anchors and order; the header menu
-  edits the layout, and named layouts (<i>Rating/Date</i>, <i>Date/Event</i>,
-  <i>Full</i> and saved <i>Custom</i> ones) are remembered across starts.
-  </p>
-  <p>
-  A search over several databases presents one merged view over all of them,
-  whichever window ran it, so a CQL query moves the list exactly as a material
-  refinement does; a single database shown in the Game List is a one-source
-  view. Right-clicking a row
-  offers the legacy Game List's actions in the row's own database: load it,
-  open it in the PGN viewer, merge it or copy it to another database, batch
-  annotate it, publish it to a Lichess study, strip comments or variations,
-  copy selected games to another database, export the selection or the filter,
-  delete or undelete the selection or every game in the filter, and remove it,
-  the games above or below it, or the selection from the filter. The filter
-  buttons reset or negate the view's filter and run board, header and material
-  searches; the find bar offers text find, find current game and free-text
-  filtering. The tree window's best-games list is this same list over the
-  tree's view and follows the tree's position filter as the position changes.
+  The Game List over a view, and what its window offers, is described under
+  <a GameList>the Game List window</a>.
   </p>
 
   <h3><name StackStrip>The stack above a view's games</name></h3>
@@ -2112,13 +2055,69 @@ set helpTitle(GameList) "Game List window"
 set helpText(GameList) {<h1>The Game List window</h1>
   <p>
   The Game List window displays a one-line summary for each game included
-  in the current <term>filter</term>. It shows one database as a one-source
-  view, or a view over all the databases a search was run on; in a view each
-  row names its database, and opening a game loads it from that database.
-  <b>Windows, Game List</b> (Ctrl+L) opens it on the database of the game on
-  the board.
+  in the current <term>filter</term>. <b>Windows, Game List</b> (Ctrl+L)
+  opens it on the database of the game on the board.
   </p>
-  
+  <p>
+  The list is one ordered view over the databases it shows: over one database
+  it is a one-source view, and over a view made by a search on several
+  databases each row names the database it comes from. Each database keeps its
+  own filter, and opening a game loads it from that database, not from whichever
+  one happens to be current. Every sortable heading - Database, Number, White,
+  Black, either Rating, Result, Moves, Date, Event, Site, Round, ECO, comments,
+  variations, flags and the ratings - orders the whole list, across databases.
+  </p>
+  <p>
+  A view is one window over one result: a search stack applied to the databases
+  it was searched over, and one window per result. A second search therefore
+  opens a second window, and two results can be compared side by side; a search
+  that refines a view whose window is already open raises that window instead of
+  opening another. The window is titled by its own number, <i>View 7</i> — a refine
+  moves a view on to a newer result without renaming it — and where there is room
+  the label names the databases it holds after it, <i>View 7 · megabase +3</i>.
+  Every search presents its result this way, whichever window ran it, so a CQL
+  query moves the list exactly as a material refinement does.
+  </p>
+  <p>
+  <b>Databases</b> opens the database list on the view's membership: the same
+  dialog a search uses for its databases, without the Views tab, with the
+  databases this view holds already ticked. Ticking one adds it and unticking one
+  takes it out; a database added to the view has the view's searches run on it, so
+  it joins at the same result rather than contributing all its games. Pressing
+  <b>OK</b> applies the ticks; it is greyed out until they differ from what the
+  view already holds. Closing a database takes it out of
+  every view that held it, and the views keep listing the rest; the last member
+  closing closes the view and its window.
+  </p>
+  <p>
+  The list is assembled a page at a time from each database's own sorted list,
+  so a page costs the same near the end of a large database as at its start, and
+  nothing is copied. The pager beside Previous and Next chooses how many games a
+  page holds: <b>Auto</b> fits the list as it is now and follows the window
+  resized, <b>All games</b> puts the whole result on one page, and <b>Custom</b>
+  takes a number. The mode is remembered for every window and every start.
+  Columns use the window layout's widths, anchors and order; the header menu
+  edits the layout, and named layouts (<i>Rating/Date</i>, <i>Date/Event</i>,
+  <i>Full</i> and saved <i>Custom</i> ones) are remembered across starts.
+  </p>
+  <p>
+  A search over several databases presents one merged view over all of them,
+  whichever window ran it, so a CQL query moves the list exactly as a material
+  refinement does; a single database shown in the Game List is a one-source
+  view. Right-clicking a row
+  offers the Game List's actions in the row's own database: load it,
+  open it in the PGN viewer, merge it or copy it to another database, batch
+  annotate it, publish it to a Lichess study, strip comments or variations,
+  copy selected games to another database, export the selection or the filter,
+  delete or undelete the selection or every game in the filter, and remove it,
+  the games above or below it, or the selection from the filter. The filter
+  buttons reset or negate the view's filter and run board, header and material
+  searches; the find bar offers text find, find current game and free-text
+  filtering. The tree window's best-games list is this same list over the
+  tree's view and follows the tree's position filter as the position changes.
+  </p>
+
+
   <h3>Navigating the game list</h3>
   <p>
   You can scroll the game list using the slider bar or the four

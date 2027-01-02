@@ -1206,6 +1206,7 @@ proc ::docking::windowKinds {} {
     {\.(fdock)?plist}               plist
     {\.(fdock)?tourney}             tourney
     {\.(fdock)?tgraph}              tgraph
+    {\.(fdock)?mergedWin$}         glist
     {\.(fdock)?glistWin([0-9]+)}    glist
     {\.(fdock)?treeWin([0-9]+)}     tree
     {\.(fdock)?engineWin([0-9]+)}   engine
@@ -1326,7 +1327,7 @@ proc ::docking::create_window {wnd} {
       plist                           { ::plist::Open }
       tourney                         { ::tourney::Open }
       tgraph                          { ::tools::graphs::time::Open }
-      glist                           { ::windows::gamelist::Open }
+      glist                           { ::merged::Open }
       tree                            { ::tree::make $n }
       engine                          { ::enginewin::Open $n }
       crosstable                      { ::crosstab::Open }

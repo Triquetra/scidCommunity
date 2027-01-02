@@ -94,7 +94,7 @@ proc ::file::New {} {
   set ::curr_db $baseId
   set ::initialDir(base) [file dirname $fName]
   ::recentFiles::add $fName
-  ::windows::gamelist::Open $::curr_db
+  ::merged::OpenBase $::curr_db
   ::notify::DatabaseChanged
   ::notify::GameChanged
   return $baseId
@@ -128,7 +128,7 @@ proc ::file::Open {{fName ""} {openGameList 1}} {
     set ::initialDir(base) [file dirname "$fName"]
     ::recentFiles::add "$fName"
     set ::curr_db $::file::lastOpened
-    if {$openGameList} { ::windows::gamelist::Open $::curr_db }
+    if {$openGameList} { ::merged::OpenBase $::curr_db }
     ::notify::DatabaseChanged
     set gamenum 0
     foreach {tagname tagvalue} [sc_base extra $::curr_db] {
@@ -140,16 +140,12 @@ proc ::file::Open {{fName ""} {openGameList 1}} {
     
     if {[sc_base numGames $::curr_db] > 0} {
       set sortStr ""
-      foreach w $::windows::gamelist::wins {
-        if {$::gamelistBase($w) == $::curr_db && [info exists ::glistSortStr($w.games.glist)]} {
-          set sortStr [string trim $::glistSortStr($w.games.glist)]
-          break
-        }
-      }
-      
-      # If there is a custom sort order (i.e. not default "0 +"), override the autoload game
-      # with the first game from that sorted result.
-      if {$sortStr != "" && $sortStr != "0 +"} {
+      set so [::merged::SortOf $::curr_db]
+      if {$so ne ""} { lassign $so sortStr filter }
+
+      # When the Game List is open on the database, its order wins over the
+      # autoload tag: the game it shows first is the one to land on.
+      if {$sortStr ne ""} {
         if {[catch {sc_base gameslist $::curr_db 0 1 "dbfilter" $sortStr} topGameRes] == 0} {
           if {[llength $topGameRes] >= 3} {
             set idx [lindex $topGameRes 0]

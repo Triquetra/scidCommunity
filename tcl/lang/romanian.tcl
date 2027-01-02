@@ -2641,7 +2641,6 @@ translate L Dock {Andocare}
 # Switcher window
 translate L AboutDatabase {Despre această bază de date}
 translate L ChangeIcon {Alege pictograma baza de date...}
-translate L NewGameListWindow {Noua fereastră de listă de jocuri}
 translate L LoadatStartup {Încărcați la pornire}
 
 # Gamelist window

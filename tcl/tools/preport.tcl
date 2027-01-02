@@ -212,7 +212,7 @@ proc ::preport::makeReportWin {args} {
   if {$::preport::_clipbase} {
     if {[sc_base current] != $::clipbase_db} {
       sc_clipbase clear
-      ::windows::gamelist::CopyGames "" [sc_base current] $::clipbase_db
+      ::merged::CopyGamesFrom [sc_base current] $::clipbase_db
     }
   }
   if {$showProgress} {

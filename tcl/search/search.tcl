@@ -81,12 +81,12 @@ proc ::search::keepAboveApply {} {
 # search::filter::reset
 # TODO: remove this function
 proc ::search::filter::reset {} {
-  ::windows::gamelist::FilterReset "" [sc_base current]
+  ::merged::ResetDatabaseFilter [sc_base current]
 }
 
 proc ::search::filter::resetAll {} {
   foreach db [sc_base list] {
-    ::windows::gamelist::FilterReset "" $db
+    ::merged::ResetDatabaseFilter $db
   }
 }
 
@@ -526,11 +526,12 @@ proc ::search::runAll_ {w optionsCmd args} {
   set setId [::search::targetSet_ $w]
   set databases [::search::withinSet_ $w $databases]
   if {![llength $databases]} { return $report }
-  # A run over several databases, or inside a view, presents a set and hands the
-  # reader to it; a one-database run publishes into the database's own filter.
-  # Either window stays open unless the "Close a search window after a search"
-  # preference is on.
-  set presentsSet [expr {[llength $databases] > 1 || $setId ne ""}]
+  # A run over several databases, inside a view, or asking for a new filter in
+  # one database presents a set: a set's view is the list the reader gets, a
+  # single database's one-source view included. A plain one-database run
+  # publishes into the database's own filter. Either window stays open unless
+  # the "Close a search window after a search" preference is on.
+  set presentsSet [expr {[llength $databases] > 1 || $setId ne "" || $o(-newFilter)}]
 
   ::search::progress_ $w show
   try {
@@ -543,11 +544,11 @@ proc ::search::runAll_ {w optionsCmd args} {
       # kept rather than released, because a search over several databases has no
       # other home for its result: they become a set.
       #
-      # A new-filter search makes a set of its own here, as a one-database
-      # new-filter search makes a list of its own: the set's view is that list.
-      # What it changes is what happens to the databases' own filters - a plain
-      # search copies its result into each one, so their game lists show it, and
-      # a new-filter search leaves them exactly as they were.
+      # A new-filter search makes a set of its own here, whether one database
+      # or several were searched: the set's view is the list it opens. What it
+      # changes is what happens to the databases' own filters - a plain search
+      # copies its result into each one, so their game lists show it, and a
+      # new-filter search leaves them exactly as they were.
       #
       # Ownership is all-or-nothing: until the set exists, this run owns `kept`,
       # and an error out of the loop (a raising copy, a raising notification)
@@ -702,7 +703,7 @@ proc ::search::runAll_ {w optionsCmd args} {
           }
         }
       }
-      if {$skipped > 0 && !$::progressCanvas(cancel) && [winfo exists $w]} {
+      if {$skipped > 0 && [llength $databases] > 1 && !$::progressCanvas(cancel) && [winfo exists $w]} {
         tk_messageBox -parent $w -type ok -icon warning \
             -title [::tr SearchAllOpenDatabases] \
             -message [format [::tr SearchAllSkipped] $skipped]
@@ -755,10 +756,7 @@ proc ::search::runAll_ {w optionsCmd args} {
           catch { ::notify::filter $dbase dbfilter }
         }
       } elseif {$dest ne ""} {
-        if {$o(-newFilter)} {
-          # The list shows the search's own result, which is the filter it owns.
-          ::windows::gamelist::Open $dbase $dest
-        } elseif {$dest eq "dbfilter"} {
+        if {$dest eq "dbfilter"} {
           # The search composed nothing: its result is the database's own filter
           # already. Copying it onto itself is work, and releasing it would hand
           # back a filter that was never the run's.
@@ -774,9 +772,7 @@ proc ::search::runAll_ {w optionsCmd args} {
           set ::search::filter_($w) dbfilter
         }
         lappend report [list $dbase $res]
-        if {!($o(-temp) && $o(-newFilter))} {
-          ::notify::filter $dbase $::search::filter_($w)
-        }
+        ::notify::filter $dbase $::search::filter_($w)
       }
       if {$wasFilter ne ""} { catch { sc_filter release $dbase $wasFilter } }
     }

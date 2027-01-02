@@ -122,15 +122,10 @@ proc ::game::LoadNextPrev {action} {
   # Try to find a Game List window for this database to get the sort order
   set sortStr ""
   set filter "dbfilter"
-  foreach w $::windows::gamelist::wins {
-    if {$::gamelistBase($w) == $db && [info exists ::glistSortStr($w.games.glist)]} {
-      set sortStr [string trim $::glistSortStr($w.games.glist)]
-      set filter $::gamelistFilter($w)
-      break
-    }
-  }
+  set so [::merged::SortOf $db]
+  if {$so ne ""} { lassign $so sortStr filter }
 
-  if {$sortStr != "" && $sortStr != "0 +"} {
+  if {$sortStr ne ""} {
     set r "none"
     if {$gnum > 0} {
       set r [sc_base gamelocation $db $filter $sortStr $gnum]
@@ -448,7 +443,7 @@ namespace eval ::notify {
     updateMainGame
     ::pgn::resetRepetitionCache
     ::notify::PosChanged newgame
-    ::windows::gamelist::Refresh $follow
+    ::merged::GameChanged $follow
     ::maint::Refresh
     if {[winfo exists .iccf]} { ::iccf::populateGameList }
     if {[winfo exists .lss]} { ::lss::populateGameList }
@@ -589,7 +584,6 @@ namespace eval ::notify {
     menuUpdateBases
     ::updateTreeFilter $dbase
     ::tree::dorefresh $dbase
-    ::windows::gamelist::DatabaseModified $dbase
     ::merged::DatabaseModified $dbase
     ::windows::switcher::Refresh $dbase
     ::windows::stats::refresh_wnd

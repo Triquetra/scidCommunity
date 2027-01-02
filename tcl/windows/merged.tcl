@@ -238,13 +238,7 @@ proc ::merged::Open {} {
     set base ""
     catch { set base [sc_base current] }
     if {$base ne "" && [sc_base inUse $base]} {
-        set w [::merged::WinFor default]
-        if {$w ne "" && [::merged::Bases $w] eq [list $base]} {
-            ::win::makeVisible $w
-            return
-        }
-        ::merged::OpenBases [list $base]
-        ::win::makeVisible [::merged::WinFor default]
+        ::merged::OpenBase $base
         return
     }
     set w [::merged::WinFor default]
@@ -264,6 +258,24 @@ proc ::merged::Open {} {
     set ids [dict get $resolved ids]
     ::search::reportOpenFailures_ . [dict get $resolved failed]
     if {[llength $ids]} { ::merged::OpenBases $ids }
+}
+
+# ::merged::OpenBase base
+#   Opens the Game List on one database, or retargets the open default view to
+#   it. This is the one way an opener names its database: File > Open/New, the
+#   switcher's per-database entry, downloads and the single-database openers all
+#   come here, so the Game List is one window for the database it shows.
+proc ::merged::OpenBase {base} {
+    if {$base eq "" || ![sc_base inUse $base]} { return "" }
+    set w [::merged::WinFor default]
+    if {$w ne "" && [::merged::Bases $w] eq [list $base]} {
+        ::win::makeVisible $w
+        return $w
+    }
+    ::merged::OpenBases [list $base]
+    set w [::merged::WinFor default]
+    if {$w ne ""} { ::win::makeVisible $w }
+    return $w
 }
 
 # ::merged::OpenBases bases
@@ -416,6 +428,138 @@ proc ::merged::SyncViewsNow {} {
     }
 }
 
+# ::merged::LastDocked_ w
+#   Whether the default Game List window is the last Game List view open and is
+#   docked. Closing it would take its pane out of the layout, and the next
+#   database opened would land in another pane; it is kept on the clipbase
+#   instead.
+proc ::merged::LastDocked_ {w} {
+    variable views
+    foreach key [dict keys $views] {
+        if {$key eq "default" || [string match "tree:*" $key]} { continue }
+        if {[::merged::WinFor $key] ne ""} { return 0 }
+    }
+    if {[::merged::WinFor default] ne $w} { return 0 }
+    return [expr {[lindex [::win::isDocked $w] 0] ne ""}]
+}
+
+# ::merged::PruneClosed win
+#   Takes closed databases out of a view. Answers 1 when the view still shows
+#   something and the caller may redraw it, 0 when it redrew it itself or
+#   dropped the window. A tree's best-games list on a closed database goes with
+#   it. The default Game List on nothing but the closed database closes, unless
+#   it is the last docked list: then it shows the clipbase so its pane stays.
+proc ::merged::PruneClosed {win} {
+    set key [::merged::KeyOf $win]
+    if {$key eq ""} { return 0 }
+    if {[string match "tree:*" $key]} {
+        foreach b [::merged::Bases $win] {
+            if {[catch { sc_base inUse $b } ok] || !$ok} {
+                ::merged::Drop $win
+                return 0
+            }
+        }
+        return 1
+    }
+    if {$key ne "default"} { return 1 }
+    set keep {}
+    set dropped 0
+    foreach src [expr {[info exists ::merged::sources($win)] ? $::merged::sources($win) : {}}] {
+        set b [lindex $src 0]
+        if {[catch { sc_base inUse $b } ok] || !$ok} { set dropped 1; continue }
+        lappend keep $src
+    }
+    if {!$dropped} { return 1 }
+    if {![llength $keep]} {
+        if {[::merged::LastDocked_ $win]} {
+            set keep [list [list $::clipbase_db dbfilter [sc_base numGames $::clipbase_db]]]
+        } else {
+            ::merged::Drop $win
+            return 0
+        }
+    }
+    ::merged::ReleaseCaches $win
+    set ::merged::sources($win) $keep
+    set ::merged::names($win) [dict create]
+    set ::merged::paths($win) [dict create]
+    foreach src $keep {
+        set b [lindex $src 0]
+        catch { dict set ::merged::names($win) $b [::merged::NameOf $b] }
+        catch { dict set ::merged::paths($win) $b [::dbselect::PathOf $b] }
+    }
+    ::merged::Retitle default
+    ::merged::DrawStrip $win
+    ::merged::Recreate $win
+    return 0
+}
+
+# ::merged::Refresh ?follow?
+#   Redraws every Game List view from its filters and titles it again: what a
+#   change to the databases the list reads, or to the interface language, needs
+#   without losing the page the reader is on. Views whose database closed are
+#   pruned first. With follow 2 - a game loaded on the board - the board's game
+#   is brought into view in the views that hold its database.
+proc ::merged::Refresh {{follow 0}} {
+    variable views
+    variable fields
+    foreach key [dict keys $views] {
+        set w [::merged::WinFor $key]
+        if {$w eq ""} { continue }
+        if {![::merged::PruneClosed $w]} { continue }
+        ::merged::Retitle $key
+        if {[winfo exists $w.body.list]} {
+            foreach idx [lsort -integer [dict keys $fields]] {
+                lassign [dict get $fields $idx] tag heading sc dir
+                catch { $w.body.list heading $tag -text [::tr $heading] }
+            }
+        }
+        set grew 0
+        set srcs {}
+        foreach src [expr {[info exists ::merged::sources($w)] ? $::merged::sources($w) : {}}] {
+            lassign $src base filter bound
+            if {[catch { sc_filter count $base $filter } live] == 0 && $live != $bound} {
+                lappend srcs [list $base $filter $live]
+                set grew 1
+            } else {
+                lappend srcs $src
+            }
+        }
+        if {$grew} {
+            set ::merged::sources($w) $srcs
+            catch { ::merged::Recreate $w }
+        } else {
+            catch { ::merged::Show $w redraw }
+        }
+    }
+    if {$follow == 2} { ::merged::FollowGame }
+}
+
+# ::merged::GameChanged ?follow?
+#   ::notify::GameChanged reaches the lists here. The rows may show the game the
+#   reader just touched (a delete flag, an edited name), so each view redraws
+#   its page; follow 2 also finds the board's game in the list.
+proc ::merged::GameChanged {{follow 0}} {
+    ::merged::Refresh $follow
+}
+
+# ::merged::FollowGame ?base?
+#   Brings the board's game into view in every Game List view that holds the
+#   game's database.
+proc ::merged::FollowGame {{base ""}} {
+    variable views
+    if {$base eq ""} { catch { set base [sc_base current] } }
+    set gnum 0
+    catch { set gnum [sc_game number] }
+    if {$base eq "" || $gnum == 0} { return }
+    foreach key [dict keys $views] {
+        set w [::merged::WinFor $key]
+        if {$w eq ""} { continue }
+        if {[string match "tree:*" $key]} { continue }
+        if {[lsearch -exact [::merged::Bases $w] $base] < 0} { continue }
+        ::merged::FindCurrentGame $w
+    }
+}
+
 # ::merged::Retitle key
 #   The window says what it lists: the Game List (the legacy name) on its
 #   databases, a view by its number, or a tree's best-games list.
@@ -426,7 +570,11 @@ proc ::merged::Retitle {key} {
     # for and what the picker and the target line show in full ("View 7 ·
     # megabase +3"). The default list and the tree's best-games list are lists
     # on databases, not search results, so they keep their names.
-    if {$key eq "default"} {
+    # A caller that owns the window's name (the tree's find-games list) sets
+    # its title here and keeps it across later retitles.
+    if {[info exists ::merged::title($w)] && $::merged::title($w) ne ""} {
+        ::setTitle $w $::merged::title($w)
+    } elseif {$key eq "default"} {
         set bases [lmap src $::merged::sources($w) {lindex $src 0}]
         set name [::merged::BasesName $bases]
         set hint [::tr WindowsGList]
@@ -1557,7 +1705,7 @@ proc ::merged::Drop {w} {
     ::merged::ReleaseCaches $w
     # `chain` and `shown_` are what the line was drawn from, and `strip` is what
     # it draws: with the window gone they are state nothing can reach again.
-    foreach arr {sources names paths state page rows over crit held size no chain shown_ strip multiSel follow posMask statsOpen findTxt} {
+    foreach arr {sources names paths state page rows over crit held size no chain shown_ strip multiSel follow posMask statsOpen findTxt title} {
         unset -nocomplain ::merged::${arr}($w)
     }
     catch { destroy $w }
@@ -1577,7 +1725,7 @@ proc ::merged::Forgot {eventWidget w} {
     ::merged::ReleaseCaches $w
     # `chain` and `shown_` are what the line was drawn from, and `strip` is what
     # it draws: with the window gone they are state nothing can reach again.
-    foreach arr {sources names paths state page rows over crit held size no chain shown_ strip multiSel follow posMask statsOpen findTxt} {
+    foreach arr {sources names paths state page rows over crit held size no chain shown_ strip multiSel follow posMask statsOpen findTxt title} {
         unset -nocomplain ::merged::${arr}($w)
     }
     if {$key ne "default"} { catch { ::searchsets::CloseChain $key } }
@@ -1707,6 +1855,24 @@ proc ::merged::Bases {{win ""}} {
     if {$win eq ""} { set win [::merged::WinFor default] }
     if {$win eq "" || ![info exists ::merged::sources($win)]} { return {} }
     return [lmap src $::merged::sources($win) {lindex $src 0}]
+}
+
+# ::merged::SortOf base
+#   The sort order and filter of the Game List showing `base`, as {sortStr filter},
+#   or "" when no default view holds the database. The board's previous/next
+#   game steps and the Menu's state follow the list's order when it is open.
+proc ::merged::SortOf {base} {
+    set w [::merged::WinFor default]
+    if {$w eq ""} { return "" }
+    set bases [::merged::Bases $w]
+    if {[lsearch -exact $bases $base] < 0} { return "" }
+    set filter "dbfilter"
+    foreach src [expr {[info exists ::merged::sources($w)] ? $::merged::sources($w) : {}}] {
+        if {[lindex $src 0] == $base} { set filter [lindex $src 1]; break }
+    }
+    set crit [::mergedlist::FetchCriteria [::merged::Criteria $w]]
+    if {![::mergedlist::Sortable $crit]} { set crit "" }
+    return [list $crit $filter]
 }
 
 # ::merged::Total win
@@ -2138,14 +2304,17 @@ proc ::merged::NameOf {base} {
 #   whose database was closed (and its handle perhaps given to another) since
 #   the window opened: an action on those would land in the wrong database.
 proc ::merged::Selection {win} {
+    # The persistent selection carries the reader's click order and every row
+    # chosen on pages that are not on screen; the toolbar selection is what is
+    # visible, added when it is not already named.
     set seen {}
-    foreach id [$win.body.list selection] {
-        if {[lsearch -exact $seen $id] < 0} { lappend seen $id }
-    }
     if {[info exists ::merged::multiSel($win)]} {
         foreach id $::merged::multiSel($win) {
             if {[lsearch -exact $seen $id] < 0} { lappend seen $id }
         }
+    }
+    foreach id [$win.body.list selection] {
+        if {[lsearch -exact $seen $id] < 0} { lappend seen $id }
     }
     set keep {}
     set stale 0
@@ -2575,6 +2744,22 @@ proc ::merged::FilterText {filterSz gameSz} {
     return "[::utils::thousands $filterSz 100000] / [::utils::thousands $gameSz 100000]"
 }
 
+# ::merged::FilterTextOf ?base?
+#   The filter text of a database's own filter, as the graphs, the piece tracker
+#   and the switcher show it: "all / N" or "n / N".
+proc ::merged::FilterTextOf {{base ""}} {
+    if {$base eq ""} {
+        set base ""
+        catch { set base [sc_base current] }
+    }
+    set filterSz 0
+    set gameSz 0
+    if {$base ne ""} {
+        catch { lassign [sc_filter sizes $base dbfilter] filterSz gameSz }
+    }
+    return [::merged::FilterText $filterSz $gameSz]
+}
+
 # ::merged::UpdateFilterState win
 #   Keeps the find bar's size and reset control and the toolbar's show filter
 #   flag in step with what the view holds.
@@ -2786,6 +2971,7 @@ proc ::merged::SeekRow {win id} {
             set ::merged::state($win) $next
             set ::merged::rows($win) $rows
             set ::merged::multiSel($win) [list $id]
+            catch { $win.body.list selection set {} }
             ::merged::Draw $win $rows
             return 1
         }
@@ -2956,6 +3142,29 @@ proc ::merged::AweGroups {txt} {
     return $out
 }
 
+# ::merged::AweSearch base filter txt
+#   Leaves in the filter the games that match txt, without telling the windows:
+#   the free-text expression applied to one database filter, for a caller that
+#   is not a Game List view (the merge dialog's filter box).
+proc ::merged::AweSearch {base filter txt} {
+    if {$txt eq ""} {
+        catch { sc_filter reset $base $filter full }
+        return
+    }
+    catch { sc_filter reset $base $filter empty }
+    foreach sub [::merged::AweGroups $txt] {
+        progressWindow scidCommunity "[::tr HeaderSearch]..." [::tr Cancel]
+        set err [catch {
+            sc_filter search $base $filter header -filter OR {*}[::merged::AweParse $sub]
+        }]
+        closeProgressWindow
+        if {$err} {
+            if {$::errorCode ne $::ERROR::UserCancel} { ERROR::MessageBox }
+            break
+        }
+    }
+}
+
 # ::merged::Awesome win txt
 #   Applies the free-text filter to the view the reader is looking at: the
 #   database's own filter for the default view, the chain of the view for a
@@ -2967,22 +3176,7 @@ proc ::merged::Awesome {win txt} {
     if {$id eq ""} {
         foreach src [::merged::EffectiveSources $win] {
             lassign $src base filter
-            if {$txt eq ""} {
-                catch { sc_filter reset $base $filter full }
-            } else {
-                catch { sc_filter reset $base $filter empty }
-                foreach sub $groups {
-                    progressWindow scidCommunity "[::tr HeaderSearch]..." [::tr Cancel]
-                    set err [catch {
-                        sc_filter search $base $filter header -filter OR {*}[::merged::AweParse $sub]
-                    }]
-                    closeProgressWindow
-                    if {$err} {
-                        if {$::errorCode ne $::ERROR::UserCancel} { ERROR::MessageBox }
-                        break
-                    }
-                }
-            }
+            ::merged::AweSearch $base $filter $txt
             set main $filter
             catch { lassign [sc_filter components $base $filter] main }
             catch { ::notify::filter $base $main }
@@ -3068,6 +3262,26 @@ proc ::merged::DatabaseModified {dbase} {
         set w [::merged::WinFor $key]
         if {$w eq ""} { continue }
         if {[lsearch -exact [::merged::Bases $w] $dbase] < 0} { continue }
+        # The source's bound is the filter's count when it was read: games
+        # added to the database move it, and the page has to be built again
+        # from the new bound (a flag change does not, and keeps the page).
+        set grew 0
+        set srcs {}
+        foreach src [expr {[info exists ::merged::sources($w)] ? $::merged::sources($w) : {}}] {
+            lassign $src base filter bound
+            if {$base == $dbase && [catch { sc_filter count $base $filter } live] == 0 && $live != $bound} {
+                lappend srcs [list $base $filter $live]
+                set grew 1
+            } else {
+                lappend srcs $src
+            }
+        }
+        if {$grew} {
+            set ::merged::sources($w) $srcs
+            catch { ::merged::Retitle $key }
+            catch { ::merged::Recreate $w }
+            continue
+        }
         catch { ::merged::Show $w redraw }
         if {[info exists ::merged::statsOpen($w)] && $::merged::statsOpen($w)} {
             catch { ::merged::UpdateStats $w }
@@ -3085,6 +3299,8 @@ proc ::merged::Copy {win} {
     }
     clipboard clear
     clipboard append [join [::merged::Text $rows] "\n"]
+    set n [llength $rows]
+    ::pgn::showNotice [expr {$n == 1 ? [::tr GameCopied] : [format [::tr GamesCopied] $n]}]
 }
 
 # ::merged::ImportClipboard win
@@ -3116,7 +3332,7 @@ proc ::merged::ImportClipboard {win} {
             set ::merged::multiSel($win) $ids
             set want {}
             foreach iid $ids {
-                if {[lsearch -exact [lmap r $::merged::rows($win) {[::merged::RowId $r]}] $iid] >= 0} {
+                if {[lsearch -exact [lmap r $::merged::rows($win) {::merged::RowId $r}] $iid] >= 0} {
                     lappend want $iid
                 }
             }
@@ -3187,6 +3403,50 @@ proc ::merged::CopyGamesFilter {win target} {
     closeProgressWindow
     if {$err} { ERROR::MessageBox "$result" }
     ::notify::DatabaseModified $target
+}
+
+# ::merged::CopyGamesFrom srcBase dstBase ?filter? ?ask?
+#   Copies a database filter's games to another database in one go: the menu's
+#   Copy all games, the database switcher's drag-copy and the opening report's
+#   clipbase copy all come here. Its filter is the source database's own unless
+#   the caller names one.
+proc ::merged::CopyGamesFrom {srcBase dstBase {filter "dbfilter"} {ask 1}} {
+    set fromName [::file::BaseName $srcBase]
+    set targetName [::file::BaseName $dstBase]
+    set nGamesToCopy [sc_filter count $srcBase $filter]
+    set targetReadOnly [sc_base isReadOnly $dstBase]
+    set err ""
+    if {$nGamesToCopy == 0} {
+        set err "$::tr(CopyErrSource) $::tr(CopyErrNoGames)."
+    } elseif {$targetReadOnly} {
+        set err "$::tr(CopyErrTarget) ($targetName) $::tr(CopyErrReadOnly)."
+    }
+    if {$err ne ""} {
+        tk_messageBox -type ok -icon info -title "scidCommunity" \
+            -message "$::tr(CopyErr) \n\"$fromName\" -> \"$targetName\": \n$err"
+        return
+    }
+    # If copying to the clipbase, do not bother asking for confirmation:
+    if {$ask && $dstBase != $::clipbase_db} {
+        set confirm [tk_messageBox -type "okcancel" -icon question \
+            -title "scidCommunity: $::tr(CopyGames)" \
+            -message [subst $::tr(CopyConfirm)]]
+        if {$confirm ne "ok"} { return }
+    }
+    progressWindow "scidCommunity" "$::tr(CopyGames)..." $::tr(Cancel)
+    set copyErr [catch { sc_base copygames $srcBase $filter $dstBase } result]
+    closeProgressWindow
+    if {$copyErr} { ERROR::MessageBox "$result" }
+    ::notify::DatabaseModified $dstBase
+}
+
+# ::merged::ClearClipbase
+#   The Edit > Reset entry: empties the clipbase and refreshes the views that
+#   hold it.
+proc ::merged::ClearClipbase {} {
+    sc_clipbase clear
+    ::notify::DatabaseModified $::clipbase_db
+    if {[sc_base current] == $::clipbase_db} { ::notify::GameChanged }
 }
 
 # ::merged::StripSelection win type
@@ -3271,6 +3531,33 @@ proc ::merged::FilterExport {win} {
     if {$err && $::errorCode ne $::ERROR::UserCancel} { ERROR::MessageBox }
 }
 
+# ::merged::ResetFilter base filter
+#   Resets one database filter to every game and tells the windows, the way the
+#   legacy game list's Reset shortcut did.
+proc ::merged::ResetFilter {base filter} {
+    catch { sc_filter reset $base $filter full }
+    set main $filter
+    catch { lassign [sc_filter components $base $filter] main }
+    catch { ::notify::filter $base $main }
+}
+
+# ::merged::NegateFilter base filter
+#   Complements one database filter and tells the windows.
+proc ::merged::NegateFilter {base filter} {
+    catch { sc_filter negate $base $filter }
+    set main $filter
+    catch { lassign [sc_filter components $base $filter] main }
+    catch { ::notify::filter $base $main }
+}
+
+# ::merged::ResetDatabaseFilter ?base?
+#   The Search menu's Reset: the database's own filter back to every game.
+proc ::merged::ResetDatabaseFilter {{base ""}} {
+    if {$base eq ""} { catch { set base [sc_base current] } }
+    if {$base eq ""} { return }
+    ::merged::ResetFilter $base dbfilter
+}
+
 # ::merged::FilterReset win
 #   The reset filter shortcut: the database's filter back to every game for the
 #   default view, the chain cleared for a search view.
@@ -3337,10 +3624,14 @@ proc ::merged::SetFlagsAll {win cmd} {
 }
 
 # ::merged::ToggleDelete win
-#   The Delete key: turns the delete flag of every selected game over.
+#   The Delete key: turns the delete flag of every selected game over, then
+#   moves the selection on to the next row so a second press marks the next
+#   game (and a press at the end of the list does not turn the last one back).
 proc ::merged::ToggleDelete {win} {
+    set ids [::merged::Selection $win]
+    if {![llength $ids]} { return }
     set bases {}
-    foreach id [::merged::Selection $win] {
+    foreach id $ids {
         lassign [::merged::Parts $id] base gnum ply
         if {[catch { sc_base gameflag $base $gnum invert del } err]} {
             tk_messageBox -parent $win -icon warning -type ok \
@@ -3349,11 +3640,28 @@ proc ::merged::ToggleDelete {win} {
         }
         lappend bases $base
     }
+    set rowIds [lmap r [expr {[info exists ::merged::rows($win)] ? $::merged::rows($win) : {}}] \
+        { ::merged::RowId $r }]
+    set lastPos -1
+    foreach id $ids {
+        set p [lsearch -exact $rowIds $id]
+        if {$p > $lastPos} { set lastPos $p }
+    }
+    set next ""
+    if {$lastPos >= 0 && $lastPos + 1 < [llength $rowIds]} {
+        set next [lindex $rowIds [expr {$lastPos + 1}]]
+    }
     set ::merged::multiSel($win) {}
     foreach base [lsort -unique $bases] {
         catch { ::notify::DatabaseModified $base }
     }
+    if {![winfo exists $win]} { return }
     ::merged::Show $win redraw
+    catch { $win.body.list selection set {} }
+    if {$next ne "" && [$win.body.list exists $next]} {
+        $win.body.list selection set $next
+        set ::merged::multiSel($win) [list $next]
+    }
 }
 
 # ::merged::ExcludeIds win ids

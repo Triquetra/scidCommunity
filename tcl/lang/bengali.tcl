@@ -2600,7 +2600,6 @@ translate b Dock {ডক করুন}
 # Switcher window
 translate b AboutDatabase {এই ডাটাবেস সম্পর্কে}
 translate b ChangeIcon {ডাটাবেস আইকন নির্বাচন করুন...}
-translate b NewGameListWindow {নতুন গেম লিস্ট উইন্ডো}
 translate b LoadatStartup {স্টার্টআপে লোড করুন}
 
 # Gamelist window

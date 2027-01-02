@@ -117,22 +117,30 @@ checkEq "a two-game range" [run "cql(:gamenumber 1 2) K"] 2
 checkEq "a multi-line query is one query" \
     [run "cql(:gamenumber 4 4)\n   mate"] 1
 
-puts "\n== a new list does not become the window's filter ==\n"
-# Search (new filter) hands its result to a game list of its own. The window
-# must keep searching the database's filter, not the list's copy of it, or the
-# next AND/OR search would narrow the wrong one.
+puts "\n== a new-filter search opens a view the next search refines ==\n"
+# Search (new view) presents its own one-source view and the window adopts it,
+# so the next AND/OR search narrows that view instead of the database filter
+# the reader was on before.
 checkEq "two games to stand on" [run "cql(:gamenumber 1 2) K"] 2
 $w.options.query.text delete 1.0 end
 $w.options.query.text insert 1.0 "cql() mate"
 $w.buttons.search_new invoke
-checkEq "the database filter is untouched by the new list" \
+checkEq "the database filter is untouched by the new view" \
     [sc_filter count $id dbfilter] 2
+set newViewSet [::search::targetSet_ $w]
+check "the window now targets the new view" [expr {$newViewSet ne ""}] 1
+checkEq "holding the fool's mate" [::searchsets::Games $newViewSet] 1
 set ::search::filterOp_($w) and
 $w.options.query.text delete 1.0 end
 $w.options.query.text insert 1.0 "cql(:gamenumber 1 2) K"
 $w.buttons.search invoke
-checkEq "the next AND narrows the database's filter" \
-    [sc_filter count $id dbfilter] 2
+set refined [::search::targetSet_ $w]
+check "the next AND refines that view" \
+    [expr {$refined ne "" && $refined ne $newViewSet}] 1
+checkEq "its parent is the view" [dict get [::searchsets::Get $refined] parent] \
+    $newViewSet
+checkEq "and the database filter follows the result" \
+    [sc_filter count $id dbfilter] 0
 
 puts "\n== the filter operation applies to the filter that was there ==\n"
 checkEq "two games to start from" [run "cql(:gamenumber 1 2) K"] 2
@@ -383,7 +391,7 @@ destroy $w
 set id [sc_base create MEMORY search_cql_fixture]
 sc_base import $id [file join [file dirname [info script]] search_cql.pgn]
 sc_base switch $id
-::search::cql
+::search::cql $id
 set w .wnd_SearchCQL
 checkEq "the fixture holds three games" [sc_base numGames $id] 3
 

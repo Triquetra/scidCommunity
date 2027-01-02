@@ -169,27 +169,15 @@ proc importPgnText {text base asCurrent {parent .}} {
   return [list 1 $warnings]
 }
 
-# Paste the games on the clipboard: into the database of the game list <glist>,
-# or else on the board.
-proc importClipboardGame {{glist ""}} {
-  set base [expr {$glist eq "" ? [sc_base current] : $::glistBase($glist)}]
-  set first [expr {[sc_base numGames $base] + 1}]
-  lassign [importPgnText [::utils::getClipboardText] $base [expr {$glist eq ""}]] count msg
+# Paste the games on the clipboard onto the board: the current game, or added to
+# the current database.
+proc importClipboardGame {} {
+  lassign [importPgnText [::utils::getClipboardText] [sc_base current] 1] count msg
   if {$count == 0} {
     if {$msg ne ""} {
       tk_messageBox -type ok -icon info -title "scidCommunity" -message $msg
     }
     return
-  }
-  # Show the new games in the list, unless its filter leaves them out.
-  if {$glist ne "" && [sc_base gamelocation $base $::glistFilter($glist) \
-        $::glistSortStr($glist) $first] ne "none"} {
-    set ::glistMultiSel($glist) {}
-    for {set i 0} {$i < $count} {incr i} {
-      lappend ::glistMultiSel($glist) "[expr {$first + $i}]_0"
-    }
-    glist.findcurrentgame_ $glist $first
-    glist.loadvalues_ $glist
   }
   ::pgn::showNotice [expr {$count == 1 ? [tr GamePasted] : [format [tr GamesPasted] $count]}]
   # The log window, because the warnings may be many.

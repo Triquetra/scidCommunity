@@ -49,15 +49,15 @@ proc ::notify::DatabaseChanged {} {}
 namespace eval ::file {}
 namespace eval ::game {}
 namespace eval ::windows {}
-namespace eval ::windows::gamelist {}
+namespace eval ::merged {}
 namespace eval ::windows::switcher {}
 proc ::file::Close {args} {}
 proc ::file::SwitchToBase {base {game 1}} { set ::curr_db $base }
 proc ::game::Load {args} {}
-proc ::windows::gamelist::Open {args} {}
-proc ::windows::gamelist::CopyGames {args} {}
-proc ::windows::gamelist::ClearClipbase {} {}
-proc ::windows::gamelist::filterText {args} { return "all / 100" }
+proc ::merged::OpenBase {base {args ""}} { set ::openedBase $base }
+proc ::merged::CopyGamesFrom {args} { set ::copiedGames $args }
+proc ::merged::ClearClipbase {} {}
+proc ::merged::FilterTextOf {args} { return "all / 100" }
 proc compactDB {args} {}
 proc importPgnFile {args} {}
 proc changeBaseType {args} {}
@@ -241,7 +241,7 @@ proc sc_game {cmd args} {
 set ::loaded {}
 set ::refreshed {}
 proc ::game::Load {args} { lappend ::loaded $args }
-proc ::windows::gamelist::Refresh {args} { lappend ::refreshed $args }
+proc ::merged::FollowGame {args} { lappend ::refreshed follow }
 update
 set on $w.c.f$openId.body.name
 set ox [expr {[winfo rootx $on] + [winfo width $on] / 2}]
@@ -253,9 +253,9 @@ set ::loaded {}
 set ::stubGameNumber 42
 ::windows::switcher::releaseMouseEvent $openId $ox $oy $w
 checkEq "a database with a game loaded keeps it" $::loaded {}
-checkEq "and its game list is brought to that game" $::refreshed {2}
+checkEq "and its game list is brought to that game" $::refreshed {follow}
 proc ::game::Load {args} {}
-proc ::windows::gamelist::Refresh {args} {}
+proc ::merged::FollowGame {args} {}
 
 puts "\n== the closed tile's menu opens it =="
 proc ::file::openBaseAsTree {args} { set ::treePath [lindex $args 0] }
@@ -274,6 +274,31 @@ for {set i 0} {$i <= [$m index end]} {incr i} {
 check "the menu offers Open" [expr {[lsearch -exact $labels [tr FileOpen]] >= 0}] 1
 check "and Open as tree" \
     [expr {[lsearch -exact $labels [tr ToolsOpenBaseAsTree]] >= 0}] 1
+
+puts "\n== an open tile's menu opens its Game List =="
+set ::openedBase ""
+if {[catch {::windows::switcher::popupmenu $openId $w.c.f$openId 10 10} err]} {}
+set m $w.c.f$openId.menu
+set labels {}
+for {set i 0} {$i <= [$m index end]} {incr i} {
+    if {[$m type $i] ne "separator"} { lappend labels [$m entrycget $i -label] }
+}
+set glistIdx [lsearch -exact $labels [tr WindowsGList]]
+check "the menu offers Game List" [expr {$glistIdx >= 0}] 1
+if {$glistIdx >= 0} { $m invoke $glistIdx }
+checkEq "and opens the Game List for that database" $::openedBase \
+    [dict get [lindex $tiles 0] base]
+
+puts "\n== dragging a game onto another tile copies to that database =="
+set ::copiedGames {}
+set targetTile [lindex $tiles 1]
+set targetId [dict get $targetTile id]
+set targetOn $w.c.f$targetId.body.name
+set tx [expr {[winfo rootx $targetOn] + [winfo width $targetOn] / 2}]
+set ty [expr {[winfo rooty $targetOn] + [winfo height $targetOn] / 2}]
+::windows::switcher::releaseMouseEvent $openId $tx $ty $w
+checkEq "the drag calls the merged copy with the two databases" \
+    $::copiedGames [list [dict get [lindex $tiles 0] base] [dict get $targetTile base]]
 
 puts "\n== a closed tile opens its file =="
 set closed [lindex $tiles 3]

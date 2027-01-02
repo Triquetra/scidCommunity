@@ -81,9 +81,9 @@ proc autoscrollBars {axis parent canvas} {
 proc ::applyThemeColor_background {w} {}
 namespace eval ::notify {}
 proc ::notify::filter {args} {}
-namespace eval ::windows::gamelist {}
-proc ::windows::gamelist::formatFilterText {a b} { return "$a of $b" }
-proc ::windows::gamelist::Open {args} {}
+namespace eval ::merged {}
+proc ::merged::FilterText {a b} { return "$a of $b" }
+proc ::merged::Present {args} {}
 
 # Record every sc_filter call so the Search button's contract can be read back.
 set ::calls {}

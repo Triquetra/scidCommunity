@@ -584,7 +584,7 @@ proc makeClassifyWin {} {
           -title "scidCommunity: [tr FileMaintClass]" \
           -message $message
     }
-    ::windows::gamelist::Refresh
+    ::merged::Refresh
   }
   ttk::button $w.f.b.cancel -textvar ::tr(Close) -command "focus .; destroy $w"
   
@@ -796,7 +796,7 @@ proc shareTwinTags {g1 g2 {parent .}} {
   sc_game tags share update $g1 $g2
   sc_game tags reload
   updateBoard -pgn
-  ::windows::gamelist::Refresh
+  ::merged::Refresh
 }
 
 # baseIsCompactable:

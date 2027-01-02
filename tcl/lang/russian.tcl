@@ -2624,7 +2624,6 @@ translate R Dock {Док}
 # Switcher window
 translate R AboutDatabase {Об этой базе данных}
 translate R ChangeIcon {Сменить иконку...}
-translate R NewGameListWindow {Новое окно списка партий}
 translate R LoadatStartup {Загружать при запуске программы}
 
 # Gamelist window

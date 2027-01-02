@@ -554,33 +554,35 @@ mergeGame $src 2
 check "and it refuses in a message" [expr {[llength $messages] == 1 && ![winfo exists $w]}]
 
 puts "-- the menu of the game list"
-::windows::gamelist::Open $src
+::merged::OpenBase $src
 settle
-set list [lindex $::windows::gamelist::wins end].games.glist
-$list selection set [lindex [$list children {}] 0]
-set ::glistMultiSel($list) [$list selection]
-lassign [$list bbox [$list selection]] x y
-glist.popupmenu_ $list [expr {$x + 5}] [expr {$y + 5}] 0 0 merge
+set wm .mergedWin
+set list $wm.body.list
+set row [lindex [$list children {}] 0]
+$list selection set $row
+set ::merged::multiSel($wm) [list $row]
+lassign [$list bbox $row] x y
+::merged::Popup $wm [expr {$x + 5}] [expr {$y + 5}] 0 0
 set entry -1
-for {set i 0} {$i <= [$list.game_menu.merge index end]} {incr i} {
-    if {[string match "$dst *" [$list.game_menu.merge entrycget $i -label]]} { set entry $i }
+for {set i 0} {$i <= [$wm.menu.merge index end]} {incr i} {
+    if {[string match "$dst *" [$wm.menu.merge entrycget $i -label]]} { set entry $i }
 }
-$list.game_menu.merge invoke $entry
+$wm.menu.merge invoke $entry
 settle
 check "a database opens the window" [string match "*merge_dst*" [label]] [label]
 $w.b.cancel invoke
 
 set own -1
-for {set i 0} {$i <= [$list.game_menu.merge index end]} {incr i} {
-    if {[string match "$src *" [$list.game_menu.merge entrycget $i -label]]} { set own $i }
+for {set i 0} {$i <= [$wm.menu.merge index end]} {incr i} {
+    if {[string match "$src *" [$wm.menu.merge entrycget $i -label]]} { set own $i }
 }
 check "the database of the list is there too" [expr {$own >= 0}]
-$list.game_menu.merge invoke $own
+$wm.menu.merge invoke $own
 settle
 check "and opens the window" [string match "*merge_src*" [label]] [label]
 $w.b.cancel invoke
 set copies {}
-for {set i 0} {$i <= [$list.game_menu.copy index end]} {incr i} { lappend copies [$list.game_menu.copy entrycget $i -label] }
+for {set i 0} {$i <= [$wm.menu.copy index end]} {incr i} { lappend copies [$wm.menu.copy entrycget $i -label] }
 check "but not in the menu to copy a game" [expr {[lsearch -glob $copies "$src *"] < 0 && [lsearch -glob $copies "$dst *"] >= 0}] $copies
 
 puts "-- a database closed while the window is open"

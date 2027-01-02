@@ -2641,7 +2641,6 @@ translate g Dock {Док}
 # Switcher window
 translate g AboutDatabase {Относно тази база данни}
 translate g ChangeIcon {Изберете икона на база данни...}
-translate g NewGameListWindow {Нов прозорец със списък с игри}
 translate g LoadatStartup {Зареждане при стартиране}
 
 # Gamelist window

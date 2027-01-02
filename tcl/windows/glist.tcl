@@ -1,821 +1,10 @@
 ########################################################################
-### Games list window
-# Copyright (C) 2011-2024 Fulvio Benini
+### glist widget: the reusable game list treeview (the merge dialog).
 #
 # This file is part of Scid (Shane's Chess Information Database).
 # Scid is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation.
-
-# Default layouts
-::options.store ::glist_ColOrder(RatingDate) {{7} {1} {2} {3} {4} {5} {6} {23} {22} {8} {9} {10} {11} {12} {13} {14} {15} {16} {0}}
-::options.store ::glist_ColWidth(RatingDate) {{50} {50} {50} {120} {40} {120} {40} {80} {200} {30}  {200} {30} {20} {20} {20} {20} {35} {50} {30} {100} {40} {40} {50} {140}}
-::options.store ::glist_ColAnchor(RatingDate) {{e} {c} {c} {w} {c} {w} {c} {w} {w} {e}  {w} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {w}}
-::options.store ::glist_Sort(RatingDate) { {22} {-} {7} {-} }
-::options.store ::glist_FindBar(RatingDate) 0
-::options.store ::glist_ColOrder(DateEvent) {7 3 4 5 6 1 23 8 9 10 0}
-::options.store ::glist_ColWidth(DateEvent) {50 50 50 120 40 120 40 80 145 30 112 30 20 20 20 20 35 50 30 100 40 40 50 153}
-::options.store ::glist_ColAnchor(DateEvent) {{e} {c} {c} {w} {c} {w} {c} {w} {w} {e}  {w} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {w}}
-::options.store ::glist_Sort(DateEvent) {7 - 8 - 9 -}
-::options.store ::glist_FindBar(DateEvent) 0
-::options.store ::glist_ColOrder(Full) {20 7 3 4 5 6 1 2 23 8 19 10 9 16 17 22 21 18 11 12 13 14 15 0}
-::options.store ::glist_ColWidth(Full) {50 50 39 120 40 120 40 70 200 30 200 30 20 20 20 20 35 119 30 78 40 40 50 155}
-::options.store ::glist_ColAnchor(Full) {{e} {c} {c} {w} {c} {w} {c} {w} {w} {e}  {w} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {c} {w}}
-::options.store ::glist_Sort(Full) {0 +}
-::options.store ::glist_FindBar(Full) 0
-::options.store ::glist_Layouts {RatingDate DateEvent Full}
-# Store custom layouts
-::options.store ::glist_ColOrder
-::options.store ::glist_ColWidth
-::options.store ::glist_ColAnchor
-::options.store ::glist_Sort
-::options.store ::glist_FindBar
-
-proc ::windows::gamelist::Open { {base ""} {filter ""} } {
-	if {$base == ""} { set base [sc_base current] }
-	if { $filter == "" } {
-		set filter "dbfilter"
-		foreach glwin $::windows::gamelist::wins {
-			set b [::windows::gamelist::GetBase $glwin]
-			if {$b == $base && $::gamelistFilter($glwin) == "dbfilter"} {
-				set filter [sc_filter new $base]
-			}
-		}
-	}
-	if { $base != $::clipbase_db } {
-		foreach glwin $::windows::gamelist::wins {
-			set b [::windows::gamelist::GetBase $glwin]
-			if {$b == $::clipbase_db && [sc_base numGames $b] == 0 } {
-				if {[info exists ::recentSort]} {
-					set idx [lsearch -exact $::recentSort "[sc_base filename $base]"]
-					if {$idx != -1} {
-						set ::glist_Sort(ly$glwin) [lindex $::recentSort [expr $idx +1]]
-						::windows::gamelist::createGList_ $glwin
-					}
-				}
-				::windows::gamelist::SetBase $glwin $base $filter
-				::win::makeVisible $glwin
-				return
-			}
-		}
-	}
-
-	set i 1
-	while {".glistWin$i" in $::windows::gamelist::wins} {
-		incr i
-	}
-	set w .glistWin$i
-
-	set ::gamelistTitle($w) ""
-	::win::createWindow $w $::gamelistTitle($w)
-	::windows::gamelist::createWin_ $w $base $filter
-}
-
-proc ::windows::gamelist::OpenTreeBest { {base} {w} {filter "tree"} } {
-	if {! [::win::createWindow $w ""]} {
-		::win::closeWindow $w
-		return
-	}
-	set ::gamelistTitle($w) "[tr TreeBestGames]:"
-	::windows::gamelist::createWin_ $w $base $filter
-
-	grid forget $w.buttons
-	set ::gamelistPosMask($w) 1
-}
-
-# Whether $w is a docked game list window and no other game list window is open.
-# A tree's best games list is in ::windows::gamelist::wins too, but it belongs
-# to its tree and does not count.
-proc ::windows::gamelist::isLastDocked_ {w} {
-	if {[lsearch -all -inline -glob $::windows::gamelist::wins .glistWin*] ne [list $w]} {
-		return 0
-	}
-	return [expr {[lindex [::win::isDocked $w] 0] ne ""}]
-}
-
-proc ::windows::gamelist::Refresh {{moveup 1} {wlist ""}} {
-	if {$wlist == ""} { set wlist $::windows::gamelist::wins }
-	foreach w $wlist {
-		set err [catch {sc_base inUse $::gamelistBase($w)} inUse]
-		if {$err !=0 || $inUse == 0} {
-			# The database shown here is closed: close the window rather than
-			# repoint it at another database. The last docked list stays, on the
-			# clipbase: closing it could remove its pane from the layout, and the
-			# next database opened would land in another pane. ::windows::gamelist::Open
-			# reuses a list that shows an empty clipbase.
-			if {[::windows::gamelist::isLastDocked_ $w]} {
-				::windows::gamelist::SetBase $w $::clipbase_db
-			} else {
-				::win::closeWindow $w
-			}
-			continue
-		}
-		::windows::gamelist::update_ $w [expr {$moveup == 1}]
-		if {$moveup == 2 && $::gamelistBase($w) == [sc_base current]} {
-			glist.findcurrentgame_ $w.games.glist [sc_game number]
-		}
-	}
-}
-
-proc ::windows::gamelist::DatabaseModified {{dbase} {filter -1}} {
-	set wlist $::windows::gamelist::wins
-	foreach w $wlist {
-		if {$::gamelistBase($w) == $dbase} {
-			if {$filter == -1} {
-				::windows::gamelist::update_ $w 0
-				::windows::gamelist::updateStats_ $w
-			} elseif {$filter == $::gamelistFilter($w) || \
-			          [lsearch -exact [sc_filter components $::gamelistBase($w) $::gamelistFilter($w)] $filter] != -1} {
-				::windows::gamelist::update_ $w 1
-				::windows::gamelist::updateStats_ $w
-			}
-		}
-	}
-}
-
-# Returns the list of databases whose tree filter needs to be updated when
-# the position of the main board changes.
-# It must also disable commands that depend on the current position.
-proc ::windows::gamelist::listTreeBases {{base ""}} {
-	set bases {}
-	foreach w $::windows::gamelist::wins {
-		if { $::gamelistPosMask($w) != 0 && ($base == "" || $base == $::gamelistBase($w)) } {
-			$w.games.glist tag configure fsmall -foreground #bababa
-			$w.buttons.boardFilter configure -image tb_BoardMaskBusy
-			set progressbar "$w.progress 100 100"
-			lappend bases [list $::gamelistBase($w) $::gamelistFilter($w) $progressbar]
-		}
-	}
-	return $bases
-}
-
-proc ::windows::gamelist::FilterReset {{w} {base}} {
-	set f "dbfilter"
-	if {$w != "" && $base == $::gamelistBase($w)}  { set f $::gamelistFilter($w) }
-	sc_filter reset $base $f full
-	lassign [sc_filter components $base $f] f
-	::notify::filter $base $f
-}
-
-proc ::windows::gamelist::FilterNegate {{w} {base}} {
-	set f "dbfilter"
-	if {$w != "" && $base == $::gamelistBase($w)}  { set f $::gamelistFilter($w) }
-	sc_filter negate $base $f
-	lassign [sc_filter components $base $f] f
-	::notify::filter $base $f
-}
-
-proc ::windows::gamelist::FilterExport {{w}} {
-	set ftype {
-	   { {PGN} {.pgn} }
-	}
-	set fName [tk_getSaveFile -initialdir $::initialDir(base) \
-	                          -filetypes $ftype \
-	                          -typevariable ::gamelistExport \
-	                          -title [tr ToolsExpFilter] ]
-	if {$fName == ""} { return }
-	progressWindow "scidCommunity" "Exporting games..." $::tr(Cancel)
-	if {[file extension $fName] == ""} { append fName ".pgn" }
-	set err [catch {sc_filter export $::gamelistBase($w) $::gamelistFilter($w) \
-	                    $::glistSortStr($w.games.glist) $fName $::gamelistExport }]
-	closeProgressWindow
-	if {$err && $::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-}
-
-proc ::windows::gamelist::ExportSelected {{w} {glist_w}} {
-	set ftype {
-	   { {PGN} {.pgn} }
-	}
-	set fName [tk_getSaveFile -initialdir $::initialDir(base) \
-	                          -filetypes $ftype \
-	                          -typevariable ::gamelistExport \
-	                          -title "Export Selected Games" ]
-	if {$fName == ""} { return }
-	progressWindow "scidCommunity" "Exporting selected games..." $::tr(Cancel)
-	if {[file extension $fName] == ""} { append fName ".pgn" }
-	if {[info exists ::glistMultiSel($glist_w)]} {
-		set all_sel $::glistMultiSel($glist_w)
-	} else {
-		set all_sel [$glist_w selection]
-	}
-	set err [catch {
-		set fp [open $fName w]
-		set savedGameNum [sc_game number]
-		foreach s $all_sel {
-			lassign [split $s "_"] idx ply
-			if {$idx ne ""} {
-				sc_game load $idx
-				set pgnStr [sc_game pgn -width 75 -symbols $::pgn::symbolicNags \
-							-indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
-							-space $::pgn::moveNumberSpaces -format plain -column $::pgn::columnFormat \
-							-markCodes $::pgn::stripMarks]
-				puts $fp $pgnStr
-				puts $fp ""
-			}
-		}
-		close $fp
-		if {$savedGameNum > 0} { sc_game load $savedGameNum }
-	}]
-	closeProgressWindow
-	if {$err && $::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-}
-
-# Returns text describing state of filter for specified
-# database, e.g. "no games" or "all / 400" or "1,043 / 2,057"
-proc ::windows::gamelist::filterText {{w ""} {base -1}} {
-	if {$base == -1} { set base [sc_base current] }
-	set f "dbfilter"
-	if {$w != "" && $base == $::gamelistBase($w)}  {
-		set f $::gamelistFilter($w)
-	}
-
-	foreach {filterSz gameSz mainSz} [sc_filter sizes $base $f] {}
-	return [formatFilterText $filterSz $gameSz]
-}
-
-# Returns text describing state of filter for specified
-# database, e.g. "no games" or "all / 400" or "1,043 / 2,057"
-proc ::windows::gamelist::formatFilterText {filterSz gameSz} {
-	if {$gameSz == 0} { return $::tr(noGames) }
-	if {$gameSz == $filterSz} {
-		return "$::tr(all) / [::utils::thousands $gameSz 100000]"
-	}
-	return "[::utils::thousands $filterSz 100000] / [::utils::thousands $gameSz 100000]"
-}
-
-proc ::windows::gamelist::GetBase {{w}} {
-	if {[info exists ::gamelistBase($w)]} { return $::gamelistBase($w) }
-	return ""
-}
-
-proc ::windows::gamelist::SetBase {{w} {base} {filter "dbfilter"}} {
-	if {[lsearch -exact $::windows::gamelist::wins $w] == -1} { return }
-	after idle "::windows::gamelist::filterRelease_ $::gamelistBase($w) $::gamelistFilter($w)"
-	set ::gamelistBase($w) $base
-	set ::gamelistFilter($w) $filter
-	if { $::gamelistPosMask($w) != 0 } {
-		$w.buttons.boardFilter invoke
-	} else {
-		::windows::gamelist::DatabaseModified $::gamelistBase($w) $::gamelistFilter($w)
-	}
-}
-
-#Examples
-# Search the games with Carlsen in the players, the event or the site: carlsen
-# Search the games with Carlsen in none of them: !carlsen
-# Search the games played by Carlsen: player carlsen
-# Search the games played by Magnus Carlsen: player carlsen,magnus
-# Search the games _not_ played by Carlsen: player !carlsen
-# Search only the games played as white: white carlsen
-# Search only the games played as black: black carlsen
-# Search games with players with elo above 2500: >2500
-# Search games with a white player with elo above 2500: welo >2500
-# Search games with a white player with elo under 2500: welo <2500
-# Search games with a black player with elo between 2100-2500: belo 2100-2500
-# Search games with a black player with elo between 2100-2500 or 0: belo 2100-2500 + belo 0
-# Search games with a specific ECO: A00-A99
-# Search games with ECO A00-B99 or D00-D99: A00-B99 + D00-D99
-# Search games with ECO A00-B99 or D00-D99: A00-D99 !C00-C99
-# Search games played after a specific year: >2013
-# Search games played in a specific period: 2012.09.01-2013.05.31
-# Search game number 2000: gnum 2000
-# Search games where Carlsen played as white against Kramnik: white carlsen player kramnik
-# Search a specific game: carlsen kramnik 2013.06.13
-#
-# An empty search will reset the filter
-#
-proc ::windows::gamelist::Awesome {{w} {txt}} {
-	if {[lsearch -exact $::windows::gamelist::wins $w] == -1} { return }
-
-	set filter [sc_filter compose $::gamelistBase($w) $::gamelistFilter($w) ""]
-	::windows::gamelist::AweSearch $::gamelistBase($w) $filter $txt
-	::notify::filter $::gamelistBase($w) $filter
-}
-
-# Leaves in the filter the games that match txt, without telling the windows
-proc ::windows::gamelist::AweSearch {{base} {filter} {txt}} {
-	if {$txt == ""} {
-		# Quick way to reset the filter: search an empty string
-		sc_filter reset $base $filter full
-	} else {
-		sc_filter reset $base $filter empty
-		#Split the string using " + "
-		foreach {dummy sub} [regexp -all -inline {(.+?)(?:\s\+\s|$)} $txt] {
-			set cmd [list sc_filter search $base $filter header -filter OR]
-			progressWindow "scidCommunity" "$::tr(HeaderSearch)..." $::tr(Cancel)
-			set err [catch {{*}$cmd {*}[AweParse $sub]}]
-			closeProgressWindow
-			if {$err} {
-				if {$::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
-				break
-			}
-		}
-	}
-}
-
-proc ::windows::gamelist::AweInit {} {
-	global awe_guess awe_min awe_max
-	set awe_guess {}
-	set awe_min(-gnum) {0}
-	set awe_max(-gnum) {999999999}
-	set awe_min(-welo) {0}
-	set awe_max(-welo) {3999}
-	set awe_min(-belo) {0}
-	set awe_max(-belo) {3999}
-	set awe_min(-elo)  {0}
-	set awe_max(-elo)  {3999}
-	set awe_min(-eco)  {A00}
-	set awe_max(-eco)  {E99z4}
-	set awe_min(-date) {0000.00.00}
-	set awe_max(-date) {2047.12.31}
-
-	set ranged {}
-	# date: YYYY.MM.GG
-	lappend ranged [list "-date" \
-	  {(?:\d\d\d\d\.(?:0[0-9]|1[0-2])\.(?:[012][0-9]|3[01]))} \
-	]
-	# date: 4digits between 1801 2099, excluding 1900 and 2000
-	lappend ranged [list "-date" \
-	  {(?:1[89](?!00)\d\d|20(?!00)\d\d)} \
-	]
-	# elo: 4digits between 1000 3999 or 0
-	lappend ranged [list "-elo" \
-	  {(?:(?:[123]\d\d\d)|0)} \
-	]
-	# game number: all digits
-	lappend ranged [list "-gnum" \
-	  {(?:\d+)} \
-	]
-	# eco: a letter [A-E] plus 2digits and optional scid subcode
-	lappend ranged [list "-eco" \
-	  {(?:[A-E]\d\d(?:[a-z](?:[1-4])?)?)} \
-	]
-
-	foreach guess $ranged {
-		set prefix {^(?:(.*?)\s+)??(}
-		set suffix {)(?:\s+(.*))?$}
-
-		set r {[<>!]?}
-		append r [lindex $guess 1]
-		lappend awe_guess [list [lindex $guess 0] "$prefix$r$suffix"]
-
-		set r {[!]?}
-		append r [lindex $guess 1]
-		append r {(?:-}
-		append r [lindex $guess 1]
-		append r {)?}
-		lappend awe_guess [list [lindex $guess 0] "$prefix$r$suffix"]
-	}
-
-	#default: a name of the player, the event or the site
-	lappend awe_guess [list "-name" \
-	  {^(?:(.*?)\s+)??([!]?[_,%"[:alnum:]]+)(?:\s+(.*))?$} \
-	]
-}
-
-proc ::windows::gamelist::AweGuess {{txt}} {
-	global awe_guess
-	if {![info exists awe_guess]} { AweInit }
-
-	# Remove extra spaces around ><!
-	regsub -all {(^|\s)>\s} $txt { >} txt
-	regsub -all {(^|\s)<\s} $txt { <} txt
-	regsub -all {(^|\s)!\s} $txt { !} txt
-
-	# Replace all spaces inside "" with %%
-	regsub -all {(".*?) (.*?")} $txt {\1%%\2} txt
-
-	# Search for explicit params
-	set param(0) ""
-	set val(0) ""
-	set extra(0) "$txt"
-	for {set np 1} {
-	  [regexp \
-	    {^(?:(.*?)\s+)??(gnum|player|white|black|welo|belo|elo|eco|date|event|site|variant)\s+(.+?)(?:\s+(.*))?$} \
-	    $extra([expr $np -1]) -> extra([expr $np -1]) param($np) val($np) extra($np) \
-	  ]
-	} {incr np} {}
-
-	#Guess extras
-	set res {}
-	for {set i 0} {$i < $np} { incr i} {
-		if {$param($i) != ""} {
-			lappend res [list "-$param($i)" $val($i)]
-		}
-		if {$extra($i) == ""} { continue }
-		foreach guess $awe_guess {
-			if {[regexp [lindex $guess 1] $extra($i) -> prefix value suffix]} {
-				lappend res [list [lindex $guess 0] $value]
-				set param($np) ""
-				set extra($np) $prefix
-				incr np
-				set param($np) ""
-				set extra($np) $suffix
-				incr np
-				break
-			}
-		}
-	}
-
-	return $res
-}
-
-proc ::windows::gamelist::AweParse {{txt}} {
-	global awe_min awe_max
-	set res {}
-	foreach op [AweGuess $txt] {
-		set param [lindex $op 0]
-		set value [lindex $op 1]
-		#Restore spaces inside ""
-		regsub -all {%%} $value { } value
-		catch {
-			regsub {^<} $value "$awe_min($param) " value
-			regsub {^>} $value "$awe_max($param) " value
-			regsub {(\w*?\d+)-(\w*?\d+)} $value {\1 \2} value
-		}
-		set not ""
-		if {[regsub {^!} $value {} value]} { set not "!" }
-		if {$param eq "-name"} {
-			# In one of the three, or with ! in none of them
-			set or [expr {$not eq "" ? "|" : "!"}]
-			lappend res -player$not $value -event$or $value -site$or $value
-		} else {
-			lappend res $param$not $value
-		}
-	}
-
-	return $res
-}
-
-proc ::windows::gamelist::CopyGames {{w} {srcBase} {dstBase} {filter "dbfilter"} {ask true}} {
-	if {$w != "" && $srcBase == $::gamelistBase($w)} { set filter $::gamelistFilter($w) }
-
-	set fromName [::file::BaseName $srcBase]
-	set targetName [::file::BaseName $dstBase]
-	set nGamesToCopy [sc_filter count $srcBase $filter]
-	set targetReadOnly [sc_base isReadOnly $dstBase]
-	set err ""
-	if {$nGamesToCopy == 0} {
-		set err "$::tr(CopyErrSource) $::tr(CopyErrNoGames)."
-	} elseif {$targetReadOnly} {
-		set err "$::tr(CopyErrTarget) ($targetName) $::tr(CopyErrReadOnly)."
-	}
-	if {$err != ""} {
-		tk_messageBox -type ok -icon info -title "scidCommunity" \
-			-message "$::tr(CopyErr) \n\"$fromName\" -> \"$targetName\": \n$err"
-		return
-	}
-	# If copying to the clipbase, do not bother asking for confirmation:
-	if {$ask && $dstBase != $::clipbase_db} {
-		set confirm [tk_messageBox -type "okcancel" -icon question -title "scidCommunity: $::tr(CopyGames)" \
-			-message [subst $::tr(CopyConfirm)] ]
-		if {$confirm != "ok"} { return }
-	}
-
-	progressWindow "scidCommunity" "$::tr(CopyGames)..." $::tr(Cancel)
-	set copyErr [catch {sc_base copygames $srcBase $filter $dstBase} result]
-	closeProgressWindow
-	if {$copyErr} { ERROR::MessageBox "$result"}
-	::notify::DatabaseModified $dstBase
-}
-
-proc ::windows::gamelist::ClearClipbase {} {
-	foreach w $::windows::gamelist::wins {
-		if {$::gamelistBase($w) == $::clipbase_db} {
-			::windows::gamelist::SetBase $w $::gamelistBase($w)
-		}
-	}
-	sc_clipbase clear
-	::notify::DatabaseModified $::clipbase_db
-	if {[sc_base current] == $::clipbase_db} { ::notify::GameChanged }
-}
-
-#Private:
-set ::windows::gamelist::wins {}
-
-proc ::windows::gamelist::createWin_ { {w} {base} {filter} } {
-	set ::gamelistBase($w) $base
-	set ::gamelistFilter($w) $filter
-	set ::gamelistPosMask($w) 0
-	set ::gamelistMenu($w) ""
-	::windows::gamelist::createMenu_ $w
-	if {[info exists ::recentSort]} {
-		set idx [lsearch -exact $::recentSort "[sc_base filename $base]"]
-		if {$idx != -1} { set ::glist_Sort(ly$w) [lindex $::recentSort [expr $idx +1]] }
-	}
-	::windows::gamelist::createGList_ $w
-	#TODO:
-	canvas $w.progress
-
-	grid rowconfigure $w 0 -weight 1
-	grid columnconfigure $w 0 -weight 0
-	grid columnconfigure $w 1 -weight 0
-	grid columnconfigure $w 2 -weight 1
-	bind $w <Destroy> {
-		set idx [lsearch -exact $::windows::gamelist::wins %W]
-		if { $idx ne -1 } {
-			set ::windows::gamelist::wins [lreplace $::windows::gamelist::wins $idx $idx]
-			::windows::gamelist::filterRelease_ $::gamelistBase(%W) $::gamelistFilter(%W)
-		}
-	}
-	bind $w <<NotifyFilter>> [list apply {{w} {
-		lassign %d dbase filter
-		if {$::gamelistBase($w) eq $dbase &&
-			$filter in [sc_filter components $::gamelistBase($w) $::gamelistFilter($w)]} {
-				::windows::gamelist::update_ $w 1
-				::windows::gamelist::updateStats_ $w
-		}
-	}} $w]
-	bind $w <Control-l> "::windows::gamelist::Open \$::gamelistBase($w)"
-	::keyboard::bindGameClipboard $w
-	lappend ::windows::gamelist::wins $w
-	::windows::gamelist::Refresh 1 $w
-}
-
-proc ::windows::gamelist::createMenu_ {w} {
-	ttk::frame $w.buttons -padding {5 5 2 5}
-	ttk::button $w.buttons.filter -image tb_search_on -command "::windows::gamelist::menu_ $w filter"
-	# TODO: Use a single button for statistics and positional search
-	# It doesn't make sense to show statistics if positional search is not selected.
-	# But I also want the ability to hide the statistics when positional search is selected.
-	ttk::button $w.buttons.stats -image tb_Stats -command [list apply {{w} {
-		::windows::gamelist::menu_ $w stats;
-		if {$::gamelistMenu($w) ne "" && ! $::gamelistPosMask($w)} {
-			::windows::gamelist::searchpos_ $w
-		}
-	}} $w]
-	ttk::button $w.buttons.boardFilter -image tb_BoardMask -command [list apply {{w} {
-		if {($::gamelistMenu($w) ne "stats") eq ! $::gamelistPosMask($w)} {
-			::windows::gamelist::menu_ $w stats
-		}
-		::windows::gamelist::searchpos_ $w
-	}} $w]
-	menu $w.menu_export
-	ttk::button $w.buttons.export -image tb_gl_filter_export -command [list apply {{w menu btn} {
-		::windows::gamelist::createExportMenu_ $w $menu
-		# Get the correct reqheight by forcibly drawing the changes to the menu.
-		update idletasks
-		set x [winfo rootx $btn]
-		set y [winfo rooty $btn]
-		set bh [winfo height $btn]
-		set mh [winfo reqheight $menu]
-		if {$y >= $mh} { incr y -$mh } { incr y $bh }
-		tk_popup $menu $x $y
-	}} $w $w.menu_export $w.buttons.export]
-	::utils::tooltip::Set $w.buttons.filter $::tr(ChangeFilter)
-	::utils::tooltip::Set $w.buttons.stats $::tr(ShowHideStatistic)
-	::utils::tooltip::Set $w.buttons.boardFilter $::tr(BoardFilter)
-	::utils::tooltip::Set $w.buttons.export [tr ToolsExpFilter]
-	grid $w.buttons.filter -row 0
-	grid $w.buttons.stats -row 1
-	grid $w.buttons.boardFilter -row 2
-	grid $w.buttons.export -row 3
-	grid $w.buttons -row 0 -column 0 -sticky news
-
-	ttk::frame $w.filter -padding {4 5 6 0}
-	ttk::frame $w.filter.b
-	grid $w.filter.b -sticky news
-	grid rowconfigure $w.filter 0 -weight 1
-	grid columnconfigure $w.filter 0 -weight 1
-	ttk::button $w.filter.b.rfilter -image tb_rfilter  \
-		-command "::windows::gamelist::filter_ $w r"
-	ttk::button $w.filter.b.bsearch -image tb_bsearch \
-		-command "::windows::gamelist::filter_ $w b"
-	ttk::button $w.filter.b.hsearch -image tb_hsearch \
-		-command "::windows::gamelist::filter_ $w h"
-	ttk::button $w.filter.b.msearch -image tb_msearch \
-		-command "::windows::gamelist::filter_ $w m"
-	ttk::button $w.filter.b.tmt -image tb_tmt \
-		-command ::tourney::toggle
-	ttk::button $w.filter.b.crosst -image tb_crosst \
-		-command ::crosstab::Open
-	#TODO: rewrite the tooltip system (most tooltip are not translated when you change language)
-	::utils::tooltip::Set "$w.filter.b.rfilter" "$::helpMessage($::language,SearchReset)"
-	::utils::tooltip::Set "$w.filter.b.bsearch" "$::helpMessage($::language,SearchCurrent)"
-	::utils::tooltip::Set "$w.filter.b.hsearch" "$::helpMessage($::language,SearchHeader)"
-	::utils::tooltip::Set "$w.filter.b.msearch" "$::helpMessage($::language,SearchMaterial)"
-	::utils::tooltip::Set "$w.filter.b.tmt" "$::helpMessage($::language,WindowsTmt)"
-	::utils::tooltip::Set "$w.filter.b.crosst" "$::helpMessage($::language,ToolsCross)"
-	grid $w.filter.b.rfilter
-	grid $w.filter.b.hsearch
-	grid $w.filter.b.bsearch
-	grid $w.filter.b.msearch
-	grid $w.filter.b.crosst
-
-	ttk::frame $w.stats -padding {0 5 6 2}
-	ttk::frame $w.stats.b -borderwidth 2 -relief groove
-	grid $w.stats.b -sticky news
-	grid rowconfigure $w.stats 0 -weight 1
-	grid columnconfigure $w.stats 0 -weight 1
-	ttk_canvas $w.stats.b.c -highlightthickness 0
-	autoscrollBars y $w.stats.b $w.stats.b.c
-}
-
-proc ::windows::gamelist::createGList_ {{w}} {
-  if {[winfo exists $w.games]} { destroy $w.games }
-  ttk::frame $w.games -borderwidth 0 -padding {8 5 5 2}
-  glist.create $w.games "ly$w"
-  grid $w.games -row 0 -column 2 -sticky news
-}
-
-proc ::windows::gamelist::createExportMenu_ {{w} {m}} {
-	$m delete 0 end
-	$m add command -label [tr ToolsExpFilter] \
-        -command "::windows::gamelist::FilterExport $w"
-	set bases [lmap i [sc_base list] {
-		if { $i == $::gamelistBase($w) || [sc_base isReadOnly $i] } { continue }
-		list $i
-	}]
-	if {[llength $bases]} { $m add separator }
-	foreach i $bases {
-		set fname [::file::BaseName $i]
-		$m add command -label "Base $i: $fname" \
-		  -command "::windows::gamelist::CopyGames $w $::gamelistBase($w) $i"
-	}
-	return $m
-}
-
-proc ::windows::gamelist::menu_ {{w} {button}} {
-	if {$::gamelistMenu($w) != ""} {
-		$w.buttons.$::gamelistMenu($w) state !pressed
-		grid forget $w.$::gamelistMenu($w)
-		if {$button == "filter"} { event generate $w.games <<FindBarHide>> }
-	}
-	if {$::gamelistMenu($w) != $button} {
-		$w.buttons.$button state pressed
-		set ::gamelistMenu($w) $button
-		grid $w.$button -row 0 -column 1 -sticky news
-		if {$button == "filter"} { event generate $w.games <<FindBarShow>> }
-	} else {
-		set ::gamelistMenu($w) ""
-	}
-}
-
-proc ::windows::gamelist::filter_ {{w} {type}} {
-	if {$type == "r"} {
-		::windows::gamelist::FilterReset $w $::gamelistBase($w)
-	} elseif {$type == "b"} {
-		::search::board $::gamelistBase($w) $::gamelistFilter($w)
-	} elseif {$type == "h"} {
-		::search::header $::gamelistBase($w) $::gamelistFilter($w)
-	} elseif {$type == "m"} {
-		::search::material $::gamelistBase($w)
-	}
-}
-
-proc ::windows::gamelist::update_ {{w} {moveUp}} {
-	set f $::gamelistFilter($w)
-	lassign [sc_filter sizes $::gamelistBase($w) $f] filterSz gameSz mainSz
-
-	$w.games.glist tag configure fsmall -foreground ""
-	$w.buttons.boardFilter configure -image tb_BoardMask
-	$w.buttons.export configure -state [expr {$filterSz ? "normal" : "disabled"}]
-
-	if {$gameSz == $mainSz} {
-		$w.buttons.filter configure -image tb_search_on
-	} else {
-		$w.buttons.filter configure -image tb_search_off
-	}
-
-	set fr [::windows::gamelist::formatFilterText $filterSz $gameSz]
-	set fn [::file::BaseName $::gamelistBase($w)]
-	::setTitle $w "$::gamelistTitle($w) $fn ($fr)"
-	if {$moveUp} {
-		#Reset double-click behavior
-		set ::glistClickOp($w.games.glist) 0
-	}
-	glist.update $w.games $::gamelistBase($w) $::gamelistFilter($w) $moveUp
-}
-
-proc ::windows::gamelist::searchpos_ {{w}} {
-	if {$::gamelistPosMask($w) == 0} {
-		set ::gamelistPosMask($w) 1
-		$w.buttons.boardFilter state pressed
-		set ::gamelistFilter($w) [sc_filter compose $::gamelistBase($w) $::gamelistFilter($w) "tree"]
-		::updateTreeFilter $::gamelistBase($w)
-	} else {
-		set ::gamelistPosMask($w) 0
-		$w.buttons.boardFilter state !pressed
-		set ::gamelistFilter($w) [sc_filter compose $::gamelistBase($w) $::gamelistFilter($w) ""]
-		::cancelUpdateTreeFilter "$w.progress 100 100"
-		::notify::filter $::gamelistBase($w) $::gamelistFilter($w)
-	}
-}
-
-proc ::windows::gamelist::filterRelease_ {{base} {filter}} {
-	if {! [sc_base inUse $base]} { return }
-	lassign [sc_filter components $base $filter] filter
-	foreach win $::windows::gamelist::wins {
-		if {$base eq $::gamelistBase($win) &&
-			$filter in [sc_filter components $base $::gamelistFilter($win)]} {
-			return
-		}
-	}
-	sc_filter release $base $filter
-	::notify::filter $base $filter
-}
-
-proc ::windows::gamelist::updateStats_ { {w} } {
-	if {$::gamelistMenu($w) != "stats"} { return }
-	set stats {}
-	set stats [sc_filter treestats $::gamelistBase($w) $::gamelistFilter($w)]
-	set lineH [expr { round(1.8 * [font metrics font_Regular -linespace]) }]
-	set rectW [expr { round([font metrics font_Regular -ascent] *0.5) }]
-	set rectB [expr { [font metrics font_Regular -descent] + int($rectW*0.25) }]
-	set rectH [expr { $rectW + $rectB }]
-	incr rectW 4
-	set moveW 0
-	foreach move $stats {
-		set m [font measure font_Regular "..[lindex $move 0]"]
-		set n [font measure font_Italic [lindex $move 1]]
-		set s [expr { $m + $n + int($rectW*2) }]
-		if {$s > $moveW} { set moveW $s }
-	}
-	set barW [expr { $moveW + 6 }]
-	set percW [expr { [font measure font_Small 99%] / 2 }]
-	set winW [expr { $barW + 10 * $percW + 4 }]
-	if {[info exists ::gamelistLastTreeW($w)]} {
-		set diff [expr { $::gamelistLastTreeW($w) - $winW }]
-		if {$diff > -5 && $diff < [expr 4 * $rectW]} {
-			set winW $::gamelistLastTreeW($w)
-			incr barW $diff
-			incr moveW $diff
-		}
-	}
-	set ::gamelistLastTreeW($w) $winW
-	set coeff [expr $percW / 10.0]
-	set line $lineH
-	$w.stats.b.c delete all
-	set i_add 0
-	foreach move $stats {
-		lassign $move moveSAN n_totgames n_white n_draw	n_black	avgElo performance n_ratedgames toMove
-
-		set pColor "#707070"
-		set perfCmd ""
-		if { $n_ratedgames > 5 } {
-			set rate [expr { $performance - $avgElo }]
-			if { $rate > 150 } { set pColor "#47a148" }
-			if { $rate < -150 } { set pColor "#f40000" }
-			set perfCmd "tk_messageBox -message"
-			lappend perfCmd [format {Performance: %.0f (%+.0f)} $performance $rate]
-		}
-		$w.stats.b.c create rectangle 4 [expr { $line - $rectH }] $rectW [expr { $line -$rectB }] \
-		    -fill $pColor -outline "" -tag perf$i_add
-		$w.stats.b.c bind perf$i_add <ButtonPress-1> "$perfCmd"
-
-		$w.stats.b.c bind add$i_add <ButtonPress-1> "
-			if {! \[addSanMove \{$moveSAN\}\] && \$::gamelistPosMask($w) == 0} {
-				$w.buttons.boardFilter invoke
-			}
-		"
-		if { $toMove == "B" } { set moveSAN "..$moveSAN" }
-		ttk_create $w.stats.b.c text [expr int($rectW*1.5)] $line -anchor sw \
-		    -text $moveSAN -font font_Regular -tag add$i_add
-
-		incr i_add
-		ttk_create $w.stats.b.c text $moveW $line -anchor se \
-		    -text $n_totgames -fill #707070 -font font_Italic
-		set barh1 [expr { $line - 2*$rectB }]
-		set barh2 [expr { $line - $rectB }]
-		set n_tot [expr { $n_white + $n_draw + $n_black }]
-		if {$n_tot != 0} {
-			set p_white [expr { 100.0 * $n_white / $n_tot }]
-			set p_draw [expr { 100.0 * $n_draw / $n_tot }]
-			set p_black [expr { 100.0 - $p_white - $p_draw }]
-			if {$n_tot > 99} {
-				set t_white "[expr { round($p_white) }]%"
-				set t_draw "[expr { round($p_draw) }]%"
-				set t_black "[expr { round($p_black) }]%"
-			} else {
-				set t_white "$n_white "
-				set t_draw "$n_draw "
-				set t_black "$n_black "
-			}
-
-			set win [expr { round($barW + $coeff * $p_white) }]
-			$w.stats.b.c create rectangle $barW  $barh1 $win $barh2  -fill white -outline ""
-			set draw [expr { round($win + $coeff * $p_draw) }]
-			$w.stats.b.c create rectangle $win $barh1 $draw $barh2 -fill #707070 -outline ""
-			set loss [expr { $barW + $percW * 10 }]
-			$w.stats.b.c create rectangle $draw $barh1 $loss $barh2 -fill black -outline ""
-
-			$w.stats.b.c create rectangle $barW $barh1 $loss $barh2 -outline #808080
-
-			ttk_create $w.stats.b.c text [expr { $barW + $percW * 3 }] $barh1 \
-				-font font_Small -anchor se -text "$t_white"
-			ttk_create $w.stats.b.c text [expr { $barW + $percW * 6 }] $barh1 \
-				-font font_Small -anchor se -text "$t_draw"
-			ttk_create $w.stats.b.c text [expr { $barW + $percW * 9 }] $barh1 \
-				-font font_Small -anchor se -text "$t_black"
-		}
-
-		incr line $lineH
-	}
-	incr line -$lineH
-	$w.stats.b.c configure -scrollregion [list 0 0 $winW $line] -width $winW
-}
-
-
 
 ##########################################################################
 # June 2011: A new reusable and simplified gamelist widget
@@ -982,10 +171,9 @@ proc glist.create {{w} {layout} {reset_layout false}} {
   ttk::frame $w.find
   ttk::frame $w.find.t
   ttk::label $w.find.size
-  ttk::button $w.find.advanced -image ::icon::filter_adv -style Toolbutton -command [list apply {{w} {
-    set w_top [regexp -inline {^\.[^.]+} $w]
-    ::search::header $::gamelistBase($w_top) $::gamelistFilter($w_top)
-  }} $w]
+  ttk::button $w.find.advanced -image ::icon::filter_adv -style Toolbutton -command [list apply {{glist} {
+    ::search::header $::glistBase($glist) $::glistFilter($glist)
+  }} $w.glist]
   ::utils::tooltip::Set "$w.find.advanced" "$::helpMessage($::language,SearchHeader)"
   ttk::button $w.find.reset -image ::icon::filter_reset -style Toolbutton -command "
     $w.find.text delete 0 end
@@ -1043,7 +231,7 @@ proc glist.update {{w} {base} {filter} {moveUp 1}} {
   if {$n_main_filter != $n_games && $n_main_filter != $::glistTotal($w.glist)} {
     set flt_text "([::utils::thousands $n_main_filter 100000]) -> "
   }
-  append flt_text [::windows::gamelist::formatFilterText $::glistTotal($w.glist) $n_games]
+  append flt_text [::merged::FilterText $::glistTotal($w.glist) $n_games]
   $w.find.size configure -text $flt_text
   $w.find.reset configure \
     -state [expr {$n_main_filter eq $n_games ? "disabled" : "normal" }]
@@ -1318,7 +506,10 @@ proc glist.findgame_ {{w_parent} {dir}} {
   set txt [$w_entryT get]
   $w_entryT configure -style {}
   if { $dir == "awe" } {
-    ::windows::gamelist::Awesome [regexp -inline {^\.[^.]+} $w_parent] "$txt"
+    set base $::glistBase($w)
+    set filter [sc_filter compose $base $::glistFilter($w) ""]
+    ::merged::AweSearch $base $filter "$txt"
+    ::notify::filter $base $filter
     $w_entryT selection range 0 end
     return
   }
@@ -1356,6 +547,77 @@ proc glist.select_ {w {idx 0}} {
     set idx [expr int($idx - $::glistFirst($w) -1)]
   }
   $w selection set [lindex [$w children {}] $idx]
+}
+
+proc glist.filterReset_ {w} {
+  set base $::glistBase($w)
+  set f $::glistFilter($w)
+  sc_filter reset $base $f full
+  lassign [sc_filter components $base $f] f
+  ::notify::filter $base $f
+}
+
+proc glist.filterNegate_ {w} {
+  set base $::glistBase($w)
+  set f $::glistFilter($w)
+  sc_filter negate $base $f
+  lassign [sc_filter components $base $f] f
+  ::notify::filter $base $f
+}
+
+proc glist.filterExport_ {w} {
+  set ftype {
+     { {PGN} {.pgn} }
+  }
+  set fName [tk_getSaveFile -initialdir $::initialDir(base) \
+                            -filetypes $ftype \
+                            -typevariable ::gamelistExport \
+                            -title [tr ToolsExpFilter] ]
+  if {$fName == ""} { return }
+  progressWindow "scidCommunity" "Exporting games..." $::tr(Cancel)
+  if {[file extension $fName] == ""} { append fName ".pgn" }
+  set err [catch {sc_filter export $::glistBase($w) $::glistFilter($w) \
+                      $::glistSortStr($w) $fName $::gamelistExport }]
+  closeProgressWindow
+  if {$err && $::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
+}
+
+proc glist.exportSelected_ {w} {
+  set ftype {
+     { {PGN} {.pgn} }
+  }
+  set fName [tk_getSaveFile -initialdir $::initialDir(base) \
+                            -filetypes $ftype \
+                            -typevariable ::gamelistExport \
+                            -title "Export Selected Games" ]
+  if {$fName == ""} { return }
+  progressWindow "scidCommunity" "Exporting selected games..." $::tr(Cancel)
+  if {[file extension $fName] == ""} { append fName ".pgn" }
+  if {[info exists ::glistMultiSel($w)]} {
+    set all_sel $::glistMultiSel($w)
+  } else {
+    set all_sel [$w selection]
+  }
+  set err [catch {
+    set fp [open $fName w]
+    set savedGameNum [sc_game number]
+    foreach s $all_sel {
+      lassign [split $s "_"] idx ply
+      if {$idx ne ""} {
+        sc_game load $idx
+        set pgnStr [sc_game pgn -width 75 -symbols $::pgn::symbolicNags \
+                -indentVar $::pgn::indentVars -indentCom $::pgn::indentComments \
+                -space $::pgn::moveNumberSpaces -format plain -column $::pgn::columnFormat \
+                -markCodes $::pgn::stripMarks]
+        puts $fp $pgnStr
+        puts $fp ""
+      }
+    }
+    close $fp
+    if {$savedGameNum > 0} { sc_game load $savedGameNum }
+  }]
+  closeProgressWindow
+  if {$err && $::errorCode != $::ERROR::UserCancel} { ERROR::MessageBox }
 }
 
 # Copy the selected games of the list <w>, also those on other pages, as PGN.
@@ -1520,13 +782,12 @@ proc glist.popupmenu_ {{w} {x} {y} {abs_x} {abs_y} {layout}} {
           }} $w $sel_literal]
 
       $w.game_menu add separator
-      set w_top [regexp -inline {^\.[^.]+} $w]
       menu $w.game_menu.filter
       $w.game_menu.filter add separator
       $w.game_menu.filter add command -label [tr SearchReset] \
-        -command "::windows::gamelist::FilterReset $w_top $::glistBase($w)"
+        -command [list glist.filterReset_ $w]
       $w.game_menu.filter add command -label [tr SearchNegate] \
-        -command "::windows::gamelist::FilterNegate $w_top $::glistBase($w)"
+        -command [list glist.filterNegate_ $w]
       $w.game_menu.filter add separator
       if {[llength $sel] == 1} {
         $w.game_menu.filter add command -label $::tr(GlistRemoveGameAndAboveFromFilter) \
@@ -1554,9 +815,9 @@ proc glist.popupmenu_ {{w} {x} {y} {abs_x} {abs_y} {layout}} {
       $w.game_menu add cascade -label $::tr(Filter) -menu $w.game_menu.filter
       menu $w.game_menu.export
       $w.game_menu.export add command -label [tr ToolsExpFilter] \
-        -command "::windows::gamelist::FilterExport $w_top"
+        -command [list glist.filterExport_ $w]
       $w.game_menu.export add command -label [tr GlistExportSelected] \
-        -command "::windows::gamelist::ExportSelected $w_top $w"
+        -command [list glist.exportSelected_ $w]
       $w.game_menu.export add separator
       $w.game_menu add cascade -label [tr CopyGames] -menu $w.game_menu.export
 
@@ -1577,7 +838,7 @@ proc glist.popupmenu_ {{w} {x} {y} {abs_x} {abs_y} {layout}} {
               ::notify::DatabaseModified $base_i
             }} $w $sel_literal $i]
         $w.game_menu.export add command -label "$i $fname" \
-          -command "::windows::gamelist::CopyGames $w_top $::glistBase($w) $i"
+          -command [list ::merged::CopyGamesFrom $::glistBase($w) $i]
       }
 
       $w.game_menu add separator

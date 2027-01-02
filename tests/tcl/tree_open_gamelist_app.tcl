@@ -2,16 +2,15 @@
 # Copyright (C) 2026 David Crandall
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
-# tree_open_gamelist_app.tcl -- a base opened as tree gets no game list window,
-# and closing a database closes the list windows that showed it.
+# tree_open_gamelist_app.tcl -- a base opened as tree gets no Game List of its
+# own, and closing a database closes the Game List that showed it.
 #
 #   xvfb-run -a ./scidCommunity tests/tcl/tree_open_gamelist_app.tcl
 #
-# Opening a base as tree used to open a game list window for it as a side
-# effect, and closing that database repointed the list window to another
-# database instead of closing it. Opening a base normally still opens its game
-# list window, and File > Close closes the list windows of the closed database
-# rather than leaving one showing a different database.
+# Opening a base normally opens the Game List on it. Opening a base as tree
+# leaves the Game List where it was; a Game List opened for the locked base
+# closes when the database closes (unless it is the last docked list, which
+# keeps its pane and shows the clipbase).
 
 set fails 0
 set checks 0
@@ -36,12 +35,12 @@ if {[catch {source -encoding utf-8 [file join $root tcl start.tcl]} err]} {
     exit 1
 }
 update idletasks
-# Every section below runs undocked except the docked one; without this
-# ::windowsDock stays docked and the undocked close path is never tested. The
-# startup layout restores an empty docked game list window, so close it and
-# let ::file::Open create the window below ::windowsDock 0.
+# Every section below runs undocked except the docked one. The startup layout
+# may restore the docked Game List; close it so File > Open creates the window
+# below ::windowsDock 0.
 set ::windowsDock 0
-foreach w $::windows::gamelist::wins { ::win::closeWindow $w }
+foreach w [dict values $::merged::views] { catch { ::win::closeWindow $w } }
+update
 
 # A modal ConfirmDiscard dialog would block the run; fail loudly instead.
 proc bgerror {msg} { puts stderr "BGERROR: $msg"; exit 1 }
@@ -74,20 +73,26 @@ set pathB [sc_base filename $b]
 ::file::Close $b
 ::file::Close $a
 
-# The game list windows showing $base.
-proc winsOn {base} {
-    set out {}
-    foreach w $::windows::gamelist::wins {
-        if {$::gamelistBase($w) == $base} { lappend out $w }
-    }
-    return $out
+proc gameList {} { return [::merged::WinFor default] }
+proc listBases {} {
+    set w [gameList]
+    if {$w eq ""} { return {} }
+    return [::merged::Bases $w]
 }
-# Every list window still exists and shows a base in use.
-proc winsSane {} {
-    foreach w $::windows::gamelist::wins {
-        if {![winfo exists $w]} { return [list "missing $w" 0] }
-        if {![sc_base inUse $::gamelistBase($w)]} {
-            return [list "$w shows closed base $::gamelistBase($w)" 0]
+proc listOn {base} {
+    set w [gameList]
+    if {$w eq ""} { return 0 }
+    return [expr {[::merged::Bases $w] eq [list $base]}]
+}
+# Every Game List view still exists and shows a base in use.
+proc listsSane {} {
+    foreach key [dict keys $::merged::views] {
+        set w [::merged::WinFor $key]
+        if {$w eq ""} { return [list "missing $w" 0] }
+        foreach base [::merged::Bases $w] {
+            if {![sc_base inUse $base]} {
+                return [list "$w shows closed base $base" 0]
+            }
         }
     }
     return [list "" 1]
@@ -95,119 +100,76 @@ proc winsSane {} {
 
 puts "opening a base normally"
 checkEq "::file::Open opens base_a" [::file::Open $pathA] 0
-set listA [winsOn $a]
-checkEq "a game list window shows base_a" [llength $listA] 1
-lassign [::win::isDocked [lindex $listA 0]] dockNb
-check "the game list window is undocked" [expr {$dockNb eq ""}] $dockNb
+set win [gameList]
+check "the Game List window is open" [expr {$win ne "" && [winfo exists $win]}] 1
+checkEq "it shows base_a" [listBases] [list $a]
+lassign [::win::isDocked $win] dockNb
+check "the Game List window is undocked" [expr {$dockNb eq ""}] $dockNb
 checkEq "base_a is current" [sc_base current] $a
-set winsBefore $::windows::gamelist::wins
 
 puts "\nopening a base as tree"
 checkEq "::file::openBaseAsTree opens base_b" [::file::openBaseAsTree $pathB] 0
 checkEq "base_a stays current" [sc_base current] $a
 check "the tree window of base_b is open" [winfo exists .treeWin$b]
-checkEq "no game list window shows base_b" [llength [winsOn $b]] 0
-checkEq "the game list windows are the ones already open" \
-    $::windows::gamelist::wins $winsBefore
-checkEq "base_a's list window still shows base_a" \
-    $::gamelistBase([lindex $listA 0]) $a
+checkEq "the Game List still shows base_a" [listBases] [list $a]
 
-puts "\nclosing the locked tree closes base_b and its list windows"
-::windows::gamelist::Open $b
-checkEq "a game list window shows base_b" [llength [winsOn $b]] 1
+puts "\nclosing the locked tree closes base_b and its Game List"
+::merged::OpenBase $b
+checkEq "the Game List shows base_b" [listBases] [list $b]
 ::tree::closeTree $b
 check "the tree window is gone" [expr {![winfo exists .treeWin$b]}]
 checkEq "base_b is closed" [sc_base inUse $b] 0
-checkEq "no game list window shows base_b" [llength [winsOn $b]] 0
-checkEq "base_a's list window is still open" [winfo exists [lindex $listA 0]] 1
-checkEq "base_a's list window still shows base_a" \
-    $::gamelistBase([lindex $listA 0]) $a
-checkEq "no window was left showing a closed database or repointed" \
-    $::windows::gamelist::wins $winsBefore
-lassign [winsSane] why sane
-check "every list window exists and shows a base in use" $sane $why
+checkEq "the Game List that showed base_b is closed" [gameList] ""
+checkEq "base_a stays current" [sc_base current] $a
+lassign [listsSane] why sane
+check "every Game List view exists and shows a base in use" $sane $why
 
-puts "\nclosing a database that is not current closes its list window"
+puts "\nclosing a database that is not current closes its Game List"
 checkEq "::file::Open reopens base_b" [::file::Open $pathB] 0
-set listB [winsOn $b]
-checkEq "a game list window shows base_b" [llength $listB] 1
+checkEq "the Game List shows base_b" [listBases] [list $b]
 ::file::SwitchToBase $a
 ::file::Close $b
 checkEq "base_b is closed" [sc_base inUse $b] 0
-checkEq "no game list window shows base_b" [llength [winsOn $b]] 0
+checkEq "no Game List window shows base_b" [expr {[listBases] eq {}}] 1
 checkEq "base_a stays current" [sc_base current] $a
-checkEq "base_a's list window is still open" [winfo exists [lindex $listA 0]] 1
-checkEq "the list windows are the ones already open" \
-    $::windows::gamelist::wins $winsBefore
-lassign [winsSane] why sane
-check "every list window exists and shows a base in use" $sane $why
+lassign [listsSane] why sane
+check "every Game List view exists and shows a base in use" $sane $why
 
-puts "\na docked game list window closes with its database"
+puts "\na docked Game List stays on the clipbase with its pane"
 set savedDock $::windowsDock
 set ::windowsDock 1
 checkEq "::file::Open reopens base_b docked" [::file::Open $pathB] 0
-set listB [winsOn $b]
-checkEq "a game list window shows base_b" [llength $listB] 1
-lassign [::win::isDocked [lindex $listB 0]] nb wnd
-check "the game list window is docked" [expr {$nb ne ""}] "$nb $wnd"
+set win [gameList]
+checkEq "the Game List shows base_b" [listBases] [list $b]
+lassign [::win::isDocked $win] nb wnd
+check "the Game List window is docked" [expr {$nb ne ""}] "$nb $wnd"
 ::file::SwitchToBase $a
 ::file::Close $b
 checkEq "base_b is closed" [sc_base inUse $b] 0
-checkEq "its game list window is closed" [winfo exists [lindex $listB 0]] 0
-check "its tab has left the notebook" \
-    [expr {![winfo exists $nb] || [lindex $listB 0] ni [$nb tabs]}] \
-    [expr {[winfo exists $nb] ? [$nb tabs] : ""}]
-checkEq "the list windows are the ones already open" \
-    $::windows::gamelist::wins $winsBefore
-set ::windowsDock $savedDock
-
-puts "\nclosing the current database closes its list window"
+checkEq "the last docked Game List stays open" [gameList] $win
+checkEq "and shows the clipbase" [listBases] [list $::clipbase_db]
+check "its tab is still in the notebook" \
+    [expr {[lindex [::win::isDocked $win] 0] ne ""}] [lindex [::win::isDocked $win] 0]
 checkEq "::file::Open reopens base_b" [::file::Open $pathB] 0
-checkEq "base_b is current" [sc_base current] $b
-checkEq "a game list window shows base_b" [llength [winsOn $b]] 1
-# The list window's first page is loaded on an idle turn; let it finish
-# before the base closes.
+checkEq "the same Game List shows base_b" [gameList] $win
+checkEq "on base_b" [listBases] [list $b]
+checkEq "in the same pane" [lindex [::win::isDocked $win] 0] $nb
 update
 ::file::Close $b
-checkEq "base_b is closed" [sc_base inUse $b] 0
-checkEq "no game list window shows base_b" [llength [winsOn $b]] 0
-checkEq "base_a's list window is still open" [winfo exists [lindex $listA 0]] 1
-checkEq "base_a's list window still shows base_a" \
-    $::gamelistBase([lindex $listA 0]) $a
-checkEq "the list windows are the ones already open" \
-    $::windows::gamelist::wins $winsBefore
-lassign [winsSane] why sane
-check "every list window exists and shows a base in use" $sane $why
-
-puts "\nswitching to a base refreshes its list window"
-::file::SwitchToBase $a
-checkEq "base_a is current" [sc_base current] $a
-checkEq "base_a's list window is still the one open" $::windows::gamelist::wins $winsBefore
-
-::file::Close $a
-checkEq "the last list window, undocked, closes too" $::windows::gamelist::wins {}
-
-puts "\nthe last docked list window keeps its pane for the next database"
-set ::windowsDock 1
-::windows::gamelist::Open $::clipbase_db
-set last [lindex $::windows::gamelist::wins 0]
-# A pane of its own, as in the default layout: it goes when its last tab does.
-::docking::move_tab_ $last [lindex [::win::isDocked $last] 0] e
-set pane [lindex [::win::isDocked $last] 0]
-checkEq "the list is alone in its pane" [$pane tabs] $last
-checkEq "::file::Open reopens base_a" [::file::Open $pathA] 0
-checkEq "the list shows base_a" [winsOn $a] $last
-update
-::file::Close $a
-checkEq "the list stays open" $::windows::gamelist::wins $last
-checkEq "it shows the clipbase" $::gamelistBase($last) $::clipbase_db
-checkEq "::file::Open opens base_b" [::file::Open $pathB] 0
-# base_b takes the handle base_a freed, so ask for the current one.
-checkEq "the same list shows base_b" [winsOn [sc_base current]] $last
-checkEq "in the same pane" [lindex [::win::isDocked $last] 0] $pane
-update
-::file::Close
+checkEq "closing base_b keeps the pane on the clipbase" [listBases] [list $::clipbase_db]
 set ::windowsDock $savedDock
+
+puts "\nswitching to a base does not move the Game List"
+::merged::OpenBase $a
+checkEq "the Game List shows base_a" [listBases] [list $a]
+::file::SwitchToBase $::clipbase_db
+checkEq "base_a's Game List stays on base_a" [listBases] [list $a]
+::file::SwitchToBase $a
+checkEq "and back on base_a it is unchanged" [listBases] [list $a]
+
+::file::Close $a
+lassign [listsSane] why sane
+check "every Game List view exists and shows a base in use" $sane $why
 
 file delete -force $dir
 puts "\n$checks checks, $fails failures"

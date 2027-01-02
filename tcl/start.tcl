@@ -473,7 +473,7 @@ foreach ns {
   ::search
   ::search::filter ::search::board ::search::header ::search::material
   ::windows
-  ::windows::gamelist ::windows::stats ::tree ::tree::mask ::windows::tree
+  ::windows::stats ::tree ::tree::mask ::windows::tree
   ::windows::switcher ::windows::eco ::crosstab ::pgn ::book
   ::windows::commenteditor
   ::tools
@@ -1538,7 +1538,7 @@ file/rtf.tcl
 edit.tcl
 game.tcl
 windows.tcl
-windows/gamelist.tcl
+windows/glist.tcl
 windows/pgn.tcl
 windows/preferences.tcl
 windows/book.tcl

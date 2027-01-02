@@ -2641,7 +2641,6 @@ translate k Dock {독}
 # Switcher window
 translate k AboutDatabase {이 데이터베이스 정보}
 translate k ChangeIcon {데이터베이스 아이콘을 선택하세요...}
-translate k NewGameListWindow {새 게임 목록 창}
 translate k LoadatStartup {시작 시 로드}
 
 # Gamelist window

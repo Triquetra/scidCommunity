@@ -186,7 +186,7 @@ proc ::search::refresh_ {w} {
 		destroy $w
 		return
 	}
-	set n_games [::windows::gamelist::formatFilterText $filterSz $gameSz]
+	set n_games [::merged::FilterText $filterSz $gameSz]
 	$label configure -text "[::tr FilterOperation] ($n_games)"
 }
 

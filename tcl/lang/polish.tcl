@@ -2654,7 +2654,6 @@ translate P Dock {Dokuj}
 # Switcher window
 translate P AboutDatabase {Informacje o bazie danych}
 translate P ChangeIcon {Wybierz ikonę bazy danych...}
-translate P NewGameListWindow {Nowe okno listy partii}
 translate P LoadatStartup {Wczytaj przy uruchomieniu}
 
 # Gamelist window

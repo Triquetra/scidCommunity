@@ -2578,7 +2578,6 @@ translate M Dock {停靠}
 # Switcher window
 translate M AboutDatabase {关于此数据库}
 translate M ChangeIcon {选择数据库图标...}
-translate M NewGameListWindow {新游戏列表窗口}
 translate M LoadatStartup {启动时加载}
 
 # Gamelist window

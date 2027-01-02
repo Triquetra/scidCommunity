@@ -184,53 +184,50 @@ destroy $w
 .menu.search invoke [tr SearchResetAll]
 check "the Search menu resets all filters" [counts] {5 5 5}
 
-# Single-database Search (New Filter) opens a separate Game List.
-foreach db $databases {
-    ::windows::gamelist::Open $db dbfilter
-    set originalList($db) [lindex $::windows::gamelist::wins end]
-}
+# Single-database Search (New Filter) presents a one-source view of its own.
+::merged::OpenBase $first
+set mainWin .mergedWin
+set mainTree $mainWin.body.list
 ::search::moves $first
 set w .wnd_SearchMoves
 set ::search::filterOp_($w) reset
 set ::search::movesOptText_ e4
 $w.buttons.search invoke
 update
-set firstTree $originalList($first).games.glist
-check "ordinary search shows two games in A's original list" [llength [$firstTree children {}]] 2
+check "ordinary search shows two games in the Game List" \
+    [llength [$mainTree children {}]] 2
 
-set listsBefore $::windows::gamelist::wins
+set winsBefore [dict values $::merged::views]
 set ::search::filterOp_($w) and
 set ::search::movesOptText_ {e4 e5}
 $w.buttons.search_new invoke
 update
-set newLists {}
-foreach listWin $::windows::gamelist::wins {
-    if {$listWin ni $listsBefore} { lappend newLists $listWin }
+set newWins {}
+foreach v [dict values $::merged::views] {
+    if {$v ni $winsBefore} { lappend newWins $v }
 }
-check "New Filter opens exactly one Game List" [llength $newLists] 1
-set newList [lindex $newLists 0]
-check "the new list belongs to A" [::windows::gamelist::GetBase $newList] $first
-set resultTree $newList.games.glist
+check "New Filter opens exactly one Game List" [llength $newWins] 1
+set newWin [lindex $newWins 0]
+check "the new list is a one-source view of A" [::merged::Bases $newWin] [list $first]
+set resultTree $newWin.body.list
 check "the new list shows only Ruy Lopez" \
-    [lmap row [$resultTree children {}] { $resultTree set $row GlistEvent }] {{Ruy Lopez}}
-check "the original lists still show 2, 5, and 5 games" [lmap db $databases {
-    llength [$originalList($db).games.glist children {}]
-}] {2 5 5}
+    [lmap row [$resultTree children {}] { $resultTree set $row event }] {{Ruy Lopez}}
+check "the original list still shows 2 games" [llength [$mainTree children {}]] 2
 
 # The toggle applies to whichever button runs, so a list of its own can be made
 # inverted in one pass - no search first and a negate after it.
 set ::search::filterOp_($w) reset
 set ::search::movesOptText_ e4
 set ::search::invert_($w) 1
-set listsBefore $::windows::gamelist::wins
+set winsBefore [dict values $::merged::views]
 $w.buttons.search_new invoke
 update
-set invertedLists {}
-foreach listWin $::windows::gamelist::wins {
-    if {$listWin ni $listsBefore} { lappend invertedLists $listWin }
+set invertedWins {}
+foreach v [dict values $::merged::views] {
+    if {$v ni $winsBefore} { lappend invertedWins $v }
 }
-check "an inverted new search opens one Game List" [llength $invertedLists] 1
-set invertedTree "[lindex $invertedLists 0].games.glist"
+check "an inverted new search opens one Game List" [llength $invertedWins] 1
+set invertedTree "[lindex $invertedWins 0].body.list"
 check "the inverted list is the complement of e4: three of five games" \
     [llength [$invertedTree children {}]] 3
 check "the toggle cleared itself after the new-view search" \

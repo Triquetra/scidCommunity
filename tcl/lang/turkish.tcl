@@ -2604,7 +2604,6 @@ translate T Dock {Yerleştir}
 # Switcher window
 translate T AboutDatabase {Bu Veritabanı Hakkında}
 translate T ChangeIcon {Veritabanı simgesini seçin...}
-translate T NewGameListWindow {Yeni Oyun Listesi Penceresi}
 translate T LoadatStartup {Başlangıçta yükle}
 
 # Gamelist window

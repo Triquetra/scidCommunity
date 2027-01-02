@@ -2644,7 +2644,6 @@ translate K Dock {Acobla}
 # Switcher window
 translate K AboutDatabase {Sobre aquesta base de dades}
 translate K ChangeIcon {Canvia d'icona...}
-translate K NewGameListWindow {Finestra de llista de noves partides}
 translate K LoadatStartup {Carrega al engegar}
 
 # Gamelist window

@@ -2601,7 +2601,6 @@ translate V Dock {עגינה}
 # Switcher window
 translate V AboutDatabase {על מאגר מידע זה}
 translate V ChangeIcon {בחר סמל מסד נתונים...}
-translate V NewGameListWindow {חלון רשימת משחקים חדש}
 translate V LoadatStartup {טען בעת ההפעלה}
 
 # Gamelist window

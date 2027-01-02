@@ -2600,7 +2600,6 @@ translate Z Dock {Gati}
 # Switcher window
 translate Z AboutDatabase {Kuhusu Hifadhidata Hii}
 translate Z ChangeIcon {Chagua ikoni ya hifadhidata...}
-translate Z NewGameListWindow {Dirisha Jipya la Orodha ya Michezo}
 translate Z LoadatStartup {Pakia wakati wa kuanza}
 
 # Gamelist window

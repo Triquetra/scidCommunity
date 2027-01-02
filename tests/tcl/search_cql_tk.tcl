@@ -54,10 +54,13 @@ proc ::file::BaseName {id} { return "Base $id" }
 namespace eval ::notify {}
 set ::notified {}
 proc ::notify::filter {args} { lappend ::notified $args }
-namespace eval ::windows::gamelist {}
-proc ::windows::gamelist::formatFilterText {a b} { return "$a of $b" }
+namespace eval ::searchsets {}
+set ::createdSets {}
+proc ::searchsets::Create {sources args} { lappend ::createdSets $sources; return set_test }
+namespace eval ::merged {}
+proc ::merged::FilterText {a b} { return "$a of $b" }
 set ::opened {}
-proc ::windows::gamelist::Open {args} { lappend ::opened $args }
+proc ::merged::Present {setId {newView 0}} { lappend ::opened [list $setId $newView] }
 namespace eval ERROR { set UserCancel 2 }
 
 # Record every sc_search and sc_filter call so the button's contract can be read
@@ -418,9 +421,10 @@ proc sc_filter {args} {
     return ""
 }
 
-puts "\n== Search (new filter) opens a list of its own ==\n"
+puts "\n== Search (new filter) presents a one-source view ==\n"
 set ::filterCalls {}
 set ::opened {}
+set ::createdSets {}
 $w.options.query.text delete 1.0 end
 $w.options.query.text insert 1.0 "mate"
 $w.buttons.search_new invoke
@@ -433,7 +437,12 @@ check "the search ran into it" \
 check "the database's own filter was not rewritten" \
     [expr {[lsearch -exact $::filterCalls {copy 1 dbfilter newfilter}] == -1}] \
     $::filterCalls
-checkEq "the list opens on it" [lindex $::opened 0] {1 newfilter}
+checkEq "the new filter's games became a set" [lindex $::createdSets 0] {{1 newfilter}}
+checkEq "the set's view opens on it" $::opened [list [list set_test 1]]
+# The window goes back to searching its database on its own for the rest of
+# this file: a set view is the one case this unit harness does not model.
+set ::search::target_($w) [dict create kind databases \
+    paths [dict get $::search::target_($w) paths]]
 
 puts "\n== Defaults clears the box and the operation ==\n"
 set ::search::filterOp_($w) or

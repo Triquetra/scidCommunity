@@ -302,7 +302,7 @@ proc openSpellCheckWin {type {parent .}} {
         destroy .spellcheckWin
         sc_game tags reload
         updateBoard -pgn
-        ::windows::gamelist::Refresh
+        ::merged::Refresh
     }
     bind $w <Alt-m> "$f.ok invoke; break"
 

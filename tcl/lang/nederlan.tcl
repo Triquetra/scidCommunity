@@ -2647,7 +2647,6 @@ translate N Dock {Dok}
 # Switcher window
 translate N AboutDatabase {Over deze databank}
 translate N ChangeIcon {Verander ikoon...}
-translate N NewGameListWindow {Nieuw spellijstvenster}
 translate N LoadatStartup {Laden bij opstarten}
 
 # Gamelist window

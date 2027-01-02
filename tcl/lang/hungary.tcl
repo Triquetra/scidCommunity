@@ -2623,7 +2623,6 @@ translate H Dock {Dokkolás}
 # Switcher window
 translate H AboutDatabase {Errõl az adatbázisról}
 translate H ChangeIcon {Ikon módosítása...}
-translate H NewGameListWindow {Új játéklista ablak}
 translate H LoadatStartup {Betöltés indításkor}
 
 # Gamelist window

@@ -903,19 +903,17 @@ proc ::tree::findAnnotatedGames { baseNumber move nag } {
     return
   }
 
-  # Open (or update) the game list window showing the result
-  set lw .treeNagList$baseNumber
+  # Open (or replace) the Game List showing the result as a one-source view.
   set nagTxt [expr { $nag eq "any" ? "" : $nag }]
-  set ::gamelistTitle($lw) "[tr TreeFindGames]: $move$nagTxt"
-  if { [lsearch -exact $::windows::gamelist::wins $lw] != -1 } {
-    ::windows::gamelist::SetBase $lw $baseNumber $res
-    ::win::makeVisible $lw
-  } else {
-    if { ! [::win::createWindow $lw ""] } {
-      catch { sc_filter release $baseNumber $res }
-      return
-    }
-    ::windows::gamelist::createWin_ $lw $baseNumber $res
+  if {[info exists ::tree::nagSet($baseNumber)] && $::tree::nagSet($baseNumber) ne ""} {
+    catch { ::searchsets::Close $::tree::nagSet($baseNumber) }
+  }
+  set setId [::searchsets::Create [list [list $baseNumber $res]]]
+  set ::tree::nagSet($baseNumber) $setId
+  set win [::merged::Present $setId]
+  if {$win ne ""} {
+    set ::merged::title($win) "scidCommunity: [tr TreeFindGames]: $move$nagTxt"
+    ::setTitle $win $::merged::title($win)
   }
 }
 
@@ -1295,7 +1293,7 @@ proc ::tree::status { msg baseNumber } {
     if {$tree(locked$baseNumber)} { append status " ($::tr(TreeLocked))" }
     if {! $tree(allgames$baseNumber)} {
       append status "   $::tr(Filter)"
-      append status ": [::windows::gamelist::filterText "" $baseNumber]"
+      append status ": [::merged::FilterTextOf $baseNumber]"
     }
     # Show how long the last refresh took when it was noticeable, so a slow
     # tree can be diagnosed without a profiler.

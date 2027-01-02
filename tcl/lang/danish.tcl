@@ -2542,7 +2542,6 @@ translate d Dock {Fastgør vindue}
 # Switcher window
 translate d AboutDatabase {Om denne database}
 translate d ChangeIcon {Vælg databaseikon...}
-translate d NewGameListWindow {Nyt vindue med partiliste}
 translate d LoadatStartup {Åbn ved opstart}
 
 # Gamelist window

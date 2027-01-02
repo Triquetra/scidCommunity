@@ -147,9 +147,9 @@ proc clickSquare {sq} {
     event generate $c <ButtonRelease-1> -x $x -y $y -state 0x100
     update
 }
-::windows::gamelist::Open $base
+::merged::OpenBase $base
 settle
-set glist [lindex $::windows::gamelist::wins end].games.glist
+set glist .mergedWin.body.list
 focus -force $glist
 clickSquare 12
 clickSquare 28
@@ -382,14 +382,17 @@ check "Cancel in the progress window stops it, nothing changed" [list [info exis
 check "no window saw the temporary database" $seen {}
 
 puts "\nthe game list"
-# <n> games in <other>, the list of <base> stays open on the current database.
+# The Game List can show another database while the board's stays current.
 set big ""
 for {set i 1} {$i <= 60} {incr i} { append big [pgn "G$i" "1. e4 e5 2. Nf3"] \n }
-::windows::gamelist::Open $other
+::merged::OpenBase $other
 settle
-set list ""
-foreach w $::windows::gamelist::wins { if {$::gamelistBase($w) == $other} { set list $w.games.glist } }
-check "a second list, of another database" [expr {$list ne "" && [sc_base current] == $base}] 1
+set ml .mergedWin
+set list $ml.body.list
+check "the Game List shows another database" [::merged::Bases $ml] [list $other]
+check "and the board's database stays current" [sc_base current] $base
+::merged::SortBy $ml num
+update
 sc_game new
 sc_move addSan c4
 set before [sc_game pgn]
@@ -397,7 +400,7 @@ set before [sc_game pgn]
 setClip [pgn G0 "1. d4"]
 press $list v 4
 check "Ctrl+V adds one game without a question" [list [games $other] [asked]] {G0 {}}
-check "it is selected in the list" [$list selection] 1_0
+check "it is selected in the list" [$list selection] [list "$other:1_0"]
 setClip $big
 press $list V 6
 check "several: one question, with the list's database" \
@@ -413,6 +416,8 @@ proc whites {} {
     return $res
 }
 proc clickRow {item {state 0}} {
+    $::list see $item
+    update
     lassign [$::list bbox $item] x y w h
     incr x 5
     incr y [expr {$h / 2}]
@@ -426,23 +431,31 @@ proc copyList {{keysym c} {state 4}} {
     press $::list $keysym $state
     return [whites]
 }
-glist.ybar_ $list moveto 0
+set ::merged::pagerMode custom
+set ::merged::pagerCustom 20
+::merged::PagerMode $ml custom
 update
 focus -force $board
-clickRow 3_0
+clickRow "$other:3_0"
 check "a click gives the list the focus" [focus] $list
 check "Ctrl+C copies the selected game, not the open one" [copyList] G2
 check "with Caps Lock" [copyList C 6] G2
-clickRow 5_0 4
+clickRow "$other:5_0" 4
 check "several selected games" [copyList] {G2 G4}
 check "a notice says how many" [notice $list] [format [tr GamesCopied] 2]
-glist.ybar_ $list moveto 1
+::merged::Step $ml 1
+::merged::Step $ml 1
+::merged::Step $ml 1
 update
-check "the first ones are on another page" [$list exists 3_0] 0
-clickRow 61_0 4
+check "the first ones are on another page" [$list exists "$other:3_0"] 0
+clickRow "$other:61_0" 4
 check "games selected on other pages too" [copyList] {G2 G4 G60}
 
 # The text goes back in, and its games are all found.
+::merged::OpenBase $base
+settle
+set glist .mergedWin.body.list
+set ::list $glist
 set n0 [sc_base numGames $base]
 focus -force $glist
 settle
@@ -451,27 +464,36 @@ check "a notice says how many were pasted" [notice $glist] [format [tr GamesPast
 check "copied games paste as separate games" \
     [list [games $base [expr {$n0 + 1}]] [llength [asked]]] {{G2 G4 G60} 1}
 
-glist.ybar_ $list moveto 0
-::win::makeVisible $list
+# A game reached with the find bar
+::merged::OpenBase $other
 settle
-clickRow 3_0
-set find [winfo parent $list]
-$find.find.text delete 0 end
-$find.find.text insert end G7
-glist.findgame_ $find 1
+set ml .mergedWin
+set list $ml.body.list
+set ::list $list
+set ::merged::pagerMode all
+::merged::PagerMode $ml all
+update
+clickRow "$other:3_0"
+::merged::ShowFindBar $ml 1
+update
+$ml.find.text delete 0 end
+$ml.find.text insert 0 G7
+$ml.find.b1_text invoke
 settle
 check "a game reached with the find bar" [copyList] G7
 
 # A key held at the end of the list must not go back to games already done.
-glist.ybar_ $list moveto 1
-settle
+set ::merged::pagerMode custom
+set ::merged::pagerCustom 62
+::merged::PagerMode $ml custom
+update
 set last [sc_base numGames $other]
-clickRow ${last}_0
+clickRow "$other:${last}_0"
 foreach - {1 2} { press $list Delete 0; settle }
 check "Delete repeated on the last game marks it once" [sc_base gameflag $other $last get del] 1
 sc_base gameflag $other $last unset del
 set n [sc_filter count $other dbfilter]
-clickRow ${last}_0
+clickRow "$other:${last}_0"
 foreach - {1 2 3} { press $list Delete 4; settle }
 check "Ctrl+Delete repeated there filters out one game" [expr {$n - [sc_filter count $other dbfilter]}] 1
 
@@ -485,16 +507,15 @@ check "a new game that the list does not show is announced" [notice $list] [tr G
 sc_filter reset $other dbfilter full
 settle
 
-# The open game is highlighted in its list: what is selected wins.
+# The open game is selected in its list: what is selected after that wins.
 ::file::SwitchToBase $other
 ::game::Load 2
 settle
-set ::glistMultiSel($list) {}
-glist.loadvalues_ $list
-check "nothing selected: the highlighted open game" [copyList] G1
-clickRow 4_0
+set ::merged::multiSel($ml) {}
+check "nothing selected: the open game" [copyList] G1
+clickRow "$other:4_0"
 check "another game selected: only that one" [copyList] G3
-set ::glistMultiSel($list) {}
+set ::merged::multiSel($ml) {}
 $list selection set {}
 check "nothing selected at all: a notice, the clipboard stays" \
     [list [copyList] [clip] [notice $list]] [list {} untouched [tr NoGameSelected]]
@@ -502,10 +523,20 @@ check "nothing selected at all: a notice, the clipboard stays" \
 settle
 
 # Round trip of names, tags, shapes and variations through two databases.
-set ::glistMultiSel($glist) {1_0 2_0 3_0}
+::merged::OpenBase $base
+settle
+set glist .mergedWin.body.list
+$glist see "$base:1_0"
+update
+$glist selection set [list "$base:1_0" "$base:2_0" "$base:3_0"]
+set ::merged::multiSel(.mergedWin) [list "$base:1_0" "$base:2_0" "$base:3_0"]
 focus -force $glist
+setClip untouched
 press $glist c 4
 set n0 [sc_base numGames $other]
+::merged::OpenBase $other
+settle
+set list .mergedWin.body.list
 press $list v 4
 asked
 set same 1
@@ -523,9 +554,9 @@ set robase [sc_base open PGN $ro]
 sc_base switch $base
 set bases [sc_base list]
 if {[sc_base isReadOnly $robase]} {
-    ::windows::gamelist::Open $robase
+    ::merged::OpenBase $robase
     settle
-    foreach w $::windows::gamelist::wins { if {$::gamelistBase($w) == $robase} { set rolist $w.games.glist } }
+    set rolist .mergedWin.body.list
     setClip [pgn X "1. e4"]
     press $rolist v 4
     check "a message, nothing changed" \
@@ -540,7 +571,7 @@ if {[sc_base isReadOnly $robase]} {
 }
 sc_base close $robase
 set bases [sc_base list]
-::windows::gamelist::Refresh
+::merged::Refresh
 settle
 
 puts "\nthe windows, docked and not"
@@ -582,24 +613,25 @@ foreach {how dock undock} {
     check "$l: Ctrl+V adds a study once" [list [expr {[sc_base numGames $base] - $n0}] [llength [asked]]] {3 1}
 
     set l "Game list $how"
-    set wins $::windows::gamelist::wins
-    ::windows::gamelist::Open $base
+    if {[winfo exists .mergedWin]} { ::win::closeWindow .mergedWin; settle }
+    ::merged::OpenBase $base
     settle
-    set w ""
-    foreach x $::windows::gamelist::wins { if {$x ni $wins} { set w $x } }
-    if {$w eq ""} { set w [winfo parent [winfo parent $glist]] }
+    set w .mergedWin
     if {$undock} { ::win::toggleDocked $w; settle }
-    set list $w.games.glist
+    set list $w.body.list
     check "$l: docked state" [expr {[lindex [::win::isDocked $w] 0] ne ""}] \
         [expr {$dock && !$undock}]
-    set ::glistMultiSel($list) 2_0
+    $list selection set [list "$base:2_0"]
+    set ::merged::multiSel($w) [list "$base:2_0"]
+    set ::list $list
     focus -force $list
     check "$l: Ctrl+C" [copyList] Finale
     set n0 [sc_base numGames $base]
     setClip [pgn X "1. e4"]
     press $list v 4
     check "$l: Ctrl+V adds the game once" [expr {[sc_base numGames $base] - $n0}] 1
-    if {$w ni $wins} { ::win::closeWindow $w; settle }
+    ::win::closeWindow $w
+    settle
 }
 ::win::closeWindow .pgnWin
 set ::windowsDock 1
@@ -648,6 +680,10 @@ foreach w [list .treeWin$base .statsWin] {
 check "tree and statistics did nothing" [sc_base numGames $base] $n0
 
 puts "\ngames with next to nothing in them"
+::merged::OpenBase $base
+settle
+set glist .mergedWin.body.list
+set ::list $glist
 set n0 [sc_base numGames $base]
 setClip "\[Annotator \"Me\"\]\n\[ChapterName \"Intro\"\]\n\n*\n\n[pgn A "1. e4"]\n\[White \"B\"\]\n\n1. d4"
 press $glist v 4
@@ -680,8 +716,9 @@ foreach w {.e .te .cb .tx} {
     check "$c: the game stays" [list [asked] [expr {[sc_game pgn] eq $before}]] {{} 1}
     destroy $w
 }
-set entry [winfo parent $glist].find.text
-glist.showfindbar_ $glist ly[winfo parent [winfo parent $glist]] 1
+set entry .mergedWin.find.text
+::merged::ShowFindBar .mergedWin 1
+update
 $entry delete 0 end
 setClip typed
 press $entry v 4

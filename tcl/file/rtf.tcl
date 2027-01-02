@@ -901,11 +901,12 @@ namespace eval ::rtf {
         ::notify::DatabaseModified $::clipbase_db
         ::notify::GameChanged
 
-        # Refresh gamelist window if open for clipbase
-        foreach glwin $::windows::gamelist::wins {
-            if {[info exists ::gamelistBase($glwin)] && $::gamelistBase($glwin) == $::clipbase_db} {
-                ::windows::gamelist::Refresh 1 [list $glwin]
-                ::win::makeVisible $glwin
+        # Show the Game List that holds the clipbase, if one is open.
+        foreach key [dict keys $::merged::views] {
+            set w [::merged::WinFor $key]
+            if {$w eq ""} { continue }
+            if {[lsearch -exact [::merged::Bases $w] $::clipbase_db] >= 0} {
+                ::win::makeVisible $w
                 break
             }
         }

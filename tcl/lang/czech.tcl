@@ -2622,7 +2622,6 @@ translate C Dock {Ukotvit}
 # Switcher window
 translate C AboutDatabase {O tto databzi}
 translate C ChangeIcon {Zmnit ikonu...}
-translate C NewGameListWindow {Nov okno se seznamem her}
 translate C LoadatStartup {Nast pi sputn}
 
 # Gamelist window

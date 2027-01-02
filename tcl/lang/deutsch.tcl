@@ -2672,7 +2672,6 @@ translate D Dock {Andocken}
 # Switcher window
 translate D AboutDatabase {Über diese Datenbank}
 translate D ChangeIcon {Datenbank Icon ändern...}
-translate D NewGameListWindow {Neue Partieliste}
 translate D LoadatStartup {Beim Starten laden}
 
 # Gamelist window

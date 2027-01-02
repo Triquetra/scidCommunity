@@ -2624,7 +2624,6 @@ translate I Dock {Aggancia}
 # Switcher window
 translate I AboutDatabase {Informazioni}
 translate I ChangeIcon {Cambia icona...}
-translate I NewGameListWindow {Nuova finestra dell'elenco dei giochi}
 translate I LoadatStartup {Carica all'avvio}
 
 # Gamelist window

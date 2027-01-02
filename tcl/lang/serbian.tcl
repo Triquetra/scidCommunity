@@ -3150,7 +3150,6 @@ translate Y AboutDatabase {About This Database}
 # ====== TODO To be translated ======
 translate Y ChangeIcon {Choose database icon...}
 # ====== TODO To be translated ======
-translate Y NewGameListWindow {New Game List Window}
 # ====== TODO To be translated ======
 translate Y LoadatStartup {Load at startup}
 # ====== TODO To be translated ======

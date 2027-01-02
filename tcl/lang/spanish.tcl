@@ -2675,7 +2675,6 @@ translate S Dock {Acoplar}
 # Switcher window
 translate S AboutDatabase {Acerca de esta base de datos}
 translate S ChangeIcon {Cambiar icono...}
-translate S NewGameListWindow {Nueva ventana de lista de juegos}
 translate S LoadatStartup {Cargar al inicio}
 
 # Gamelist window

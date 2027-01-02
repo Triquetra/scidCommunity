@@ -2630,7 +2630,6 @@ translate B Dock {Acoplar}
 # Switcher window
 translate B AboutDatabase {Sobre este banco de dados}
 translate B ChangeIcon {Alterar ícone...}
-translate B NewGameListWindow {Lista de Novos Jogos}
 translate B LoadatStartup {Carregar ao inicializar}
 
 # Gamelist window

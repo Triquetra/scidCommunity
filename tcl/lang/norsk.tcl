@@ -2622,7 +2622,6 @@ translate O Dock {Dokk}
 # Switcher window
 translate O AboutDatabase {Om denne databasen}
 translate O ChangeIcon {Endre ikon...}
-translate O NewGameListWindow {Nytt spilllistevindu}
 translate O LoadatStartup {Last ved oppstart}
 
 # Gamelist window

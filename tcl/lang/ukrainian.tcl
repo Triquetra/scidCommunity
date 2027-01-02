@@ -2601,7 +2601,6 @@ translate Q Dock {Док}
 # Switcher window
 translate Q AboutDatabase {Про цю базу даних}
 translate Q ChangeIcon {Виберіть значок бази даних...}
-translate Q NewGameListWindow {Нове вікно списку ігор}
 translate Q LoadatStartup {Завантаження при запуску}
 
 # Gamelist window

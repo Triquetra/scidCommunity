@@ -551,7 +551,7 @@ proc ::tools::graphs::filter::Refresh {} {
   ::utils::graph::redraw filter
   $w.c itemconfigure title -text $::tr(GraphFilterTitle)
   $w.c itemconfigure type -text $typeName
-  $w.b.status configure -text "  $::tr(Filter): [::windows::gamelist::filterText]"
+  $w.b.status configure -text "  $::tr(Filter): [::merged::FilterTextOf]"
   unbusyCursor .
   update
 }
@@ -629,7 +629,7 @@ proc ::tools::graphs::filter::RefreshWinPct {w width height vlines} {
   ::utils::graph::redraw filter
   $w.c itemconfigure title -text $::tr(GraphWinPctTitle)
   $w.c itemconfigure type -text $::tr(Year)
-  $w.b.status configure -text "  $::tr(Filter): [::windows::gamelist::filterText]"
+  $w.b.status configure -text "  $::tr(Filter): [::merged::FilterTextOf]"
   unbusyCursor .
   update
 }
@@ -1165,7 +1165,7 @@ proc ::tools::graphs::absfilter::Refresh {} {
   ::utils::graph::redraw absfilter
   $w.c itemconfigure title -text $::tr(GraphAbsFilterTitle)
   $w.c itemconfigure type -text $typeName
-  $w.b.status configure -text "  $::tr(Filter): [::windows::gamelist::filterText]"
+  $w.b.status configure -text "  $::tr(Filter): [::merged::FilterTextOf]"
   unbusyCursor .
   update
 }

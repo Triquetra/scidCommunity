@@ -549,7 +549,7 @@ namespace eval book {
 
   # White/Draw/Black bar, $chars characters wide, to embed in text widget $txt;
   # returns the canvas. Same look as Scid's game list statistics (SourceForge
-  # Scid, ::windows::gamelist::updateStats_): white / #707070 / black segments
+  # Scid, ::merged::UpdateStats): white / #707070 / black segments
   # with the percentage centred inside (game counts below 100 games).
   proc obrBar { txt name chars ww dd bw } {
     set W [expr {$chars * [font measure font_Fixed 0]}]
@@ -1032,7 +1032,7 @@ namespace eval book {
   #
   ################################################################################
   proc export {} {
-    ::windows::gamelist::Refresh
+    ::merged::Refresh
     updateTitle
     progressWindow "scidCommunity" "ExportingBook..." $::tr(Cancel) "::book::sc_progressBar"
     set ::book::cancelBookExport 0

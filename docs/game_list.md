@@ -2,8 +2,12 @@
 
 The Game List (`Windows > Game List`, `Ctrl+L`) is one window for both a single
 database and a view over several databases. It uses the merged-list engine
-(`tcl/windows/merged.tcl` + `tcl/mergedlist.tcl`); the retired single-database
-window (`tcl/windows/gamelist.tcl`) is no longer opened.
+(`tcl/windows/merged.tcl` + `tcl/mergedlist.tcl`); the single-database window
+`tcl/windows/gamelist.tcl` is gone, and the reusable `glist` treeview widget it
+shared with the merge dialog lives in `tcl/windows/glist.tcl`. The legacy
+`::glist_ColOrder` / `ColWidth` / `ColAnchor` / `Sort` / `FindBar` / `Layouts`
+option keys went with that window; the list's layouts are the `::merged_*` ones
+below.
 
 ## What it shows
 

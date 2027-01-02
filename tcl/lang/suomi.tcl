@@ -2653,7 +2653,6 @@ translate U Dock {Telakoi}
 # Switcher window
 translate U AboutDatabase {Tietoja tästä tietokannasta}
 translate U ChangeIcon {Vaihda kuvake...}
-translate U NewGameListWindow {Uusi peliluettelo-ikkuna}
 translate U LoadatStartup {Lataa käynnistyksen yhteydessä}
 
 # Gamelist window

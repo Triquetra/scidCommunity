@@ -406,7 +406,7 @@ proc mergeInExclude {} {
 proc mergeInSearch {w} {
   global merge
   after cancel [list showMergePreview $w]
-  ::windows::gamelist::AweSearch $merge(base) $merge(filter) [$w.games.find.text get]
+  ::merged::AweSearch $merge(base) $merge(filter) [$w.games.find.text get]
   mergeInExclude
   grab $w ;# The progress window took it
   $w.games.find.text selection range 0 end
@@ -989,7 +989,7 @@ proc nameEditor {} {
     }
     sc_game tags reload
     updateBoard -pgn
-    ::windows::gamelist::Refresh
+    ::merged::Refresh
   }
 
   dialogbutton $w.buttons.cancel -textvar ::tr(Close) -command {focus .; destroy .nedit}

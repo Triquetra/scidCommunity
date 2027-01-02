@@ -342,8 +342,7 @@ proc ::updateTreeFilter {{base ""}} {
     if {[::interruptTreeFilter]} { return }
 
     set ::treeFilterUpdating_ {}
-    set ::treeFilterUpdatingBases_ [::windows::gamelist::listTreeBases $base]
-    lappend ::treeFilterUpdatingBases_ {*}[::merged::listTreeBases $base]
+    set ::treeFilterUpdatingBases_ [::merged::listTreeBases $base]
     lappend ::treeFilterUpdatingBases_ {*}[::tree::listTreeBases $base]
     foreach elem [lsort -unique -index 0 $::treeFilterUpdatingBases_] {
         lassign $elem base filter progressbar
@@ -2467,7 +2466,7 @@ proc redrawToolbar { args } {
         tmt         ::tourney::toggle
         maint       ::maint::OpenClose
         switcher    ::windows::switcher::Open
-        glist       ::windows::gamelist::Open
+        glist       ::merged::Open
         eco         ::windows::eco::OpenClose
         tree        ::tree::make
         crosstab    ::crosstab::OpenClose

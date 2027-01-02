@@ -2649,7 +2649,6 @@ translate G Dock {Προσάρτηση}
 # Switcher window
 translate G AboutDatabase {Σχετικά με αυτήν τη βάση δεδομένων}
 translate G ChangeIcon {Αλλαγή εικονιδίου...}
-translate G NewGameListWindow {Νέο παράθυρο λίστας παιχνιδιών}
 translate G LoadatStartup {Φόρτωση κατά την εκκίνηση}
 
 # Gamelist window

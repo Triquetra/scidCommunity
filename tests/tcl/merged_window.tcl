@@ -20,6 +20,10 @@ set ::autoLoadBases {}
 # The window's own title and geometry are part of what is tested here, and a
 # docked window has neither: it is a tab in the main window.
 set ::windowsDock 0
+# The startup layout may restore the docked Game List; these tests build their
+# own windows undocked.
+foreach w [dict values $::merged::views] { catch { ::win::closeWindow $w } }
+update
 
 set ::checks 0
 proc check {label got expected} {
@@ -1145,7 +1149,51 @@ if {[winfo exists .menu.windows]} {
         [expr {[lsearch -exact $winLabels "Merged game list"] < 0}] 1
     check "nor the One list by default toggle" \
         [expr {[lsearch -exact $winLabels "One list by default"] < 0}] 1
+    set gi [.menu.windows index [::tr WindowsGList]]
+    check "and its entry calls the merged opener" \
+        [.menu.windows entrycget $gi -command] "::merged::Open"
 }
+check "Ctrl+L is the merged opener" [bind . <Control-l>] "::merged::Open"
+check "the One list by default preference is gone" \
+    [info exists ::merged::openOnMultiSearch] 0
+check "and its language key is gone" [info exists ::english(MergedOneList)] 0
+
+puts "\n== opening a file opens its Game List =="
+set third [file join $dir opened.si5]
+set tmpBase [sc_base create SCID5 $third]
+sc_base close $tmpBase
+set openRc [::file::Open $third]
+set newBase $::curr_db
+update
+set fwin .mergedWin
+check "the file opened as a database" \
+    [expr {$openRc == 0 && $newBase ne "" && [sc_base inUse $newBase]}] 1
+check "its Game List is open" [winfo exists $fwin] 1
+check "on the new database" [::merged::Bases $fwin] [list $newBase]
+::file::Close $newBase
+update
+check "closing the database closes its Game List" [winfo exists $fwin] 0
+
+puts "\n== a new-filter search on one database is a one-source view =="
+foreach s [::searchsets::List] { ::searchsets::Close $s }
+update
+set oneSel [dict create kind databases paths [list [::dbselect::PathOf $b1]]]
+::search::fakeWindow $fw $oneSel
+sc_filter reset $b1 dbfilter empty
+set before [::searchsets::List]
+::search::runAll_ $fw ::search::testMovesA -newFilter 1
+update
+set oneSet ""
+foreach s [::searchsets::List] {
+    if {[lsearch -exact $before $s] < 0} { set oneSet $s }
+}
+check "the search made a set" [expr {$oneSet ne ""}] 1
+set oneView [::merged::WinFor $oneSet]
+check "and opened its one-source view" [expr {$oneView ne ""}] 1
+check "with only that database" [::merged::Bases $oneView] [list $b1]
+check "and the database's own filter untouched" [sc_filter count $b1 dbfilter] 0
+foreach s [::searchsets::List] { ::searchsets::Close $s }
+update
 
 # Leave the fixture databases closed so the directory can be removed.
 catch { destroy $eqw }

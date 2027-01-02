@@ -2628,7 +2628,6 @@ translate W Dock {Docka}
 # Switcher window
 translate W AboutDatabase {Om denna databas}
 translate W ChangeIcon {Ändra ikon...}
-translate W NewGameListWindow {Nytt spellistafönster}
 translate W LoadatStartup {Ladda vid start}
 
 # Gamelist window

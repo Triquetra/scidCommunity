@@ -127,7 +127,7 @@ namespace eval opening {
     sc_game tags set -event $::tr(Openingtrainer)
     sc_game save 0
     updateBoard -pgn -animate
-    ::windows::gamelist::Refresh
+    ::merged::Refresh
     updateTitle
     
     ::opening::openingWin

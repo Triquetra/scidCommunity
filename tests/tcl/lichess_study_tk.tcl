@@ -1196,7 +1196,7 @@ checkEq "a normal answer still counts once the question is destroyed" [::fake::n
 section "entry points"
 check "publishGames is defined" [expr {[llength [info commands ::lichstudy::publishGames]] == 1}]
 check "publishCurrent is defined" [expr {[llength [info commands ::lichstudy::publishCurrent]] == 1}]
-# The menus are wired natively in menus.tcl (Tools) and gamelist.tcl (the
+# The menus are wired natively in menus.tcl (Tools) and merged.tcl (the
 # Game List right-click menu), so the feature must no longer install its own
 # tk_popup trace.
 check "no tk_popup trace is installed" \

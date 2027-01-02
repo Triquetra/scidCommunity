@@ -638,10 +638,10 @@ proc ::windows::switcher::releaseMouseEvent {fromBase x y {w .baseWin}} {
       if {[sc_base numGames $base] > 0} { ::game::Load 1 }
     } else {
       # Bring the resumed game into view in that database's game list.
-      ::windows::gamelist::Refresh 2
+      ::merged::FollowGame
     }
   } elseif {[dict get $fromTile kind] eq "open"} {
-    ::windows::gamelist::CopyGames "" [dict get $fromTile base] $toBase
+    ::merged::CopyGamesFrom [dict get $fromTile base] $toBase
   }
 }
 
@@ -677,7 +677,7 @@ proc ::windows::switcher::popupmenu {baseIdx w {abs_x ""} {abs_y ""} } {
   }
 
   set baseIdx [dict get $t base]
-  $w.menu add command -label "[tr NewGameListWindow]" -command "::windows::gamelist::Open $baseIdx"
+  $w.menu add command -label [tr WindowsGList] -command [list ::merged::OpenBase $baseIdx]
   $w.menu add separator
   $w.menu add command -label [tr FileOpen] -command ::file::Open
   if {![sc_base isReadOnly $baseIdx]} {
@@ -709,7 +709,7 @@ proc ::windows::switcher::popupmenu {baseIdx w {abs_x ""} {abs_y ""} } {
       tk_messageBox -message $name -detail $msg -icon info
     }} $baseIdx]
   } else {
-    $w.menu add command -label [tr EditReset] -command ::windows::gamelist::ClearClipbase
+    $w.menu add command -label [tr EditReset] -command ::merged::ClearClipbase
   }
 
   $w.menu add separator
@@ -1086,7 +1086,7 @@ proc ::windows::switcher::calcSpace {{w} {selected}} {
     set dbtype [::windows::switcher::TileIcon $t]
     $f.img configure -image dbt$dbtype
     if {$open} {
-      set txt [::windows::gamelist::filterText "" [dict get $t base]]
+      set txt [::merged::FilterTextOf [dict get $t base]]
       array set baseMem [sc_base memory [dict get $t base]]
       set meta "$txt \u00B7 [::dbselect::Bytes $baseMem(total)]"
     } else {

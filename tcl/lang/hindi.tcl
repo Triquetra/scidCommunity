@@ -2600,7 +2600,6 @@ translate h Dock {डॉक}
 # Switcher window
 translate h AboutDatabase {इस डेटाबेस के बारे में}
 translate h ChangeIcon {डेटाबेस आइकन चुनें...}
-translate h NewGameListWindow {नई गेम सूची विंडो}
 translate h LoadatStartup {स्टार्टअप पर लोड करें}
 
 # Gamelist window

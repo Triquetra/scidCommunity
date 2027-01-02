@@ -2602,7 +2602,6 @@ translate F Dock {Ancrer}
 # Switcher window
 translate F AboutDatabase {À propos de cette base de données}
 translate F ChangeIcon {Changer l'icône...}
-translate F NewGameListWindow {Nouvelle fenêtre de liste de parties}
 translate F LoadatStartup {Charger au démarrage}
 
 # Gamelist window

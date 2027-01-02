@@ -2641,7 +2641,6 @@ translate A Dock {ドック}
 # Switcher window
 translate A AboutDatabase {このデータベースについて}
 translate A ChangeIcon {データベースアイコンを選択...}
-translate A NewGameListWindow {新しいゲームリストウィンドウ}
 translate A LoadatStartup {起動時にロードする}
 
 # Gamelist window

@@ -268,7 +268,6 @@ proc ::keyboard::gameClipboard {action w} {
 	set top [regexp -inline {^\.[^.]*} $w]
 	set mw ""
 	catch { set mw [::merged::WindowAt $w] }
-	set list [expr {$mw ne "" ? "$mw.body.list" : ([info exists ::gamelistBase($top)] ? "$top.games.glist" : "")}]
 
 	if {$action eq "copy"} {
 		# Selected text is copied as text, also when only the selection is there:
@@ -276,7 +275,7 @@ proc ::keyboard::gameClipboard {action w} {
 		# the focus, so there a selection left behind does not hide the game.
 		set texts [list $w]
 		set owner [selection own]
-		if {$list eq "" && $owner ne ".pgnWin.text"} { lappend texts $owner }
+		if {$mw eq "" && $owner ne ".pgnWin.text"} { lappend texts $owner }
 		foreach t $texts {
 			if {[winfo exists $t] && [winfo class $t] eq "Text" && [winfo viewable $t]
 					&& [$t cget -state] eq "disabled" && [llength [$t tag ranges sel]]} {
@@ -288,8 +287,6 @@ proc ::keyboard::gameClipboard {action w} {
 
 	if {$mw ne ""} {
 		if {$action eq "copy"} { ::merged::Copy $mw } else { ::merged::ImportClipboard $mw }
-	} elseif {$list ne ""} {
-		if {$action eq "copy"} { glist.copySelected $list } else { importClipboardGame $list }
 	} elseif {$top in {. .main .pgnWin}} {
 		if {$action eq "copy"} { ::pgn::PgnClipboardCopy } else { importClipboardGame }
 	}

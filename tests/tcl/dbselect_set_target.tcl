@@ -10,6 +10,10 @@
 set root [file normalize [file join [file dirname [info script]] .. ..]]
 source [file join $root tcl start.tcl]
 set ::autoLoadBases {}
+# The startup layout restores the docked Game List; this file counts views.
+set ::windowsDock 0
+foreach w [dict values $::merged::views] { catch { ::win::closeWindow $w } }
+update
 
 
 set ::checks 0

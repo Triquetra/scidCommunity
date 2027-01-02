@@ -2641,7 +2641,6 @@ translate J Dock {Докирај}
 # Switcher window
 translate J AboutDatabase {О овој бази података}
 translate J ChangeIcon {Изаберите икону базе података...}
-translate J NewGameListWindow {Нови прозор са листом игара}
 translate J LoadatStartup {Учитавање при покретању}
 
 # Gamelist window

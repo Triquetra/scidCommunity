@@ -1297,7 +1297,7 @@ proc ::comp::compSaveGame {game} {
     sc_game pop
     sc_base switch $oldCurrent
     set cSGLock 0
-    ::windows::gamelist::Refresh
+    ::merged::Refresh
     if {[winfo exists $::crosstab::win]} { ::crosstab::Refresh }
 }
 
