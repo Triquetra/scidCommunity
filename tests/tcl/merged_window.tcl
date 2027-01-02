@@ -1181,9 +1181,9 @@ update
 check "closing the database closes its Game List" [winfo exists $fwin] 0
 
 puts "\n== File > Open keeps the autoload game on the built-in order =="
-# The legacy Game List opened on Number ascending, so the database's autoload
-# tag chose the game File > Open landed on unless the reader sorted the list.
-# The merged list opens on its built-in order (Date descending) and keeps that
+# The legacy Game List opened on its built-in order, so its autoload tag chose
+# the game File > Open landed on unless the reader sorted the list. The merged
+# list opens on its built-in order too (::merged::defaultSort) and keeps that
 # rule: the autoload game stands while the order is the built-in one, and the
 # list's first row wins once the reader chooses another order.
 set autoloadPgn [file join $dir autoload.pgn]
@@ -1198,6 +1198,11 @@ set ab [sc_base create SCID5 $autoloadDb]
 sc_base import $ab $autoloadPgn
 sc_base extra $ab autoload 3
 sc_base close $ab
+# Start from the built-in order, whatever the sections above left in the
+# window's layout.
+set autoLay [::merged::LayoutOf .mergedWin]
+::merged::EnsureLayout $autoLay
+set ::merged_Sort($autoLay) $::merged::defaultSort
 set rc [::file::Open $autoloadDb]
 set autoBase $::curr_db
 update
@@ -1215,6 +1220,18 @@ set autoBase $::curr_db
 update
 check "the database reopened" [expr {$rc == 0 && [sc_base inUse $autoBase]}] 1
 check "a chosen order lands on the list's first row" [sc_game number] 1
+# Reset sort puts the list back on its built-in order, so the autoload tag is
+# in charge again.
+::merged::ResetSort .mergedWin
+update
+check "Reset sort returns to the built-in order" [::merged::Criteria] "d-"
+::file::Close $autoBase
+update
+set rc [::file::Open $autoloadDb]
+set autoBase $::curr_db
+update
+check "the database reopened again" [expr {$rc == 0 && [sc_base inUse $autoBase]}] 1
+check "and its autoload game is back in charge" [sc_game number] 3
 ::file::Close $autoBase
 update
 

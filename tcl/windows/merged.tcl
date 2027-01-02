@@ -63,7 +63,9 @@ namespace eval ::merged {
         dict set tagIndex [lindex [dict get $fields $_i] 0] $_i
     }
     # The defaults a fresh per-window layout starts from: the legacy game
-    # list's own first layout, with the Database column in front.
+    # list's own first layout, with the Database column in front. defaultSort
+    # is this list's built-in order: Reset sort and the Defaults layout return
+    # to it, and File > Open compares the layout's order against it.
     variable defaultOrder {24 7 3 4 5 6 1 2 23 8 10 9 16 17 22 21 18 11 12 13 14 15 0}
     variable defaultWidths {50 50 39 120 40 120 40 70 200 30 200 30 20 20 20 20 35 119 30 78 40 40 50 155 100}
     variable defaultAnchors {e c c w c w c w w e w c c c c c c c c c c c c w w}
@@ -1743,17 +1745,13 @@ proc ::merged::closeView {w} {
     ::win::closeWindow $w
 }
 
-# ::merged::Criteria ?win?
-#   The sort criteria string for the window's layout: the sort columns in order,
-#   each as its shortcut letter and direction.
-proc ::merged::Criteria {{win ""}} {
+# ::merged::CriteriaOf sort
+#   The sort criteria string for a sort list - the sort columns in order, each
+#   as its shortcut letter and direction.
+proc ::merged::CriteriaOf {sort} {
     variable fields
-    if {$win eq ""} { set win [::merged::WinFor default] }
-    if {$win eq ""} { set win $::merged::win }
-    set layout [::merged::LayoutOf $win]
-    ::merged::EnsureLayout $layout
     set out ""
-    foreach {idx dir} $::merged_Sort($layout) {
+    foreach {idx dir} $sort {
         if {![dict exists $fields $idx]} { continue }
         set sc [lindex [dict get $fields $idx] 2]
         if {$sc eq ""} { continue }
@@ -1761,6 +1759,16 @@ proc ::merged::Criteria {{win ""}} {
     }
     if {![::mergedlist::Sortable $out]} { set out "d-" }
     return $out
+}
+
+# ::merged::Criteria ?win?
+#   The sort criteria string for the window's layout.
+proc ::merged::Criteria {{win ""}} {
+    if {$win eq ""} { set win [::merged::WinFor default] }
+    if {$win eq ""} { set win $::merged::win }
+    set layout [::merged::LayoutOf $win]
+    ::merged::EnsureLayout $layout
+    return [::merged::CriteriaOf $::merged_Sort($layout)]
 }
 
 # ::merged::SortBy win tag ?add?
@@ -1863,9 +1871,13 @@ proc ::merged::Bases {{win ""}} {
 }
 
 # ::merged::SortOf base
-#   The sort order and filter of the Game List showing `base`, as {sortStr filter},
-#   or "" when no default view holds the database. The board's previous/next
-#   game steps and the Menu's state follow the list's order when it is open.
+#   The sort order, filter and chosen flag of the Game List showing `base`, as
+#   {sortStr filter chosen}, or "" when no default view holds the database. The
+#   board's previous/next game steps and the Menu's state follow the list's
+#   order when it is open. `chosen` is whether that order's criteria differ
+#   from the list's built-in one (::merged::defaultSort): File > Open takes the
+#   list's first row only then, and leaves a database's autoload tag in charge
+#   otherwise, as the legacy Game List did while it stayed on its built-in sort.
 proc ::merged::SortOf {base} {
     set w [::merged::WinFor default]
     if {$w eq ""} { return "" }
@@ -1877,22 +1889,9 @@ proc ::merged::SortOf {base} {
     }
     set crit [::mergedlist::FetchCriteria [::merged::Criteria $w]]
     if {![::mergedlist::Sortable $crit]} { set crit "" }
-    return [list $crit $filter]
-}
-
-# ::merged::ChosenSort base
-#   Whether the Game List showing `base` is in an order the reader chose - a
-#   heading sort or a named layout - rather than the built-in order it opens
-#   with. File > Open takes the list's first row only on a chosen order; on the
-#   built-in one it leaves a database's autoload tag in charge, as the legacy
-#   Game List did while it stayed on Number ascending.
-proc ::merged::ChosenSort {base} {
-    set w [::merged::WinFor default]
-    if {$w eq ""} { return 0 }
-    if {[lsearch -exact [::merged::Bases $w] $base] < 0} { return 0 }
-    set layout [::merged::LayoutOf $w]
-    ::merged::EnsureLayout $layout
-    return [expr {[join $::merged_Sort($layout) " "] ne [join $::merged::defaultSort " "]}]
+    set builtin [::merged::CriteriaOf $::merged::defaultSort]
+    set chosen [expr {$crit ne "" && $crit ne $builtin}]
+    return [list $crit $filter $chosen]
 }
 
 # ::merged::Total win
@@ -4132,10 +4131,13 @@ proc ::merged::RemoveColumn {win tag} {
     }
 }
 
+# ::merged::ResetSort win
+#   Puts the list back in its built-in order (::merged::defaultSort), the order
+#   a fresh window opens on.
 proc ::merged::ResetSort {win} {
     set layout [::merged::LayoutOf $win]
     ::merged::EnsureLayout $layout
-    set ::merged_Sort($layout) {0 +}
+    set ::merged_Sort($layout) $::merged::defaultSort
     ::merged::ShowSortHeads $win
     ::merged::Recreate $win
 }

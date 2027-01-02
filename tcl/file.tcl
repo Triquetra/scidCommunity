@@ -140,14 +140,14 @@ proc ::file::Open {{fName ""} {openGameList 1}} {
     
     if {[sc_base numGames $::curr_db] > 0} {
       set sortStr ""
+      set chosen 0
       set so [::merged::SortOf $::curr_db]
-      if {$so ne ""} { lassign $so sortStr filter }
+      if {$so ne ""} { lassign $so sortStr filter chosen }
 
-      # When the Game List is open on the database in an order the reader
-      # chose, that order wins over the autoload tag: the game it shows first
-      # is the one to land on. On the list's built-in order the autoload game
-      # stands, as it did in the legacy Game List's Number ascending order.
-      if {$sortStr ne "" && [::merged::ChosenSort $::curr_db]} {
+      # The list's first row wins over the autoload tag only when the Game
+      # List's order is not its built-in one; on the built-in order the
+      # autoload game stands, as it did in the legacy Game List.
+      if {$sortStr ne "" && $chosen} {
         if {[catch {sc_base gameslist $::curr_db 0 1 $filter $sortStr} topGameRes] == 0} {
           if {[llength $topGameRes] >= 3} {
             set idx [lindex $topGameRes 0]
